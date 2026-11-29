@@ -1,0 +1,35 @@
+---
+name: survivor-metahuman-zombies
+description: Create MetaHuman zombie variants in SurvivorDemo or change how a variant pursues, emotes, bites, or displays dismemberment. Use for the Creator-to-gameplay workflow and variant-specific behavior.
+---
+
+# MetaHuman zombie variants
+
+## Choose the gameplay parent
+
+The reference enemy is `/Game/Survivor/Zombies/BP_AshenWalker`, a child of `BP_Zombie`. The similarly named Blueprint under `MetaHumans/Assembled/AshenWalker` is the visible character. Place the gameplay enemy in the level. Its capsule, AI, hit detection, damage and bite pairing come from the gameplay hierarchy.
+
+For an Ashen-like variant, derive a gameplay Blueprint from the Ashen enemy and give its skin child actor the new assembled character class. This also inherits Ashen's spawn override, severed parts and weapon reactions. Review those defaults before using the variant. For a different encounter, derive from `BP_Zombie` and bring over the presentation features that fit. Give the enemy and the assembled skin distinct names.
+
+Start gameplay tuning in the variant's Class Defaults. Useful inherited controls include `SightRange`, `MeleeReach`, `FastChaseSpeed`, `RiseScreamChance` and the arm and leg sever thresholds. Trace the function that consumes a setting, since some values only apply to particular states. A new attack or state needs gameplay logic, animation and timing. Keep damage and bite contact authoritative and drive visuals from the state the clients receive.
+
+## Assemble and wire the skin
+
+1. Create a separately named MetaHuman Character and assembly destination. Ashen's authoring source is `/Game/Survivor/Zombies/MetaHumans/MHC_AshenWalker`. Give the new character its own materials or wardrobe assets for edits that should apply only to it.
+2. Ashen used a joints-only rig, 2K face and body texture sources, and UE Optimized Medium assembly. Check both texture completions independently and save the rigged source. Save the generated assembly assets as well. For scripted requests in an open editor, use the character's asset editor. A stale script-owned edit registration previously prevented Creator from reopening a valid asset.
+3. Attach the assembled skin child actor to the enemy's inherited character mesh. Hide that driver mesh without propagating visibility to its children and use **Always Tick Pose and Refresh Bones**. On a compatible MetaHuman body, assign `ABP_AshenEnemyMotion` from `/Game/Survivor/Zombies/MetaHumans/Armory`. It retargets the parent mesh with `RTG_EnemyToAshen`. Preserve the assembly's clothing pose following, face post-process rig and groom bindings.
+4. For Ashen's expressions and modular limb visibility, add `BP_ZombieSkinBehavior` to the visual actor. Tag its face skeletal mesh component `ZombieFace` and assign `ABP_ZombieFace`. These assets are in the same Armory folder. The component reads its parent enemy's state, limb flags and bite timing. The face graph combines body motion with the expression clips. Check these assignments after regenerating an assembly.
+
+## Match dismemberment to the variant
+
+`ProcessSeverHit` handles damage and chooses detached actor classes. The skin component hides corresponding MetaHuman bones across the body and clothing. Assign the variant's detached actor classes in its defaults. A distinct body, face or outfit needs matching drop geometry. Ashen's examples are in `MetaHumans/Armory/Parts`.
+
+Build arm and leg pieces from the assembled skin and the wardrobe layers covering that limb. Preserve UVs and materials, align wardrobe bind poses, and express the mesh in the spawn joint's local frame. For faces, read the actual LOD section-to-material mapping before cutting. Keep face skin, eyes, teeth and hair on their exterior sections. Ashen uses `/Game/ZombiSkinMaterial/Material/MI_ZombieSkin_Inst` on the newly exposed surfaces. Give falling pieces simple physics collision.
+
+The base `TrySkinHeadReaction` returns false to continue the ordinary sever path. Ashen overrides it with its own weapon routing, eight fragment classes, blood effects and retained facial cavity. Returning true takes the existing head-loss path. A child can override this hook for another reaction. Ashen's weapon odds, cavity mesh, fragment meshes and expression clip choices currently live in Blueprints. Inheriting them also inherits their specific art.
+
+## Verify in the Armory
+
+For a new skin, check the hidden driver, visible outfit and moving retargeted body in Play-in-Editor. Bring the player into pursuit and a paired bite. Observe the jaw holding open through the reach and closing on the bite impact. For severing, verify both the missing limb across visible layers and the identity, materials and physics of the spawned piece. For a retained wound, inspect it on the moving corpse. Repeat a hit to check for duplicate effects. When editing a shared hook, also test an ordinary zombie.
+
+The `Saved/Ashen*.py` files, when present, are local authoring and test history. Several target Ashen by literal asset paths or graph node IDs. Inspect the current Blueprint and adapt the operation to the new variant before using those files.
