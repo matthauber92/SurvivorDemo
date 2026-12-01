@@ -1,4 +1,22 @@
-# Item attachments
+# SurvivorDemo project structure
+
+Unreal's `/Game/` mount maps to `Content/` on disk. The paths in this table are relative to `/Game/Survivor/`. Start in the row for the task.
+
+| Task | Start here |
+| --- | --- |
+| Armory layout and weapon stations | `Maps/Lvl_Armory`. Inspect placed actors in the World Outliner under `Issue tables` and `Stores`. `Maps/ArmoryMaterials` holds the display palette. |
+| Camera zones and indoor play | `Interior/BP_InteriorCameraZone`, `Interior/BP_InteriorSurvivor`, and `Interior/GameModes`. Use `Maps/Lvl_IndoorCameraTest` for the indoor/outdoor transition. |
+| Playable guns and ammo | `Items/Definitions/Weapons` and `Items/Definitions/Ammo`. Read a definition's `WorldMesh` to identify its pickup model. Weapon-specific animations and view settings live under `Weapons`. |
+| Shotguns and sidearms | `Weapons/Shotguns` groups `Pump`, `Herrington`, and `Shared`. The WK-11 and R08 meshes live in `Weapons/FabHandguns`, with animations under `Weapons/WK11Viper` and `Weapons/R08`. `Weapons/TheHouse` still supplies audio, ammo art, and effects. |
+| Attachments, pickups, and inventory | `Items/Attachments` groups parts by slot. Start at `Items/Pickups/BP_ItemPickup`, `Items/Inventory/BP_InventoryComponent`, or `UI/Inventory/Widgets/WBP_Inventory` for collection, storage, or display. HUD assets are in `UI/HUD`. |
+| Player actions | `Interaction/BP_SurvivorInteractionCharacter`, `Interaction/BP_InteractionComponent`, and `Interaction/Doors`. Interaction and slot inputs live in `Interaction/Input`; aim, fire, and reload inputs live in `Combat/Input`. |
+| Zombies | `Zombies` holds the gameplay Blueprints. `Zombies/MetaHumans/Assembled` holds the visible characters. `Zombies/MetaHumans/Armory` holds Ashen retargeting, face animation, and severed parts. |
+
+For a known asset, open its package directly. To find a nearby variant, list the mapped folder one level at a time or use a scoped query such as `rg --files Content/Survivor/Weapons/Shotguns -g '*Reload*.uasset'`. For usage questions, inspect hard and soft package referencers in Unreal's Reference Viewer or Asset Registry. Follow redirectors to the current package. Widen the search when the mapped folder and asset references do not answer the question.
+
+Project editor helpers live in `Tools/Unreal`. Look in `Content/Fab` for imported source assets when a live asset points there or the task concerns the source pack. `MigrationStaging` and `Saved` contain historical jobs and local probes with paths from earlier layouts. Scope log searches to `Saved/Logs/SurvivorDemo.log`. Update the relevant path here when moving a documented asset.
+
+## Item attachments
 
 Use dedicated, named sockets on the active character skeletal mesh or skeleton for all held and stowed items. The user wants to edit attachment placement visually in Unreal's mesh/skeleton editor.
 

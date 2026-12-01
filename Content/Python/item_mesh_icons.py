@@ -167,7 +167,7 @@ def generate(asset):
     else:
         render(mesh, png, width, height, parts)
     task = u.AssetImportTask()
-    task.filename,task.destination_path = str(png),"/Game/Survivor/UI/Icons"
+    task.filename,task.destination_path = str(png),"/Game/Survivor/UI/Inventory/Icons/Generated"
     task.automated,task.replace_existing,task.save = True,True,True
     u.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
     texture = u.load_asset(task.destination_path+"/"+name)

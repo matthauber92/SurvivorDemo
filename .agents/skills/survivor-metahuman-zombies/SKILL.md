@@ -7,6 +7,8 @@ description: Create MetaHuman zombie variants in SurvivorDemo or change how a va
 
 ## Choose the gameplay parent
 
+For an existing variant, open its placed actor in `/Game/Survivor/Maps/Lvl_Armory` and follow the gameplay class and skin child actor. The [project structure](../../../AGENTS.md#survivordemo-project-structure) lists the gameplay and assembly folders. For Office Walker authoring assets, go directly to `/Game/Survivor/Zombies/MetaHumans/Roster/OfficeWalker`.
+
 The reference enemy is `/Game/Survivor/Zombies/BP_AshenWalker`, a child of `BP_Zombie`. The similarly named Blueprint under `MetaHumans/Assembled/AshenWalker` is the visible character. Place the gameplay enemy in the level. Its capsule, AI, hit detection, damage and bite pairing come from the gameplay hierarchy.
 
 For an Ashen-like variant, derive a gameplay Blueprint from the Ashen enemy and give its skin child actor the new assembled character class. This also inherits Ashen's spawn override, severed parts and weapon reactions. Review those defaults before using the variant. For a different encounter, derive from `BP_Zombie` and bring over the presentation features that fit. Give the enemy and the assembled skin distinct names.
@@ -24,7 +26,7 @@ Start gameplay tuning in the variant's Class Defaults. Useful inherited controls
 
 `ProcessSeverHit` handles damage and chooses detached actor classes. The skin component hides corresponding MetaHuman bones across the body and clothing. Assign the variant's detached actor classes in its defaults. A distinct body, face or outfit needs matching drop geometry. Ashen's examples are in `MetaHumans/Armory/Parts`.
 
-Build arm and leg pieces from the assembled skin and the wardrobe layers covering that limb. Preserve UVs and materials, align wardrobe bind poses, and express the mesh in the spawn joint's local frame. For faces, read the actual LOD section-to-material mapping before cutting. Keep face skin, eyes, teeth and hair on their exterior sections. Ashen uses `/Game/ZombiSkinMaterial/Material/MI_ZombieSkin_Inst` on the newly exposed surfaces. Give falling pieces simple physics collision.
+Build arm and leg pieces from the assembled skin and the wardrobe layers covering that limb. Preserve UVs and materials, align wardrobe bind poses, and express the mesh in the spawn joint's local frame. For faces, read the actual LOD section-to-material mapping before cutting. Keep face skin, eyes, teeth and hair on their exterior sections. Ashen uses `/Game/Survivor/Zombies/Materials/Skin/MI_ZombieSkin_Inst` on the newly exposed surfaces. Give falling pieces simple physics collision.
 
 The base `TrySkinHeadReaction` returns false to continue the ordinary sever path. Ashen overrides it with its own weapon routing, eight fragment classes, blood effects and retained facial cavity. Returning true takes the existing head-loss path. A child can override this hook for another reaction. Ashen's weapon odds, cavity mesh, fragment meshes and expression clip choices currently live in Blueprints. Inheriting them also inherits their specific art.
 

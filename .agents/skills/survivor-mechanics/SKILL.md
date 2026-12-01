@@ -9,6 +9,8 @@ Make the requested mechanic playable. Preserve the feel of existing actions outs
 
 ## Weapons and animation
 
+Use the [project structure](../../../AGENTS.md#survivordemo-project-structure) to open the weapon definition and its mesh. For a pickup layout change, open the existing level and inspect each pickup's `ItemDefinition`. For attachment stations, read `CompatibleWeapons` on the part and match it to the gun's `ItemID`. Several rifles share parts with another gun's name in the asset filename.
+
 Trace a comparable weapon or action from its input through animation selection. Before editing a shared sequence, montage, blend space, or Animation Blueprint default, identify the other actions that use it. Reuse a clip directly when it fits. For weapon-specific timing, poses, or blending, use the narrowest existing override. Create a variant when the asset itself needs to differ.
 
 When adding a branch to shared logic, preserve the existing selections, transitions, and fallbacks. If the requested mechanic requires retuning another action, explain which action the player would experience differently and ask before widening the change.
@@ -27,6 +29,6 @@ For door work, check the relevant armed or unarmed walk or run case. Preserve th
 
 ## Playtest
 
-Exercise the requested behavior in normal gameplay, then check one existing behavior that uses the part you changed. Choose the check to match the risk. For pickup targeting, use a weapon beside a door and verify the prompt, the action, and the resulting inventory. For a change to the armed running door push, also walk through armed. Use `Lvl_PickupTest` or `Lvl_InteractionTest` when it contains the setup you need.
+Exercise the requested behavior in normal gameplay, then check one existing behavior that uses the part you changed. Use `Lvl_Armory` for weapon and attachment pickups. Verify the prompt, the actor collected, and the resulting inventory. For a change to the armed running door push, also walk through armed in a level containing the affected door.
 
 Report which actions you tried and what you observed. If verification ended at Blueprint compilation, identify the gameplay check still pending.

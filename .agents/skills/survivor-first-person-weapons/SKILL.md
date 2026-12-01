@@ -9,6 +9,8 @@ Start with the pawn spawned by the target map. For the indoor setup, open `BP_In
 
 ## Select the clips and playback targets
 
+Use the [weapon folders in the project structure](../../../AGENTS.md#survivordemo-project-structure) to find the project's current clips. For example, start a Herrington reload change in `/Game/Survivor/Weapons/Shotguns/Herrington/Animation/Reload` and trace the sequence chosen by the pawn. Use the imported pack when you need a source clip.
+
 In `/Game/Fab/KINEMATION/TacticalShooterPack/Animations/UE5/<weapon>`, inspect the `Character`, `Weapon`, and `Camera` folders available for that weapon. For example, the Herrington 11-87 character draw montage is `AM_FP_Herrington_11-87_Draw`. Search for both Draw and Equip when locating an equip action.
 
 Inspect the montage's skeleton, slot, sequence, and notifies. Confirm the receiving mesh uses a compatible skeleton and its active AnimGraph evaluates that slot. Play the arms track on the first-person character or arms instance. When the action includes animated weapon parts, pair it with the corresponding track on the weapon instance and start both from the same action event. Use a camera track only when the current camera setup supports it and the action calls for it.

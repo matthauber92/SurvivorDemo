@@ -26,7 +26,7 @@ B.compile_blueprint(s)
 def G(n):return '(Variables|Default|GetAnkleCamera'+n+')'
 def S(n,val):return '(Variables|Default|SetAnkleCamera'+n+' '+val+')'
 def smooth(x):return f'(* (* {x} {x}) (- 3.0 (* 2.0 {x})))'
-clip='/Game/Survivor/Zombies/Animations/Survivor_AnkleBite_KickFree.Survivor_AnkleBite_KickFree'
+clip='/Game/Survivor/Zombies/Animations/Bites/Victim/Survivor_AnkleBite_KickFree.Survivor_AnkleBite_KickFree'
 cam='(Variables|Default|GetShoulderCamera)'
 def pulse(center,width):
     x=f'(Math|Float|Clamp(Float) (- 1.0 (/ (Math|Float|Absolute(Float) (- {G("Age")} {center})) {width})) 0.0 1.0)'
