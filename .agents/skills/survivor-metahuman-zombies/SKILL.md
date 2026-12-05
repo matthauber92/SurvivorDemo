@@ -1,6 +1,6 @@
 ---
 name: survivor-metahuman-zombies
-description: Create MetaHuman zombie variants in SurvivorDemo or change how a variant pursues, emotes, bites, or displays dismemberment. Use for the Creator-to-gameplay workflow and variant-specific behavior.
+description: Create and update SurvivorDemo MetaHuman zombies, including wardrobe fit, soldier-style infection art, Behavior Court placement, and variant-specific pursuit, bites, and dismemberment.
 ---
 
 # MetaHuman zombie variants
@@ -22,6 +22,16 @@ Start gameplay tuning in the variant's Class Defaults. Useful inherited controls
 3. Attach the assembled skin child actor to the enemy's inherited character mesh. Hide that driver mesh without propagating visibility to its children and use **Always Tick Pose and Refresh Bones**. On a compatible MetaHuman body, assign `ABP_AshenEnemyMotion` from `/Game/Survivor/Zombies/MetaHumans/Armory`. It retargets the parent mesh with `RTG_EnemyToAshen`. Preserve the assembly's clothing pose following, face post-process rig and groom bindings.
 4. For Ashen's expressions and modular limb visibility, add `BP_ZombieSkinBehavior` to the visual actor. Tag its face skeletal mesh component `ZombieFace` and assign `ABP_ZombieFace`. These assets are in the same Armory folder. The component reads its parent enemy's state, limb flags and bite timing. The face graph combines body motion with the expression clips. Check these assignments after regenerating an assembly.
 
+## Fit wardrobe and infection art
+
+Resolve the requested characters from the placed gameplay actors and their visible skin child actors. The original Office Walker has its own assembly alongside the named office staff. Read outfit choices from the character brief or confirmed roster. Inspect the actual body mesh and component material overrides before authoring. Dr. Chen and Dr. Mercer, for example, use a shared body mesh fitted to their uniforms and can still use individual skin materials.
+
+Fit shoes around each foot in its reference pose, then inspect the heel, toe and ankle through a stride. For collared shirts, check the collar against the posed neck and give raised details such as ties thickness and clearance. Inspect the silhouette at gameplay distance and the material sections after changing clothing LODs.
+
+For the soldier-style infection, preserve each character's complexion and UVs. Start from a saved baseline so retries do not compound the effect. The current medium assemblies use face base-color maps for LOD3 and LOD5–7, a body base-color map, and separate left and right iris and sclera maps. Bake mottling and branching dark veins into the active face and body maps and bind the eye maps to the rendered eye materials. Preserve other skin channels and any existing virtual texture settings.
+
+For raised spores, sample the cheek from the character's face mesh and the hand from the visible body mesh in the reference pose. The soldier materials are under `MetaHumans/Roster/SoldierWardrobe` and use `M_SiteSporeRoot`, `M_SiteSporeRim`, and `M_SiteSporePore`. For separate static clusters, convert vertices into the attachment bone's local frame and attach to the visible body's `head` and corresponding `hand_l` or `hand_r` with snap-to-target transforms. The local jobs under `Saved/WalkerInfection`, when available, illustrate the bake, mesh fitting, and placed-actor checks. Their target lists belong to that batch.
+
 ## Match dismemberment to the variant
 
 `ProcessSeverHit` handles damage and chooses detached actor classes. The skin component hides corresponding MetaHuman bones across the body and clothing. Assign the variant's detached actor classes in its defaults. A distinct body, face or outfit needs matching drop geometry. Ashen's examples are in `MetaHumans/Armory/Parts`.
@@ -31,6 +41,8 @@ Build arm and leg pieces from the assembled skin and the wardrobe layers coverin
 The base `TrySkinHeadReaction` returns false to continue the ordinary sever path. Ashen overrides it with its own weapon routing, eight fragment classes, blood effects and retained facial cavity. Returning true takes the existing head-loss path. A child can override this hook for another reaction. Ashen's weapon odds, cavity mesh, fragment meshes and expression clip choices currently live in Blueprints. Inheriting them also inherits their specific art.
 
 ## Verify in the Armory
+
+For a roster appearance change, inspect the exact placed Behavior Court class and its skin child in `Lvl_Armory`. A child actor template serialized in the level can retain an old outfit or an empty spore mesh after its Blueprint compiles. If an instance is stale, repair the affected template and placed actor while preserving other overrides. Save and reload the level, then verify the active face and body materials, growth meshes, and attachment bones in Play-in-Editor. A close-up from the placed actor also reveals clipping and growths hidden by hair or clothing.
 
 For a new skin, check the hidden driver, visible outfit and moving retargeted body in Play-in-Editor. Bring the player into pursuit and a paired bite. Observe the jaw holding open through the reach and closing on the bite impact. For severing, verify both the missing limb across visible layers and the identity, materials and physics of the spawned piece. For a retained wound, inspect it on the moving corpse. Repeat a hit to check for duplicate effects. When editing a shared hook, also test an ordinary zombie.
 
