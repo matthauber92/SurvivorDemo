@@ -5,13 +5,27 @@ description: Create and update SurvivorDemo MetaHuman zombies, including wardrob
 
 # MetaHuman zombie variants
 
+## Place assets in the project folders
+
+Paths here are relative to `/Game/Survivor/`. Use the same roster name across the gameplay Blueprint, assembly folder, and Court Blueprint so they can be found together.
+
+| Asset | Location |
+| --- | --- |
+| Gameplay enemy | `Zombies/BP_<Name>` |
+| Visible character | `Zombies/MetaHumans/Assembled/<Name>/BP_<Name>` alongside its generated assembly assets |
+| Behavior Court test enemy | `Maps/BehaviorCourt/BP_Court<Name>`, placed in `Maps/Lvl_Armory` |
+| Character authoring assets and bespoke parts | Follow the character's existing folder under `Zombies/MetaHumans/Roster/`. Patients share `PatientWard`, with skin and hair in their respective folders and detached parts in `PatientWard/Parts/<Name>/`. |
+| Shared outfits and infection materials | Use the matching roster collection, such as `SoldierWardrobe`, `OfficeRunnerWardrobe`, `MedicalWardrobe`, or `ConstructionCrew`. |
+| Segmented limbs and socket art | `Zombies/Parts/Sections/`. Filter by roster name, side, and segment, then confirm the assigned class on the gameplay Blueprint. |
+| Chest wounds | `Zombies/FX/Chest/` for wound and debris Blueprints and meshes, with wound-specific material variants in `Zombies/FX/Chest/Materials/`. |
+
 ## Choose the gameplay parent
 
-For an existing variant, open its placed actor in `/Game/Survivor/Maps/Lvl_Armory` and follow the gameplay class and skin child actor. The [project structure](../../../AGENTS.md#survivordemo-project-structure) lists the gameplay and assembly folders. For Office Walker authoring assets, go directly to `/Game/Survivor/Zombies/MetaHumans/Roster/OfficeWalker`.
+Open the placed actor in the Armory and inspect both its gameplay parent and its skin child actor. A Court Blueprint can inherit another Court class and select its skin independently. The package path distinguishes a gameplay Blueprint from an assembled skin with the same asset name.
 
 The reference enemy is `/Game/Survivor/Zombies/BP_AshenWalker`, a child of `BP_Zombie`. The similarly named Blueprint under `MetaHumans/Assembled/AshenWalker` is the visible character. Place the gameplay enemy in the level. Its capsule, AI, hit detection, damage and bite pairing come from the gameplay hierarchy.
 
-For an Ashen-like variant, derive a gameplay Blueprint from the Ashen enemy and give its skin child actor the new assembled character class. This also inherits Ashen's spawn override, severed parts and weapon reactions. Review those defaults before using the variant. For a different encounter, derive from `BP_Zombie` and bring over the presentation features that fit. Give the enemy and the assembled skin distinct names.
+For an Ashen-like variant, derive a gameplay Blueprint from the Ashen enemy and give its skin child actor the new assembled character class. This also inherits Ashen's spawn override, severed parts and weapon reactions. Review those defaults before using the variant. For a different encounter, derive from `BP_Zombie` and bring over the presentation features that fit. Use their full package paths when assigning the gameplay and skin classes.
 
 Start gameplay tuning in the variant's Class Defaults. Useful inherited controls include `SightRange`, `MeleeReach`, `FastChaseSpeed`, `RiseScreamChance` and the arm and leg sever thresholds. Trace the function that consumes a setting, since some values only apply to particular states. A new attack or state needs gameplay logic, animation and timing. Keep damage and bite contact authoritative and drive visuals from the state the clients receive.
 
@@ -39,6 +53,12 @@ For raised spores, sample the cheek from the character's face mesh and the hand 
 Build arm and leg pieces from the assembled skin and the wardrobe layers covering that limb. Preserve UVs and materials, align wardrobe bind poses, and express the mesh in the spawn joint's local frame. For faces, read the actual LOD section-to-material mapping before cutting. Keep face skin, eyes, teeth and hair on their exterior sections. Ashen uses `/Game/Survivor/Zombies/Materials/Skin/MI_ZombieSkin_Inst` on the newly exposed surfaces. Give falling pieces simple physics collision.
 
 The base `TrySkinHeadReaction` returns false to continue the ordinary sever path. Ashen overrides it with its own weapon routing, eight fragment classes, blood effects and retained facial cavity. Returning true takes the existing head-loss path. A child can override this hook for another reaction. Ashen's weapon odds, cavity mesh, fragment meshes and expression clip choices currently live in Blueprints. Inheriting them also inherits their specific art.
+
+## Check chest wounds on a new outfit
+
+Inspect the material slots used by the posed torso, including the face mesh below the collar, vest panels, and lapels. A blazer can use the trousers' wool material on its chest. Pair each new torso material with its masked counterpart in the matching entries of `BaseTorsoMaterials` and `OpenTorsoMaterials` on `BP_ChestWound`. Enable masked blend mode explicitly on wound material instances.
+
+In Armory Play-in-Editor, use the shotgun pellet trace on the clothed character with a contrasting background. On a through-wound, confirm the background is visible between the tissue and bone as the character moves. A registered hit alone cannot show whether an inner layer still covers the opening.
 
 ## Verify in the Armory
 
