@@ -162,7 +162,11 @@ def generate(asset):
             magazine = u.get_default_object(survivor).call_method("DefaultMagazineMesh", (asset.get_editor_property("ItemID"),))
             if magazine:
                 parts.append((magazine, socket))
-    if item and str(asset.get_editor_property("Category")) in ("Weapon","Attachment","Ammo"):
+    injector = item and str(asset.get_editor_property("ItemID")) == "Medical.FirstAidKit"
+    if injector:
+        # Preserve ivory enamel and printed details at quick-slot size with the lit product render.
+        png = Path(__file__).resolve().parents[2] / "Tools/Unreal/IconSources" / (name + ".png")
+    elif item and str(asset.get_editor_property("Category")) in ("Weapon","Attachment","Ammo"):
         capture_item(mesh, png, width, height, parts, .70 if str(asset.get_editor_property("Category")) == "Attachment" else .94)
     else:
         render(mesh, png, width, height, parts)
@@ -173,6 +177,9 @@ def generate(asset):
     texture = u.load_asset(task.destination_path+"/"+name)
     texture.set_editor_property("lod_group",u.TextureGroup.TEXTUREGROUP_UI)
     texture.set_editor_property("compression_settings",u.TextureCompressionSettings.TC_EDITOR_ICON)
+    if injector:
+        texture.set_editor_property("filter", u.TextureFilter.TF_TRILINEAR)
+        texture.set_editor_property("mip_gen_settings", u.TextureMipGenSettings.TMGS_SIMPLE_AVERAGE)
     u.EditorAssetLibrary.save_loaded_asset(texture,False)
     if item:
         asset.set_editor_property("InventoryIcon", texture)
@@ -184,4 +191,3 @@ def generate_selected():
     for asset in u.EditorUtilityLibrary.get_selected_assets():
         if isinstance(asset,u.StaticMesh) or (isinstance(asset,u.DataAsset) and asset.get_class().get_name()=="PDA_ItemDefinition_C"):
             generate(asset)
-
