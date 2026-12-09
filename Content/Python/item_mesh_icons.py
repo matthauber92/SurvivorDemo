@@ -177,6 +177,8 @@ def generate(asset):
     if injector:
         # Preserve ivory enamel and printed details at quick-slot size with the lit product render.
         png = Path(__file__).resolve().parents[2] / "Tools/Unreal/IconSources" / (name + ".png")
+    elif item and str(asset.get_editor_property("ItemID")) == "Throwable.FieldGrenade":
+        capture_item(mesh, png, width, height, fill=.85)
     elif item and str(asset.get_editor_property("Category")) in ("Weapon","Attachment","Ammo"):
         is_melee = str(asset.get_editor_property("EquipmentType")) == "Melee"
         if is_melee:
