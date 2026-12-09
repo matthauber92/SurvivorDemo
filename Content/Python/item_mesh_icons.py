@@ -70,7 +70,7 @@ def render(mesh, path, width=256, height=256, parts=()):
     path.write_bytes(b"\x89PNG\r\n\x1a\n"+png_chunk(b"IHDR",struct.pack(">IIBBBBB",width,height,8,6,0,0,0))+png_chunk(b"IDAT",zlib.compress(rows))+png_chunk(b"IEND",b""))
 
 
-def capture_item(mesh, path, width, height, parts=(), fill=.70):
+def capture_item(mesh, path, width, height, parts=(), fill=.70, landscape=False):
     actors = u.get_editor_subsystem(u.EditorActorSubsystem)
     world = u.get_editor_subsystem(u.UnrealEditorSubsystem).get_editor_world()
     origin = u.Vector(0, 0, 50000)
@@ -86,6 +86,14 @@ def capture_item(mesh, path, width, height, parts=(), fill=.70):
         component = body.static_mesh_component
         component.set_mobility(u.ComponentMobility.MOVABLE)
         component.set_static_mesh(mesh)
+        if landscape:
+            box = mesh.get_bounding_box()
+            size = box.max - box.min
+            axes = sorted(zip((size.x, size.y, size.z),
+                              (u.Vector(1, 0, 0), u.Vector(0, 1, 0), u.Vector(0, 0, 1))),
+                          key=lambda axis: axis[0], reverse=True)
+            side_view = u.MathLibrary.make_rot_from_xz(axes[0][1], axes[1][1])
+            body.set_actor_rotation(u.MathLibrary.negate_rotator(side_view), False)
         components = [component]
         for part, socket in parts:
             part_actor = spawn(u.StaticMeshActor, origin, u.Rotator())
@@ -135,6 +143,9 @@ def capture_item(mesh, path, width, height, parts=(), fill=.70):
             diffuse = max(0, min(1, normal.r*key.x + normal.g*key.y + normal.b*key.z))
             for value in (base.r, base.g, base.b):
                 mapped = min(1, max(0, value)/max(alpha,.001)*(.85+.40*diffuse) + .025*diffuse)
+                if landscape and alpha > 0:
+                    # Lift dark metal and grip detail against the inventory's navy cards.
+                    mapped = min(1, mapped * 1.35 + .016 + .045 * diffuse)
                 rows.append(round(255*(12.92*mapped if mapped <= .0031308 else 1.055*mapped**(1/2.4)-.055)))
             rows.append(round(255*alpha))
         path.write_bytes(b"\x89PNG\r\n\x1a\n"+png_chunk(b"IHDR",struct.pack(">IIBBBBB",width,height,8,6,0,0,0))+png_chunk(b"IDAT",zlib.compress(rows))+png_chunk(b"IEND",b""))
@@ -167,7 +178,10 @@ def generate(asset):
         # Preserve ivory enamel and printed details at quick-slot size with the lit product render.
         png = Path(__file__).resolve().parents[2] / "Tools/Unreal/IconSources" / (name + ".png")
     elif item and str(asset.get_editor_property("Category")) in ("Weapon","Attachment","Ammo"):
-        capture_item(mesh, png, width, height, parts, .70 if str(asset.get_editor_property("Category")) == "Attachment" else .94)
+        is_melee = str(asset.get_editor_property("EquipmentType")) == "Melee"
+        if is_melee:
+            width, height = 384, 120
+        capture_item(mesh, png, width, height, parts, .70 if str(asset.get_editor_property("Category")) == "Attachment" else .94, landscape=is_melee)
     else:
         render(mesh, png, width, height, parts)
     task = u.AssetImportTask()
