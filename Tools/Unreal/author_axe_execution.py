@@ -5,8 +5,9 @@ import math
 import unreal as ue
 
 
-FOLDER = "/Game/Survivor/Weapons/Melee/Animations"
-SOURCE = "/Game/Fab/MeleeComboFullSet/Animations/Axe"
+AXE = "/Game/Survivor/Weapons/Melee/Axe"
+ANIMATION = AXE + "/Animation"
+FOLDER = ANIMATION + "/Execution"
 ZOMBIE = "/Game/Survivor/Zombies/Animations/HitReactions"
 FPS = 30
 FRAMES = 120
@@ -465,10 +466,10 @@ def set_performance(montage, sequence):
 
 
 def build(player_only=False):
-    swing = ue.load_asset(SOURCE + "/A_Axe_Attack_InPlace_04")
-    idle = ue.load_asset(SOURCE + "/A_Axe_Idle")
-    cinematic = ue.load_asset(SOURCE + "/A_Axe_CutScene")
-    reference = ue.load_asset(FOLDER + "/Survivor_Axe_ChopColumn")
+    swing = ue.load_asset(ANIMATION + "/Attack/A_Axe_Attack_InPlace_04")
+    idle = ue.load_asset(ANIMATION + "/Idle/A_Axe_Idle")
+    cinematic = ue.load_asset(FOLDER + "/A_Axe_CutScene")
+    reference = ue.load_asset(ANIMATION + "/Action/Survivor_Axe_ChopColumn")
     base = create_clip("A_AxeExecution_SourceBlend", reference.get_editor_property("skeleton"))
     originals = original_tracks(idle, swing, cinematic, reference)
     store_keys(base, originals)
@@ -485,7 +486,7 @@ def build(player_only=False):
     grasp = (joint(grab, "middle_02_l", WORLD).translation +
              joint(grab, "thumb_02_l", WORLD).translation) * .5
     left_grip.translation += V(40, 0, 0) - weapon.inverse_transform_location(grasp)
-    axe = ue.load_asset("/Game/Fab/MeleeComboFullSet/Weapons/Axe/Meshes/SM_Axe")
+    axe = ue.load_asset(AXE + "/Meshes/SM_Axe")
     # The broad cutting lip is the +Y extremum of this mesh. Read the actual
     # LOD0 edge so reimported geometry and the editable hand socket stay paired.
     sections = [ue.ProceduralMeshLibrary.get_section_from_static_mesh(axe, 0, i)
