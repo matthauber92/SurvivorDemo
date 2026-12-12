@@ -70,7 +70,7 @@ def render(mesh, path, width=256, height=256, parts=()):
     path.write_bytes(b"\x89PNG\r\n\x1a\n"+png_chunk(b"IHDR",struct.pack(">IIBBBBB",width,height,8,6,0,0,0))+png_chunk(b"IDAT",zlib.compress(rows))+png_chunk(b"IEND",b""))
 
 
-def capture_item(mesh, path, width, height, parts=(), fill=.70, landscape=False):
+def capture_item(mesh, path, width, height, parts=(), fill=.70, landscape=False, yaw_offset=0, medical=False):
     actors = u.get_editor_subsystem(u.EditorActorSubsystem)
     world = u.get_editor_subsystem(u.UnrealEditorSubsystem).get_editor_world()
     origin = u.Vector(0, 0, 50000)
@@ -109,7 +109,7 @@ def capture_item(mesh, path, width, height, parts=(), fill=.70, landscape=False)
         center = (u.Vector(*hi)+u.Vector(*lo))*.5
         extent = (u.Vector(*hi)-u.Vector(*lo))*.5
         yaw = 80 if extent.x >= extent.y else -10
-        view = u.Rotator(roll=0, pitch=-16, yaw=yaw)
+        view = u.Rotator(roll=0, pitch=-16, yaw=yaw + yaw_offset)
         camera = spawn(u.SceneCapture2D, center - view.get_forward_vector()*200, view)
         capture = camera.capture_component2d
         capture.set_editor_property('capture_every_frame', False)
@@ -121,11 +121,31 @@ def capture_item(mesh, path, width, height, parts=(), fill=.70, landscape=False)
         capture.set_editor_property('primitive_render_mode', u.SceneCapturePrimitiveRenderMode.PRM_USE_SHOW_ONLY_LIST)
         for visible in components:
             capture.show_only_component(visible)
-        capture.set_editor_property('capture_source', u.SceneCaptureSource.SCS_SCENE_COLOR_HDR)
         target = u.RenderingLibrary.create_render_target2d(world, width, height, u.TextureRenderTargetFormat.RTF_RGBA16F)
         capture.set_editor_property('texture_target', target)
-        capture.capture_scene()
-        colors = u.RenderingLibrary.read_render_target_raw(world, target, normalize=False)
+        if medical:
+            # Opaque gauze and printed labels can have little or no scene-color alpha.
+            # The depth pass isolates the item's silhouette independently of its material.
+            capture.set_editor_property('capture_source', u.SceneCaptureSource.SCS_SCENE_DEPTH)
+            capture.capture_scene()
+            depths = u.RenderingLibrary.read_render_target_raw(world, target, normalize=False)
+            far = 200 + extent.length() + 5
+            visible = [i for i, pixel in enumerate(depths) if 0 < pixel.r < far]
+            if not visible:
+                raise ValueError(f"No visible geometry for {mesh.get_name()}")
+            left, right = min(i % width for i in visible), max(i % width for i in visible)
+            top, bottom = min(visible) // width, max(visible) // width
+            units = capture.ortho_width / width
+            offset = (view.get_right_vector() * ((left + right + 1 - width) * .5)
+                      - view.get_up_vector() * ((top + bottom + 1 - height) * .5))
+            camera.set_actor_location(camera.get_actor_location() + offset * units, False, True)
+            capture.ortho_width *= max((right-left+1) / width, (bottom-top+1) / height) / fill
+            capture.capture_scene()
+            depths = u.RenderingLibrary.read_render_target_raw(world, target, normalize=False)
+        else:
+            capture.set_editor_property('capture_source', u.SceneCaptureSource.SCS_SCENE_COLOR_HDR)
+            capture.capture_scene()
+            colors = u.RenderingLibrary.read_render_target_raw(world, target, normalize=False)
         capture.set_editor_property('capture_source', u.SceneCaptureSource.SCS_BASE_COLOR)
         capture.capture_scene()
         albedo = u.RenderingLibrary.read_render_target_raw(world, target, normalize=False)
@@ -134,15 +154,16 @@ def capture_item(mesh, path, width, height, parts=(), fill=.70, landscape=False)
         normals = u.RenderingLibrary.read_render_target_raw(world, target, normalize=False)
         key = view.get_up_vector()*.76 - view.get_forward_vector()*.60 - view.get_right_vector()*.25
         rows = bytearray()
-        for index, color in enumerate(colors):
+        for index, base in enumerate(albedo):
             if index % width == 0:
                 rows.append(0)
-            alpha = max(0, min(1, 1-color.a))
-            base = albedo[index]
+            alpha = float(0 < depths[index].r < far) if medical else max(0, min(1, 1-colors[index].a))
             normal = normals[index]
             diffuse = max(0, min(1, normal.r*key.x + normal.g*key.y + normal.b*key.z))
             for value in (base.r, base.g, base.b):
                 mapped = min(1, max(0, value)/max(alpha,.001)*(.85+.40*diffuse) + .025*diffuse)
+                if medical:
+                    mapped = min(1, max(0, value)/max(alpha,.001)*(.48+.55*diffuse))
                 if landscape and alpha > 0:
                     # Lift dark metal and grip detail against the inventory's navy cards.
                     mapped = min(1, mapped * 1.35 + .016 + .045 * diffuse)
@@ -152,6 +173,12 @@ def capture_item(mesh, path, width, height, parts=(), fill=.70, landscape=False)
     finally:
         for actor in reversed(spawned):
             actors.destroy_actor(actor)
+
+
+def is_healing_definition(asset):
+    return asset.get_class().get_path_name() == (
+        "/Game/Survivor/Items/Consumables/Healing/PDA_HealingConsumable.PDA_HealingConsumable_C"
+    )
 
 
 def generate(asset):
@@ -174,9 +201,14 @@ def generate(asset):
             if magazine:
                 parts.append((magazine, socket))
     injector = item and str(asset.get_editor_property("ItemID")) == "Medical.FirstAidKit"
+    healing_item = item and is_healing_definition(asset)
     if injector:
         # Preserve ivory enamel and printed details at quick-slot size with the lit product render.
         png = Path(__file__).resolve().parents[2] / "Tools/Unreal/IconSources" / (name + ".png")
+    elif healing_item:
+        width = height = 512
+        angle = 0 if str(asset.get_editor_property("ItemID")) == "Medical.Painkillers" else 158
+        capture_item(mesh, png, width, height, fill=.88, yaw_offset=angle, medical=True)
     elif item and str(asset.get_editor_property("ItemID")) == "Throwable.FieldGrenade":
         capture_item(mesh, png, width, height, fill=.85)
     elif item and str(asset.get_editor_property("Category")) in ("Weapon","Attachment","Ammo"):
@@ -188,12 +220,14 @@ def generate(asset):
         render(mesh, png, width, height, parts)
     task = u.AssetImportTask()
     task.filename,task.destination_path = str(png),"/Game/Survivor/UI/Inventory/Icons/Generated"
+    if healing_item:
+        task.destination_path = asset.get_path_name().rsplit("/", 1)[0] + "/Icons"
     task.automated,task.replace_existing,task.save = True,True,True
     u.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
     texture = u.load_asset(task.destination_path+"/"+name)
     texture.set_editor_property("lod_group",u.TextureGroup.TEXTUREGROUP_UI)
     texture.set_editor_property("compression_settings",u.TextureCompressionSettings.TC_EDITOR_ICON)
-    if injector:
+    if injector or healing_item:
         texture.set_editor_property("filter", u.TextureFilter.TF_TRILINEAR)
         texture.set_editor_property("mip_gen_settings", u.TextureMipGenSettings.TMGS_SIMPLE_AVERAGE)
     u.EditorAssetLibrary.save_loaded_asset(texture,False)
@@ -205,5 +239,7 @@ def generate(asset):
 
 def generate_selected():
     for asset in u.EditorUtilityLibrary.get_selected_assets():
-        if isinstance(asset,u.StaticMesh) or (isinstance(asset,u.DataAsset) and asset.get_class().get_name()=="PDA_ItemDefinition_C"):
+        if isinstance(asset, u.StaticMesh) or (isinstance(asset, u.DataAsset) and (
+            asset.get_class().get_name() == "PDA_ItemDefinition_C" or is_healing_definition(asset)
+        )):
             generate(asset)
