@@ -17,6 +17,8 @@ Every new inventory item needs an icon generated through the project's Blueprint
 
 ## Trace missing art
 
+For a new item verify WBP_Inventory.ItemCatalog, BP_InventoryComponent.InventoryDefinitions and the InventoryComponent template on BP_InventoryPlayerController. A stale template can leave the item visible in the backpack but prevent quick-use transfers. Check the owning player's component in PIE. The lit Molotov and pipe bomb renders come from Tools/Unreal/IconSources. The Molotov uses T_Icon_Molotov_Amber.
+
 Paths below are relative to `/Game/Survivor/`. Inspect the runtime definition, texture and brush at the first view that fails. Avoid per-widget copies and hardcoded item-specific texture overrides.
 
 | View | Trace |

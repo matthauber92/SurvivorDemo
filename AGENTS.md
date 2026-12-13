@@ -12,6 +12,7 @@ Unreal's `/Game/` mount maps to `Content/` on disk. The paths in this table are 
 | Attachments, pickups, and inventory | `Items/Attachments` groups parts by slot. Start at `Items/Pickups/BP_ItemPickup`, `Items/Inventory/BP_InventoryComponent`, or `UI/Inventory/Widgets/WBP_Inventory` for collection, storage, or display. HUD assets are in `UI/HUD`. |
 | Adding inventory items or changing their appearance | Use the [survivor-inventory-icons skill](Tools/Unreal/skills/survivor-inventory-icons/SKILL.md) to generate each icon with `BP_IconGenerator`, assign `InventoryIcon` on the definition and verify inventory, quick use and drag previews. |
 | Player actions | `Interaction/BP_SurvivorInteractionCharacter`, `Interaction/BP_InteractionComponent`, and `Interaction/Doors`. Interaction and slot inputs live in `Interaction/Input`; aim, fire, and reload inputs live in `Combat/Input`. |
+| Throwable items | `Items/Definitions/Supplies` holds the definitions. `Items/Throwables/PipeBomb` contains the pickup and thrown actor. The pipe bomb and Molotov share the bottle throw in `Items/Inventory/BP_InventoryPlayerController`. |
 | Zombies | `Zombies` holds the gameplay Blueprints. `Zombies/MetaHumans/Assembled` holds the visible characters. `Zombies/MetaHumans/Armory` holds Ashen retargeting, face animation, and severed parts. |
 | Zombie damage, encounter states and recovery | Read the [survivor-zombie-reactions skill](Tools/Unreal/skills/survivor-zombie-reactions/SKILL.md) for the state map, item interactions and multiplayer checks. |
 
