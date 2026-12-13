@@ -28,9 +28,14 @@ def render(mesh, path, width=256, height=256, parts=()):
     # Rotate the mesh's long horizontal axis onto the canvas, then reveal the top and end.
     box = mesh.get_bounding_box()
     extent = box.max - box.min
+    render_triangles(vertices, faces, path, width, height, extent.y > extent.x)
+
+
+def render_triangles(vertices, faces, path, width, height, sideways=False, sample=None):
+    """Orthographic software bake. Optional sampler receives triangle and barycentric weights."""
     projected = []
     for x, y, z in vertices:
-        if extent.y > extent.x:
+        if sideways:
             x, y = y, -x
         side = .985*x + .174*y
         depth = -.174*x + .985*y
@@ -41,7 +46,7 @@ def render(mesh, path, width=256, height=256, parts=()):
     projected = [((x-cx)*scale+width/2, (cy-y)*scale+height/2, d*scale) for x,y,d in projected]
     pixels = bytearray(width*height*4)
     depths = [math.inf]*(width*height)
-    for a,b,c in faces:
+    for face_index, (a,b,c) in enumerate(faces):
         x,y,z = projected[a]
         bx,by,bz = projected[b]
         cx,cy,cz = projected[c]
@@ -65,7 +70,7 @@ def render(mesh, path, width=256, height=256, parts=()):
                 i = row*width+col
                 if depth<depths[i]:
                     depths[i] = depth
-                    pixels[4*i:4*i+4] = color
+                    pixels[4*i:4*i+4] = sample(face_index, s, t, light) if sample else color
     rows = b"".join(b"\0"+pixels[i:i+4*width] for i in range(0,len(pixels),4*width))
     path.write_bytes(b"\x89PNG\r\n\x1a\n"+png_chunk(b"IHDR",struct.pack(">IIBBBBB",width,height,8,6,0,0,0))+png_chunk(b"IDAT",zlib.compress(rows))+png_chunk(b"IEND",b""))
 
@@ -202,9 +207,14 @@ def generate(asset):
                 parts.append((magazine, socket))
     injector = item and str(asset.get_editor_property("ItemID")) == "Medical.FirstAidKit"
     healing_item = item and is_healing_definition(asset)
+    ammo_box = item and mesh.get_path_name().startswith("/Game/Survivor/Items/Ammo/PortMeridian/")
     if injector:
         # Preserve ivory enamel and printed details at quick-slot size with the lit product render.
         png = Path(__file__).resolve().parents[2] / "Tools/Unreal/IconSources" / (name + ".png")
+    elif ammo_box:
+        # Fit the visible silhouette uniformly. All three widgets use the texture aspect.
+        width, height = 512, 320
+        capture_item(mesh, png, width, height, fill=.92, yaw_offset=-160, medical=True)
     elif healing_item:
         width = height = 512
         angle = 0 if str(asset.get_editor_property("ItemID")) == "Medical.Painkillers" else 158
@@ -220,14 +230,18 @@ def generate(asset):
         render(mesh, png, width, height, parts)
     task = u.AssetImportTask()
     task.filename,task.destination_path = str(png),"/Game/Survivor/UI/Inventory/Icons/Generated"
+    if ammo_box:
+        task.destination_path = mesh.get_path_name().rsplit("/", 1)[0]
     if healing_item:
         task.destination_path = asset.get_path_name().rsplit("/", 1)[0] + "/Icons"
     task.automated,task.replace_existing,task.save = True,True,True
     u.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
     texture = u.load_asset(task.destination_path+"/"+name)
+    if ammo_box and texture not in task.get_objects():
+        raise RuntimeError(f"Failed to import the generated ammo icon {png}")
     texture.set_editor_property("lod_group",u.TextureGroup.TEXTUREGROUP_UI)
     texture.set_editor_property("compression_settings",u.TextureCompressionSettings.TC_EDITOR_ICON)
-    if injector or healing_item:
+    if injector or healing_item or ammo_box:
         texture.set_editor_property("filter", u.TextureFilter.TF_TRILINEAR)
         texture.set_editor_property("mip_gen_settings", u.TextureMipGenSettings.TMGS_SIMPLE_AVERAGE)
     u.EditorAssetLibrary.save_loaded_asset(texture,False)
