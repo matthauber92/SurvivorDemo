@@ -210,10 +210,13 @@ def generate(asset):
     bottle = item and str(asset.get_editor_property("ItemID")) == "Throwable.Molotov"
     field_grenade = item and str(asset.get_editor_property("ItemID")) == "Throwable.FieldGrenade"
     pipe_bomb = item and str(asset.get_editor_property("ItemID")) == "Throwable.PipeBomb"
+    lit_throwable = item and str(asset.get_editor_property("ItemID")) in (
+        "Throwable.GlassBottle", "Throwable.ChemLight", "Throwable.ChemLightRed"
+    )
     ammo_box = item and mesh.get_path_name().startswith("/Game/Survivor/Items/Ammo/PortMeridian/")
     if bottle:
         name = "T_Icon_Molotov_Amber"
-    if injector or bottle or pipe_bomb:
+    if injector or bottle or pipe_bomb or lit_throwable:
         # Lit renders retain the enamel and amber glass highlights lost in the albedo pass.
         png = Path(__file__).resolve().parents[2] / "Tools/Unreal/IconSources" / (name + ".png")
     elif ammo_box:
@@ -249,7 +252,7 @@ def generate(asset):
         raise RuntimeError(f"Failed to import the generated ammo icon {png}")
     texture.set_editor_property("lod_group",u.TextureGroup.TEXTUREGROUP_UI)
     texture.set_editor_property("compression_settings",u.TextureCompressionSettings.TC_EDITOR_ICON)
-    if injector or healing_item or ammo_box or bottle or field_grenade or pipe_bomb:
+    if injector or healing_item or ammo_box or bottle or field_grenade or pipe_bomb or lit_throwable:
         texture.set_editor_property("filter", u.TextureFilter.TF_TRILINEAR)
         texture.set_editor_property("mip_gen_settings", u.TextureMipGenSettings.TMGS_SIMPLE_AVERAGE)
     u.EditorAssetLibrary.save_loaded_asset(texture,False)
