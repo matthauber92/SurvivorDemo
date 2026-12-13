@@ -75,7 +75,7 @@ def render_triangles(vertices, faces, path, width, height, sideways=False, sampl
     path.write_bytes(b"\x89PNG\r\n\x1a\n"+png_chunk(b"IHDR",struct.pack(">IIBBBBB",width,height,8,6,0,0,0))+png_chunk(b"IDAT",zlib.compress(rows))+png_chunk(b"IEND",b""))
 
 
-def capture_item(mesh, path, width, height, parts=(), fill=.70, landscape=False, yaw_offset=0, medical=False):
+def capture_item(mesh, path, width, height, parts=(), fill=.70, landscape=False, yaw_offset=0, medical=False, roll=0):
     actors = u.get_editor_subsystem(u.EditorActorSubsystem)
     world = u.get_editor_subsystem(u.UnrealEditorSubsystem).get_editor_world()
     origin = u.Vector(0, 0, 50000)
@@ -114,7 +114,7 @@ def capture_item(mesh, path, width, height, parts=(), fill=.70, landscape=False,
         center = (u.Vector(*hi)+u.Vector(*lo))*.5
         extent = (u.Vector(*hi)-u.Vector(*lo))*.5
         yaw = 80 if extent.x >= extent.y else -10
-        view = u.Rotator(roll=0, pitch=-16, yaw=yaw + yaw_offset)
+        view = u.Rotator(roll=roll, pitch=-16, yaw=yaw + yaw_offset)
         camera = spawn(u.SceneCapture2D, center - view.get_forward_vector()*200, view)
         capture = camera.capture_component2d
         capture.set_editor_property('capture_every_frame', False)
@@ -207,10 +207,16 @@ def generate(asset):
                 parts.append((magazine, socket))
     injector = item and str(asset.get_editor_property("ItemID")) == "Medical.FirstAidKit"
     healing_item = item and is_healing_definition(asset)
+    bottle = item and str(asset.get_editor_property("ItemID")) == "Throwable.Molotov"
+    field_grenade = item and str(asset.get_editor_property("ItemID")) == "Throwable.FieldGrenade"
     ammo_box = item and mesh.get_path_name().startswith("/Game/Survivor/Items/Ammo/PortMeridian/")
     if injector:
         # Preserve ivory enamel and printed details at quick-slot size with the lit product render.
         png = Path(__file__).resolve().parents[2] / "Tools/Unreal/IconSources" / (name + ".png")
+    elif bottle:
+        # Frame the cloth and bottle together, with a diagonal silhouette for wide slots.
+        width = height = 512
+        capture_item(mesh, png, width, height, fill=.92, yaw_offset=-170, medical=True, roll=34)
     elif ammo_box:
         # Fit the visible silhouette uniformly. All three widgets use the texture aspect.
         width, height = 512, 320
@@ -219,8 +225,9 @@ def generate(asset):
         width = height = 512
         angle = 0 if str(asset.get_editor_property("ItemID")) == "Medical.Painkillers" else 158
         capture_item(mesh, png, width, height, fill=.88, yaw_offset=angle, medical=True)
-    elif item and str(asset.get_editor_property("ItemID")) == "Throwable.FieldGrenade":
-        capture_item(mesh, png, width, height, fill=.85)
+    elif field_grenade:
+        width = height = 512
+        capture_item(mesh, png, width, height, fill=.94, yaw_offset=-170, medical=True, roll=17)
     elif item and str(asset.get_editor_property("Category")) in ("Weapon","Attachment","Ammo"):
         is_melee = str(asset.get_editor_property("EquipmentType")) == "Melee"
         if is_melee:
@@ -230,6 +237,8 @@ def generate(asset):
         render(mesh, png, width, height, parts)
     task = u.AssetImportTask()
     task.filename,task.destination_path = str(png),"/Game/Survivor/UI/Inventory/Icons/Generated"
+    if field_grenade:
+        task.destination_path += "/QuickUse"
     if ammo_box:
         task.destination_path = mesh.get_path_name().rsplit("/", 1)[0]
     if healing_item:
@@ -241,7 +250,7 @@ def generate(asset):
         raise RuntimeError(f"Failed to import the generated ammo icon {png}")
     texture.set_editor_property("lod_group",u.TextureGroup.TEXTUREGROUP_UI)
     texture.set_editor_property("compression_settings",u.TextureCompressionSettings.TC_EDITOR_ICON)
-    if injector or healing_item or ammo_box:
+    if injector or healing_item or ammo_box or bottle or field_grenade:
         texture.set_editor_property("filter", u.TextureFilter.TF_TRILINEAR)
         texture.set_editor_property("mip_gen_settings", u.TextureMipGenSettings.TMGS_SIMPLE_AVERAGE)
     u.EditorAssetLibrary.save_loaded_asset(texture,False)
