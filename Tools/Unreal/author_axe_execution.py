@@ -1,4 +1,8 @@
-"""Bake the two-handed axe interaction from the Fab demo's captured performances."""
+"""Run via Unreal's Execute Python Script to rebake the four player heights.
+
+The existing montages, cues, victim and gameplay timing stay in place.
+Call build(player_only=False) for a full rebuild of the paired assets.
+"""
 
 import math
 
@@ -24,6 +28,19 @@ assets = ue.EditorAssetLibrary
 def smooth(x):
     x = min(1.0, max(0.0, x))
     return x * x * (3.0 - 2.0 * x)
+
+
+def pulse(t, start, peak, end):
+    """One weight transfer with independent effort and recovery times."""
+    return smooth((t - start) / (peak - start)) * (1 - smooth((t - peak) / (end - peak)))
+
+
+def struggle(t):
+    # Two failed pulls, a short counter-rock, then a pause to reset the grip.
+    first = pulse(t, 1.09, 1.42, 1.66)
+    second = pulse(t, 1.62, 1.92, 2.18)
+    rock = pulse(t, 2.06, 2.24, 2.43)
+    return first - 1.22 * second + .65 * rock, first + second
 
 
 def pose(clip, t):
@@ -81,12 +98,14 @@ def player_samples(t, idle, swing, extraction):
     if t < .18:
         return pose(idle, .25), pose(swing, .10 + .11 * t / .18), smooth(t / .18)
     if t < CONTACT:
-        source_time = .21 + (.594 - .21) * (t - .18) / (CONTACT - .18)
+        # Let the raised pose hang, then accelerate through the last third.
+        phase = (t - .18) / (CONTACT - .18)
+        source_time = .21 + (.594 - .21) * phase * (.63 + .37 * phase)
         p = pose(swing, source_time)
         return p, p, 0
     if t < 1.20:
         # Arrest the downswing at contact. Blend into the cinematic grasp, without its approach.
-        return pose(swing, .594), pose(extraction, 1.40), smooth((t - .83) / .37)
+        return pose(swing, .594), pose(extraction, 1.40), smooth((t - CONTACT) / (1.20 - CONTACT))
     if t < 2.48:
         source_time = (42 + 14 * smooth((t - 1.20) / 1.28)) / FPS
     elif t < EXTRACTION:
@@ -110,13 +129,28 @@ def original_tracks(idle, swing, extraction, reference):
         for n in names:
             first = joint(a, n)
             tracks[n].append(blend(first, joint(b, n), w) if w else first)
-        load = smooth((t - 1.35) / .65) * (1 - smooth((t - EXTRACTION) / .22))
-        recoil = smooth((t - EXTRACTION) / .30) * (1 - smooth((t - 3.30) / .50))
-        # Shift weight towards the rear support leg as it lands. The foot IK
-        # below keeps the front support fixed during this pelvis translation.
-        offset = V(0, -1.4 * load - 7.5 * recoil, -2.0 * load - 3.5 * recoil)
+        sway, strain = struggle(t)
+        # Bring the swing's pelvis forward before contact. The two captured
+        # clips otherwise make up the entire stride after the impact.
+        drive = pulse(t, .44, CONTACT, 1.20)
+        sink = pulse(t, .66, .87, 1.15)
+        brace = pulse(t, 2.27, 2.55, EXTRACTION + .04)
+        recoil = smooth((t - EXTRACTION) / .27) * (1 - smooth((t - 3.36) / .54))
+        catch = pulse(t, 2.91, 3.17, 3.57)
+        offset = V(3.3 * sway - 4 * catch, 15 * drive - 3.2 * strain + 2 * brace - 14 * recoil,
+                   -3.5 * sink - 1.8 * strain - 5 * brace - 2 * recoil - 5 * catch)
         parent = joint(a, "pelvis", WORLD).rotation * joint(a, "pelvis").rotation.inversed()
         tracks["pelvis"][-1].translation += parent.inversed().rotate_vector(offset)
+        # The ribs lead the hands. Counter-rotate the neck so the gaze stays
+        # near the contact point while the shoulders alternate.
+        twist, effort = struggle(t + .045)
+        lean = 4 * effort - 6 * brace + 8 * pulse(t, EXTRACTION, 2.94, 3.24) - 5 * catch
+        for bone, share in (("spine_01", .26), ("spine_02", .34), ("spine_03", .40), ("neck_01", -.60)):
+            if bone in tracks and (twist or lean):
+                basis = joint(a, bone, WORLD).rotation * joint(a, bone).rotation.inversed()
+                turn = ue.Rotator(roll=-lean * share, yaw=twist * 9 * share).quaternion()
+                key = tracks[bone][-1]
+                key.rotation = basis.inversed() * turn * basis * key.rotation
         if EXTRACTION < t < 3.94:
             # Keep the hip recoil, but take out the cinematic's final over-the-
             # shoulder turn. Otherwise the right shoulder crosses the weapon path.
@@ -162,7 +196,7 @@ def fitted_orientation(p, desired, previous, pivot, offsets):
         limits.append((shoulder, *radii))
 
     def error(q):
-        cost = .003 * math.degrees(q.angular_distance(desired))**2
+        cost = .018 * math.degrees(q.angular_distance(desired))**2
         if previous:
             cost += .075 * math.degrees(q.angular_distance(previous))**2
         for offset, (shoulder, inner, outer) in zip(offsets, limits):
@@ -172,7 +206,7 @@ def fitted_orientation(p, desired, previous, pivot, offsets):
 
     best = previous if previous is not None else desired
     score = error(best)
-    for step in (18, 8, 3, 1):
+    for step in (18, 8, 3, 1, .35):
         turns = [ue.Rotator(roll=r, pitch=pitch, yaw=y).quaternion()
                  for s in (step, -step) for r, pitch, y in ((s,0,0),(0,s,0),(0,0,s))]
         for _ in range(7):
@@ -277,27 +311,53 @@ def fit_player(base, source_tracks, grip, left_grip, edge, height, name, capsule
     # The hit point is on the blade, separated from the grip by the full length of the haft.
     anchor = V(0, 114, height)
     mounted_edge = grip.transform_location(edge)
+    support_offset = (left_grip * grip).translation
     tracks = {k: [v.copy() for v in values] for k, values in source_tracks.items()}
     support_pose = pose(base, 1.20)
-    feet = {side: joint(support_pose, "foot_" + side, WORLD) for side in ("l", "r")}
     idle = pose(base, FRAMES / FPS)
-    feet["l"] = joint(idle, "foot_l", WORLD)
     landing = joint(idle, "foot_r", WORLD)
-    residuals = []
+    feet = {"l": joint(idle, "foot_l", WORLD), "r": joint(support_pose, "foot_r", WORLD)}
+    # Spread the captured wrist turn across the approach. Filter the hand in
+    # component space before solving both arms so their grips stay together.
+    approach = []
     previous = None
-    support_offset = (left_grip * grip).translation
+    impact_frame = math.ceil(CONTACT * FPS)
+    for j in range(impact_frame + 1):
+        p = pose(base, j / FPS)
+        right = joint(p, "hand_r", WORLD)
+        weight = smooth((j / FPS - .55) / (CONTACT - .55))
+        if weight:
+            q = fitted_orientation(p, right.rotation, previous, anchor,
+                                   (mounted_edge * -1., support_offset - mounted_edge))
+            previous = blend(right, ue.Transform(rotation=q.rotator()), weight).rotation
+            target = anchor - previous.rotate_vector(mounted_edge)
+            right.translation += (target - right.translation) * weight
+            right.rotation = previous
+        else:
+            previous = right.rotation
+        approach.append(right)
+    for _ in range(4):
+        approach = [approach[0]] + [blend(b, blend(a, c, .5), .6)
+                                    for a, b, c in zip(approach, approach[1:], approach[2:])] + [approach[-1]]
+    residuals = []
     for i in range(FRAMES + 1):
         t = i / FPS
         p = pose(base, t)
-        weight = smooth((t - .55) / (CONTACT - .55)) if t <= EXTRACTION else 0.
-        right = joint(p, "hand_r", WORLD)
+        right = approach[i] if i <= impact_frame else joint(p, "hand_r", WORLD)
+        orientation = right.rotation
+        goal = right.translation
+        sway, effort = struggle(t)
+        wrench = ue.Rotator(yaw=10 * sway, roll=-6 * effort).quaternion()
         # Keep the edge fixed as the recorded wrists rotate about it during the wrench.
-        achievable = fitted_orientation(p, right.rotation, previous, anchor,
-                                        (mounted_edge * -1., support_offset - mounted_edge)) if weight else right.rotation
-        corrected = ue.Transform(location=right.translation, rotation=achievable.rotator())
-        orientation = blend(right, corrected, weight).rotation
-        target = anchor - orientation.rotate_vector(mounted_edge)
-        goal = right.translation + (target - right.translation) * weight
+        if i > impact_frame and t <= EXTRACTION:
+            orientation = fitted_orientation(p, wrench * right.rotation, previous, anchor,
+                                             (mounted_edge * -1., support_offset - mounted_edge))
+            previous = orientation
+            goal = anchor - orientation.rotate_vector(mounted_edge)
+        if .55 < t < CONTACT:
+            # Keep the blade above the crown until the last frame of the strike.
+            arc = (t - .55) / (CONTACT - .55)
+            goal += V(0, 0, 14 * math.sin(math.pi * arc) * arc)
         tuck = smooth((t - .85) / .38) * (1 - smooth((t - 3.27) / .55))
         poles = [V(-.22, -.38, -1), V(.22, -.38, -1)]
         pole_weight = .80 * tuck
@@ -313,7 +373,7 @@ def fit_player(base, source_tracks, grip, left_grip, edge, height, name, capsule
             delta = goal - shoulder_r
             release_offset = V(delta.dot(outward), delta.dot(forward), delta.z)
         elif t > EXTRACTION:
-            pull = smooth((t - EXTRACTION) / .29)
+            pull = smooth((t - EXTRACTION) / .21)
             settle = smooth((t - 3.43) / .57)
             # Lead with the right elbow. The support palm stays farther
             # forward and inboard on the haft, clear of the opposite ribs.
@@ -322,7 +382,8 @@ def fit_player(base, source_tracks, grip, left_grip, edge, height, name, capsule
             goal = start + (catch - start) * pull
             # Swing around the front of the rib cage on the way to the right
             # flank. A straight interpolation cuts inside it on the low catch.
-            goal += (forward * 8 + V(0, 0, 5)) * math.sin(math.pi * pull)
+            goal += (forward * 8 + V(0, 0, 10)) * math.sin(math.pi * pull)
+            goal += V(0, 0, 6 * pulse(t, 2.85, 2.99, 3.28) - 4 * pulse(t, 3.04, 3.25, 3.52))
             idle_hand = joint(idle, "hand_r", WORLD)
             goal += (idle_hand.translation - goal) * settle
             support_dir = unit(outward * -.84 + forward * .38 + V(0, 0, -.40))
@@ -333,7 +394,6 @@ def fit_player(base, source_tracks, grip, left_grip, edge, height, name, capsule
             poles = [poles[0] * (1 - pull) + (outward + forward * .35 + V(0, 0, -.68)) * pull,
                      poles[1] * (1 - pull) + (outward * -.70 + forward + V(0, 0, -.50)) * pull]
             pole_weight += (.98 - pole_weight) * pull * (1 - settle)
-        previous = orientation
         clearance = smooth((t - (EXTRACTION - .16)) / .16) * (1 - smooth((t - 3.84) / .16))
         ribs = []
         if clearance:
@@ -351,13 +411,18 @@ def fit_player(base, source_tracks, grip, left_grip, edge, height, name, capsule
         solve_chain(p, tracks, i, ("upperarm_l", "lowerarm_l", "hand_l"), fitted.translation, fitted.rotation,
                     poles[1], pole_weight, ribs, clearance)
         for side, planted in feet.items():
-            foot = joint(p, "foot_" + side, WORLD)
-            plant = smooth((t - .60) / .32)
-            goal = blend(foot, planted, plant)
+            goal = planted
+            if side == "r" and t < .58:
+                advance = smooth((t - .19) / .39)
+                goal = blend(landing, planted, advance)
+                goal.translation += V(0, 0, 5 * math.sin(math.pi * advance))
             if side == "r" and t >= EXTRACTION:
-                step = smooth((t - EXTRACTION - .065) / .34)
+                step = smooth((t - EXTRACTION - .065) / .32)
                 goal = blend(planted, landing, step)
-                goal.translation += V(0, 0, 5.7 * math.sin(math.pi * step))
+                # Catch the recoil wide, then take a separate settling step.
+                reset = smooth((t - 3.50) / .31)
+                goal.translation += V(-4, -13, 0) * (step - reset)
+                goal.translation += V(0, 0, 8 * math.sin(math.pi * step) + 4 * math.sin(math.pi * reset))
             solve_chain(p, tracks, i, ("thigh_" + side, "calf_" + side, "foot_" + side), goal.translation, goal.rotation)
         if CONTACT <= t <= EXTRACTION:
             residuals.append((weapon.transform_location(edge) - anchor).length())
@@ -375,7 +440,6 @@ def fit_player(base, source_tracks, grip, left_grip, edge, height, name, capsule
         if error > 1.:
             raise ValueError(f"{name} misses contact by {error:.2f} cm at sample {sample}")
     mark_phases(result)
-    assert assets.save_loaded_asset(result, False)
     ue.log("AXE_BAKE_CONTACT %s max_cm=%.2f mean_cm=%.2f" % (
         name, max(residuals), sum(residuals) / len(residuals)))
     return result
@@ -473,7 +537,6 @@ def build(player_only=False):
     base = create_clip("A_AxeExecution_SourceBlend", reference.get_editor_property("skeleton"))
     originals = original_tracks(idle, swing, cinematic, reference)
     store_keys(base, originals)
-    assert assets.save_loaded_asset(base, False)
     mesh = ue.load_asset("/Game/Characters/UEFN_Mannequin/Meshes/SKM_UEFN_Mannequin")
     socket = next(s for s in ue.ObjectIterator(ue.SkeletalMeshSocket)
                   if s.get_outer() == mesh and str(s.get_editor_property("socket_name")) == "AxeGrip_R")
@@ -493,8 +556,14 @@ def build(player_only=False):
                 for i in range(axe.get_num_sections(0))]
     edge = max((v for section in sections for v in section[0]), key=lambda v: v.y)
     capsules = torso_capsules(mesh)
+    performances = {}
     for suffix, height in [("", 159), ("_Low", 150), ("_Raised", 167), ("_High", 176)]:
         sequence = fit_player(base, originals, grip, left_grip, edge, height, "A_AxeExecution_Player" + suffix, capsules)
+        performances[suffix] = sequence
+    # Never persist a partial set if the fit fails at one of the extremes.
+    assert assets.save_loaded_asset(base, False)
+    for suffix, sequence in performances.items():
+        assert assets.save_loaded_asset(sequence, False)
         if player_only:
             continue
         path = FOLDER + "/AM_AxeExecution" + suffix
@@ -506,4 +575,4 @@ def build(player_only=False):
     ue.log("AXE_EXECUTION_BAKE_COMPLETE")
 
 
-build()
+build(player_only=True)
