@@ -73,7 +73,7 @@ The original paired furniture and character motion assets are under `/Game/Fab/I
 
 ### Equippable backpacks
 
-Place a tier Blueprint from /Game/Survivor/Items/Backpacks in the level. The demo starts with a Daypack to accommodate the existing starter items. Press E to inspect a world pack. Click the slot below Quick Use to wear the inspected pack or swap with it. In normal inventory click the worn pack to drop it.
+Place a tier Blueprint from /Game/Survivor/Items/Backpacks in the level. The demo starts with a Daypack to accommodate the existing starter items. Tap Interact (E) to search a world pack. Hold for half a second to equip it directly. The old pack drops with its extra cells. In normal inventory drag the pack from below Quick Use to clear space inside the inventory or hold RMB and choose Drop Backpack. A click, quick RMB tap, canceled drag or grid release should leave the pack equipped. Never put packs into storage cells. The six test packs are split across both sides of the Blackpine armory entrance.
 
 BP_InventoryComponent.PackPolicy and PackLoadoutAllowed govern 6/10/16/24 slots and loadout limits. The first six cells stay with the player. Level 2 and 3 support all four equipment positions. Stow conflicting gear before downgrading. BP_LootInventoryPlayerController validates pack requests through the existing loot RPC. ExchangeBackpack requires exclusive access to the incoming pack. BP_LootableComponent stages the extra cells with their indices and instance records. BP_WorldBackpack drives discovery on authority. Keep the storage and explicit merge addresses disjoint from equipment and Quick Use.
 
