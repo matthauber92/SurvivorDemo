@@ -33,3 +33,36 @@ Current mesh sockets: `PistolGrip_R`, `PistolHolster`, `LongGunGrip_R`, `Primary
 The glass bottle uses `GlassBottleGrip_R` and both chem light colors use `ChemLightGrip_R` on the character and indoor limb meshes.
 
 Do not rerun historical attachment-generation scripts in MigrationStaging without updating them to preserve the current socket-based implementation and the user's socket edits.
+
+## Universal looting
+
+Open `/Game/Survivor/Maps/Lvl_LootingTest` for the cabinet, filing cabinet, chest, and zombie fixtures. Blackpine and the looting test map use `BP_InteriorTestGameMode` with `BP_LootInventoryPlayerController`, a child of the existing inventory controller.
+
+Furniture implements the existing interaction interface through `/Game/Survivor/Looting/Blueprints/BP_LootableActor`. Configure the Lootable component and the source table on its cabinet, filing cabinet, and chest children. Tables live under `/Game/Survivor/Looting/Data/LootTables`. Generation and discovery belong to the server. Search progress is shared by viewers of the same source. Only discovered definitions and quantities replicate.
+
+The owning controller's reliable `ServerRequestLootAction` event takes the expected source, slot and requested quantity. The controller checks the active source and supplies its own pawn and inventory. Nonnegative slots request a stack transfer. Slot -1 requests Take All, and -2 closes the session. Keep capacity checks and deductions in `BP_LootableComponent` so all transfer paths share them.
+
+`WBP_LootScreen` hosts the existing inventory and `WBP_LootPanel`. A slot retains its index after collection. The outer `WBP_LootSlot` handles pointer input. Keep its decorative button hit-test invisible so it cannot consume double-clicks.
+
+The original paired furniture and character motion assets are under `/Game/Fab/InteractionAnimation`. The drawer, cabinet and military box skeletons include `VB_CharacterLocation`. Survivor retargets live under `/Game/Survivor/Looting/Animations`.
+
+### Loot animation and PIE checks
+
+- Furniture uses an editable InteractionAlignment scene component tagged LootAlignment. Its transform comes from the paired prop clip's VB_CharacterLocation at frame zero, so alignment works before the mesh has evaluated its first pose. Keep the tag and orient the anchor toward the furniture. The floor chest pairs the Low character and object clips.
+- BP_LootPerformanceComponent owns the LootSearch warp target, entry, repeating search and recovery. Body searches follow the pelvis proxy and approach from the player's side. BP_CorpseLootRegistry runs on the authority game mode to discover ordinary zombie subclasses. Only the test level setup uses the LootTestCorpse tag to stage terminal deaths.
+- In two-player listen PIE, approach one fixed five-slot filing cabinet on the guest and press E. Check the 4+1 layout, take a revealed slot while the next searches, close with I, and reopen. Compare the host's remaining amounts, then contend for the same stack. Confirm that a partial transfer updates the numeric quantity even when the number of occupied slots stays constant.
+- Check each source after discovery finishes. The search loop should still play. On damage or bite, verify the widget closes, the prop closes, the active visual returns to its original socket, and the reaction takes priority. Test normal recovery separately. Inspect owner and authority copies of the inventory before and after.
+
+### Loot transfers and recovery
+
+- On Blackpine Parish, verify BP_InteriorTestGameMode and BP_LootInventoryPlayerController on the listen server and the guest. Damage an ordinary walker until death, then use the guest's E prompt to search. Compare both inventories after taking a stack. Close with E and check I and a normal pickup again.
+- The controller interprets a positive quantity as a request for up to that many units. With a nonnegative source slot, a negative quantity encodes destination as -1 minus quantity. Backpack locations are 0 through 19, equipment 20 through 23 and Quick Use 50 through 54. Validate these on the authority before collection.
+- To deposit, drag a backpack or equipment slot onto a fully searched source with AllowDeposits enabled. The request uses -100 minus the inventory location (0 through 23) and passes the expected layout version as quantity. Reject stale layouts. Keep StoredInstanceIDs, StoredCounts, StoredParts and StoredModes on the server. Verify the same instance ID, stack count, four attachment positions and mode after closing, reopening and equipping into a different slot.
+- The source shares discovery among active searchers. Entry weights multiply the item's rarity weight. A disconnected pawn must release its search, and the last departure pauses the elapsed time. CapacityNotice on the owner's session drives the Inventory Full message. Test with twenty occupied locations and a single partial stack, then retry Take All and verify the excess remains.
+- During search, temporarily suppress the public carry pose and stow the visual. Leave the inventory's active instance intact. SyncWeaponPresentation restores the current equipment on exit. Verify the hand pose as well as the montage, since an equipment layer can obscure the arms.
+
+- Enable OverrideTableCounts to use MinimumItemCount and MaximumItemCount on a placed source. Otherwise the selected table supplies the range. Guaranteed items count toward that range. Keep AllowLootRespawn disabled for persistent searches. When enabled, a fully depleted, unattended source can generate fresh concealed contents after RespawnDelaySeconds (default 300). SearchableWhenEmpty controls entry to an empty source.
+- The paired low chest clip has a 14 cm offset under the mesh. Preserve the supporting rails and slats or supply an equivalent base. Search loops use baked two-bone arm poses. Inspect the drawer from above on both sides whenever changing the actor or its mesh.
+- Move HandTarget relative to HandReference to tune horizontal reach through Motion Warping. Vertical reach follows the baked pose. Set DrawerTravelDistance in cm and DoorRotationLimit and LidOpeningAngle in degrees. AN_LootFurnitureContact synchronizes the paired clip at contact. Secondary viewers face the source from their own positions and do not restart the furniture motion.
+- For three-player PIE, have both guests request a concealed slot, then the same revealed stack. Verify only one inventory gains the stack and both clients see the same remaining counts. Close all sessions mid-slot, wait longer than one search interval and reopen. Progress should resume where it stopped. Check Take All from the second client and verify all three views. Client SlotDefinitions must stay empty.
+- For camera regression testing, enter a BP_InteriorCameraZone and search a low drawer. Check the stowed item and sustained loop, then move to interrupt. Verify the active item returns and leaving the zone restores the outdoor camera.
