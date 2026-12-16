@@ -223,6 +223,9 @@ def generate(asset):
         # Fit the visible silhouette uniformly. All three widgets use the texture aspect.
         width, height = 512, 320
         capture_item(mesh, png, width, height, fill=.92, yaw_offset=-160, medical=True)
+    elif item and str(asset.get_editor_property("Category")) == "Backpack":
+        width = height = 512
+        capture_item(mesh, png, width, height, fill=.91, yaw_offset=-62, medical=True)
     elif healing_item:
         width = height = 512
         angle = 0 if str(asset.get_editor_property("ItemID")) == "Medical.Painkillers" else 158
