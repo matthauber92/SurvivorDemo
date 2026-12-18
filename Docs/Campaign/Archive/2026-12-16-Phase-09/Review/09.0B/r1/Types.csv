@@ -1,0 +1,17 @@
+native_class,blueprint,count
+NavMeshBoundsVolume,None,1
+StaticMeshActor,None,220
+PlayerStart,None,1
+TextRenderActor,None,5
+DirectionalLight,None,1
+SkyAtmosphere,None,1
+SkyLight,None,1
+ExponentialHeightFog,None,1
+PointLight,None,8
+PostProcessVolume,None,1
+AmbientSound,None,3
+RecastNavMesh,None,1
+Actor,BP_ItemPickup_C,25
+Character,BP_Patient01_C,2
+Character,BP_OfficeWalker_C,3
+Character,BP_AshenWalker_C,3

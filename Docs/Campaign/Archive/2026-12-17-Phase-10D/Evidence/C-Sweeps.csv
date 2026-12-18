@@ -1,0 +1,23 @@
+leg,group,feature,crown_to_line_m,movement_allowance_m,capsule_reserve_m,camera_reserve_m
+Shore approach,Common,240,8.5361,1.1561,7.03,3.26
+Shore approach,Guide,320,44.3003,1.1561,42.7942,39.0242
+Apron west,Common,232,6.9648,0.3602,6.2546,2.4846
+Apron west,Guide,376,7.7346,0.3602,7.0244,3.2544
+Coast down,Common,198,6.4483,0.2488,5.8495,2.0795
+Coast down,Guide,351,6.8849,0.2488,6.2861,2.5161
+Climb up,Common,226,31.7407,0.3592,31.0315,27.2615
+Climb up,Guide,289,28.0115,0.3592,27.3023,23.5323
+Escape down,Common,226,64.3881,0.3907,63.6474,59.8774
+Escape down,Guide,286,8.0415,0.3907,7.3008,3.5308
+Escape up,Common,226,64.3881,0.263,63.7751,60.0051
+Escape up,Guide,286,8.0415,0.263,7.4285,3.6585
+Early east,Common,137,6.2533,0.2271,5.6762,1.9062
+Early east,Guide,347,6.1687,0.2271,5.5916,1.8216
+Early west,Common,137,6.2533,0.0522,5.8511,2.0811
+Early west,Guide,347,6.1687,0.0522,5.7665,1.9965
+Climb down,Common,226,31.7407,0.2534,31.1373,27.3673
+Climb down,Guide,289,28.0115,0.2534,27.4081,23.6381
+Coast up,Common,198,6.4483,0.3772,5.7211,1.9511
+Coast up,Guide,351,6.8849,0.3772,6.1577,2.3877
+Apron east,Common,232,6.9648,0.3853,6.2295,2.4595
+Apron east,Guide,376,7.7346,0.3853,6.9993,3.2293

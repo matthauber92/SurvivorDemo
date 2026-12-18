@@ -1,0 +1,36 @@
+{
+ "time": "2026-12-17T00:23:27.970-05:00",
+ "world": "/Game/IslandGraybox/Maps/UEDPIE_0_Lvl_GrayBox.Lvl_GrayBox",
+ "pawn": "/Game/ThirdPerson/Blueprints/BP_ThirdPersonCharacter.BP_ThirdPersonCharacter_C",
+ "controller": "/Game/ThirdPerson/Blueprints/BP_ThirdPersonPlayerController.BP_ThirdPersonPlayerController_C",
+ "game_mode": "/Game/ThirdPerson/Blueprints/BP_ThirdPersonGameMode.BP_ThirdPersonGameMode_C",
+ "spawn": [
+  1683.11419921875,
+  1660.1600000000003,
+  3.0114462852478026
+ ],
+ "starts": [
+  [
+   1683.11419921875,
+   1660.1600000000003,
+   3.19
+  ]
+ ],
+ "possessed": true,
+ "path": "/Game/IslandGraybox/Maps/UEDPIE_0_Lvl_GrayBox.Lvl_GrayBox:PersistentLevel.BP_ThirdPersonCharacter_C_0",
+ "radius": 35.0,
+ "half": 90.0,
+ "arm": 400.0,
+ "probe": 12.0,
+ "max_speed": 600.0,
+ "step": 45.0,
+ "guides": [],
+ "meshes": 329,
+ "mismatches": [],
+ "clock": 0.013114798814058304,
+ "camera": [
+  1684.0818868011486,
+  1664.041182905104,
+  3.096368923187256
+ ]
+}

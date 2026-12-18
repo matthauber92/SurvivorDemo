@@ -1,0 +1,24 @@
+ID,landmark,type,original_guide_E,original_guide_S,original_guide_Z,original_xy_now_m,change_at_original_m,original_mesh,face_at_original,role_E,role_S,role_target_m,role_measured_m,role_error_m,role_mesh,role_face,decision
+1,South pier,surface,1683.6,1662.1,2.0,2.0,0.0,Peninsula ground,7576,1683.6,1662.1,2.0,2.0,0.0,Peninsula ground,7576,Unchanged
+2,Fishing village,surface,1835.9,1572.3,9.0,9.0,0.0,Peninsula ground,13030,1835.9,1572.3,9.0,9.0,0.0,Peninsula ground,13030,Unchanged
+3,South tunnel,surface,1138.7,1785.2,5.0,5.0,0.0,Peninsula ground,13258,1138.7,1785.2,5.0,5.0,0.0,Peninsula ground,13258,Unchanged
+4,Aircraft wreck,surface,765.6,1509.8,24.0,24.0,0.0,Peninsula ground,31433,765.6,1509.8,24.0,24.0,0.0,Peninsula ground,31433,Unchanged
+5,Lighthouse,surface,300.8,1107.4,38.0,38.0,0.0,Peninsula ground,11617,300.8,1107.4,38.0,38.0,0.0,Peninsula ground,11617,Unchanged
+6,West housing,surface,851.6,1056.6,23.0,23.0,0.0,Peninsula ground,56547,851.6,1056.6,23.0,23.0,0.0,Peninsula ground,56547,Unchanged
+7,West tunnel,surface,646.5,730.5,48.0,48.0,0.0,Peninsula ground,40051,646.5,730.5,48.0,48.0,0.0,Peninsula ground,40051,Unchanged
+8,Lower lake,water,1478.5,1076.2,6.0,6.0,0.0,Lower lake reservation,33,1478.5,1076.2,6.0,6.0,0.0,Lower lake reservation,33,Unchanged
+9,Bridge deck,deck,1464.8,1244.1,15.0,15.0,0.0,Lake bridge - roadway,2,1464.8,1244.1,15.0,15.0,0.0,Lake bridge - roadway,2,Unchanged
+10,Cargo quay,deck,2509.8,1207.0,4.0,4.0,0.0,Quay - eastern arm,2,2509.8,1207.0,4.0,4.0,0.0,Quay - eastern arm,2,Unchanged
+11,Power plant,surface,2121.1,914.1,32.0,32.0,0.0,Peninsula ground,30610,2121.1,914.1,32.0,32.0,0.0,Peninsula ground,30610,Unchanged
+12,Dam crest,surface,1464.8,835.9,50.0,50.0,0.0,Dam - continuous crest and core,23,1464.8,835.9,50.0,50.0,0.0,Dam - continuous crest and core,23,Unchanged
+13,Reservoir,water,1464.8,763.7,46.0,46.0,0.0,Upper reservoir reservation,3,1464.8,763.7,46.0,46.0,0.0,Upper reservoir reservation,3,Unchanged
+14,Dam annex,surface,1113.3,738.3,54.0,54.0,0.0,Peninsula ground,63087,1113.3,738.3,54.0,54.0,0.0,Peninsula ground,63087,Unchanged
+15,Admissions,surface,1464.8,541.0,78.0,78.0,0.0,Peninsula ground,71065,1464.8,541.0,78.0,78.0,0.0,Peninsula ground,71065,Fixed pivot
+16,Clock wing,surface,1031.3,476.6,90.0,80.4,-9.6,Peninsula ground,68869,1204.7,502.36,85.2,85.2,0.0,Peninsula ground,68915,Approved role shift
+17,Glazed ward,surface,2000.0,416.0,84.0,84.0,0.0,Peninsula ground,86955,1785.92,466.0,81.6,81.6,0.0,Peninsula ground,68824,Approved role shift
+18,Middle wards,surface,1369.1,351.6,96.0,94.75190058,-1.24809942,Peninsula ground,65786,1407.38,427.36,88.8,88.8,0.0,Peninsula ground,67946,Approved role shift
+19,Tower base,surface,1707.0,218.8,108.0,108.0,0.0,Peninsula ground,15450,1610.12,347.68,96.0,96.0,0.0,Peninsula ground,64559,Approved role shift
+20,Satellite station,surface,2658.2,310.5,142.0,142.0,0.0,Peninsula ground,27083,2658.2,310.5,142.0,142.0,0.0,Peninsula ground,27083,Unchanged
+21,West service,surface,687.5,457.0,82.0,82.0,0.0,Peninsula ground,75720,998.42,490.6,80.4,80.4,0.0,Peninsula ground,69402,Approved role shift
+22,Rear wards,surface,1488.3,181.6,108.0,108.0,0.0,Peninsula ground,16958,1478.9,325.36,96.0,96.0,0.0,Peninsula ground,64788,Approved role shift
+23,High point,surface,2787.1,0.0,355.0,355.0,0.0,Peninsula ground,288,2787.1,0.0,355.0,355.0,0.0,Peninsula ground,288,On north edge. Nearest vertex 0.009375 m east at 355.000 m

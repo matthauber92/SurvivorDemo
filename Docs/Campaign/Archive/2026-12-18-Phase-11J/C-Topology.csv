@@ -1,0 +1,7 @@
+﻿group,vertices,faces,open_edges,bad_winding,degenerate,z_min,z_max,peak_plateau_vertices,components,used_vertices
+WesternHorn,720,1436,0,0,0,55.96,341,1,1,720
+CentralDivide,1640,3276,0,0,0,9.99,340,1,1,1640
+EastSaddle,420,836,0,0,0,52.01,315,1,1,420
+StationCrown,560,1116,0,0,0,67.29,342.24,1,1,560
+UpperGorge,580,1156,0,0,0,13.96,141,1,1,580
+LowerGorge,440,876,0,0,0,1.7,88,1,1,440

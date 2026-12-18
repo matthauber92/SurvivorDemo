@@ -1,0 +1,49 @@
+{
+  "time": "2026-12-17T00:09:12.320898-05:00",
+  "last_arrival": {
+    "index": 129,
+    "tag": "Aproneast03",
+    "leg": "Apron east",
+    "t": 688.8332347050309,
+    "wall": 688.4540000000015,
+    "E": 804.9988751433297,
+    "S": 1509.7720201202274,
+    "Z": 24.921525771099567,
+    "distance": 0.2279826547868926,
+    "radius": 0.24,
+    "total": 3566.433096265856,
+    "ground": "Peninsula ground",
+    "arm": 4.000000000000028
+  },
+  "log_rows": 82554,
+  "unwritten_final_ticks": 1,
+  "contacts": [
+    "Peninsula ground"
+  ],
+  "largest_sample_delta_vs_static": 4.155373884096036e-06,
+  "target_hits": 130,
+  "pilot_m": 2518.681409818993,
+  "pilot_game_s": 511.70480079576373,
+  "pilot_wall_s": 511.71900000000096,
+  "sum_rounded_steps": 3566.4877800029544,
+  "problems": 0,
+  "peak_sampled_turn_deg": 179.96458368736538,
+  "max_drift_on_hold": 0.23998658819603294,
+  "max_pilot_hit_error_m": 0.23998687912472416,
+  "min_shore_edge_m": 8.392996873606386,
+  "max_frame_dt_s": 0.4,
+  "min_arm_m": 4.0,
+  "max_speed_m_s": 6.0,
+  "views": 54,
+  "unique_images": 54,
+  "input_hashes": {
+    "Before.json": "1fd9bb7c6d0c0ca65cedaf9e1c62b08fce66aa41229fb12cc2ab1cf52a5e0de6",
+    "Captures.json": "ccbda08b9f84d776923097ae482e4286a30d3b41b6c222f3c2e2666cd70862b1",
+    "Checkpoints.json": "d2fa97a7bdfaa303cba99a9bb21b280365932f274f467cf7171011be0936595d",
+    "PIE.json": "02032f156c666ea4a4a86c7e6f87b2420f9e7a7d17252949bc490412c63ab8bc",
+    "Progress.json": "edac87f04f0edb6ffca34f1563fd9809a0459fd246dd3f83f4c0c1d4e22057e1",
+    "Returned.json": "f1839664d525d48deef167a64286cbf58061046432a6457441c2c74d3674aa62",
+    "Targets.json": "523a699564764719e364e5c64dca19e3805ad30774f012f8ab12ce1c6ad34c89",
+    "Track.csv": "46280a43efa7673f5a22a4af2b862a6b23f34c21379bb5b6c53515b7d020ee7e"
+  }
+}

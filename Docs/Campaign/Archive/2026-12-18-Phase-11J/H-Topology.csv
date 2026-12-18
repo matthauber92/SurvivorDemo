@@ -1,0 +1,11 @@
+﻿group,vertices,faces,open_edges,bad_winding,degenerate,z_min,z_max,peak_plateau_vertices,components,used_vertices
+AnnexSpur,572,1140,0,0,0,42.83,78.95,1,1,572
+ClockRock,520,1036,0,0,0,45.62,81.37,1,1,520
+WestParterre,494,984,0,0,0,57.68,80.03,1,1,494
+EastParterre,520,1036,0,0,0,59.37,84.02,1,1,520
+EastPlinth,676,1348,0,0,0,38.43,81.33,1,1,676
+OuterLedge,546,1088,0,0,0,39.85,75.31,1,1,546
+ClockWalk,306,608,0,0,0,66.88,79.1,1,1,306
+WestLawn,396,788,0,0,0,66.88,79.62,1,1,396
+EastLawn,450,896,0,0,0,66.88,79.62,1,1,450
+GreenWalk,288,572,0,0,0,66.88,79.04,1,1,288

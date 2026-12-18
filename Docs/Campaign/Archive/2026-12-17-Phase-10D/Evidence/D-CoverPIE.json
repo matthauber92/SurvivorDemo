@@ -1,0 +1,26 @@
+{
+ "SW10 - Guidance and return pair": {
+  "components": [
+   14540,
+   false,
+   "NO_COLLISION",
+   "ECR_IGNORE",
+   "ECR_IGNORE"
+  ],
+  "hidden": false,
+  "visible": true,
+  "overlap": false
+ },
+ "SW10 - Common forest edge": {
+  "components": [
+   48866,
+   false,
+   "NO_COLLISION",
+   "ECR_IGNORE",
+   "ECR_IGNORE"
+  ],
+  "hidden": false,
+  "visible": true,
+  "overlap": false
+ }
+}

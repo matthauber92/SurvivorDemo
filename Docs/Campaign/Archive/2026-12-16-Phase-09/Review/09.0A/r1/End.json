@@ -1,0 +1,23 @@
+{
+  "time": "2026-12-16T23:33:09.782195-05:00",
+  "branch": "island-campaign-design",
+  "head": "87d1a335520adf97ac14ba024a558377cde24d58",
+  "packages": 442,
+  "different": [],
+  "committed_island_delta": [],
+  "raw_git_status_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "raw_status_counts": {},
+  "map_sha256": "f7d32ba5ea214dfb846b4d1c5c34948bdb5db1edb431f75fc21182c06048256e",
+  "blackpine_sha256": "a1a4cd9e1a394503b47f4518199384865c7b1d7e342240d51c5da0c4b6049fa9",
+  "sources": {
+    "08.12\\r1\\Resume-20261216-204812\\Inventory.json": "3a9d35216b8db543e232674c755d4f9322851aa1c53e8e5e7f599b7360f516c0",
+    "08.12\\r1\\Resume-20261216-204812\\Milestones.csv": "72739406f88185133abdc5a1eac632a5f6709a3ef2a3ec5f4e3be7f7b76bafd6",
+    "08.12\\r1\\Resume-20261216-204812\\Matched\\Plan.png": "cec0cd216b64f728adf01a1d8626967afe7912f5c2556c3af46f7de639ccbf23",
+    "08.12\\r1\\Resume-20261216-204812\\Matched\\Aerial.png": "580085965cf253c507f92a829bc28fef86d651ce676b03b9dc07746d50f4b6e8",
+    "08.12\\r1\\Resume-20261216-204812\\Manifest.csv": "6c48313cf519b545c98da1f2e543774cee0409bbb62260d9e232646423a2c554",
+    "08.12\\r1\\Resume-20261216-204812\\All23.csv": "2b3aa5ac82add7786a7a4aaad60ea55771271933ed3d6451af5f433551187745",
+    "08.11\\r1\\Measured.json": "2d3c14b84f8c15bd0ca45c78156f9b8043149b6492f5032d7d39258aa7d1f9e0",
+    "08.11\\r1\\Parts.csv": "9a8bb3c71757322c9ef2818882394b0389c711acb1860bda00526bb98f9083bd",
+    "08.11\\r1\\Ledger.csv": "4544fa33ff5e9f63479f5566a786d85d07ec5ca1c2fc3c7d41e04f839ed025c0"
+  }
+}

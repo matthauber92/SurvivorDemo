@@ -1,0 +1,2 @@
+pose,first,last,frames,target0,target1,t0,t_last_short,duration_s,E,S,pitch,yaw,previous_arm,min_arm,min_eye_floor,max_eye_floor,min_predicted_full_gap,max_predicted_full_gap,probe,max_speed,next_dt,restored_s,restored_arm,restored_pitch,restored_speed,ground
+DishLow,81772,81952,181,231,232,683.641224,685.195574,1.5626829999999927,2286.939998,738.272101,15.0,48.924011,4.0,3.445842,0.11999925808813572,0.11999925808813572,-0.022787929464762158,-0.022787929464762158,0.12,0.0,0.008332999999993262,685.203907,4.0,-11.0,0.125003,Peninsula ground

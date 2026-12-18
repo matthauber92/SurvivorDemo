@@ -1,0 +1,72 @@
+1 unreal [2026.12.18-01.24.00:586][ 44]Cmd: py "D:/Unreal Engine/GitHub/SurvivorDemo/Saved/island-graybox/Review/10.I/r1/Begin.py"
+28 unreal [2026.12.18-01.24.25:930][251]Cmd: MAP LOAD FILE="D:/Unreal Engine/GitHub/SurvivorDemo/Content/IslandGraybox/Maps/Lvl_GrayBox.umap" TEMPLATE=0 SHOWPROGRESS=1 FEATURELEVEL=4
+29 pie [2026.12.18-01.24.25:996][251]LogWorld: UWorld::CleanupWorld for Lvl_GrayBox, bSessionEnded=true, bCleanupResources=true
+31 unreal [2026.12.18-01.24.25:997][251]LogWorldPartition: UWorldPartition::Uninitialize : World = /Game/IslandGraybox/Maps/Lvl_GrayBox.Lvl_GrayBox
+37 unreal [2026.12.18-01.24.26:161][251]LogWorldPartition: ULevel::OnLevelLoaded(Lvl_GrayBox)(bIsOwningWorldGameWorld=0, bIsOwningWorldPartitioned=1, InitializeForMainWorld=1, InitializeForEditor=1, InitializeForGame=0)
+38 unreal [2026.12.18-01.24.26:161][251]LogWorldPartition: Display: WorldPartition initialize started...
+39 unreal [2026.12.18-01.24.26:161][251]LogWorldPartition: UWorldPartition::Initialize : World = /Game/IslandGraybox/Maps/Lvl_GrayBox.Lvl_GrayBox, World Type = Editor, IsMainWorldPartition = 1, Location = V(0), Rotation = R(0), IsEditor = 1, IsGame = 0, IsPIEWorldTravel = 0, IsCooking = 0
+40 unreal [2026.12.18-01.24.26:428][251]LogWorldPartition: Display: WorldPartition initialize took 266.813 ms (total: 9.13 sec)
+43 check [2026.12.18-01.24.26:646][251]Cmd: MAP CHECKDEP NOCLEARLOG
+44 check [2026.12.18-01.24.26:648][251]MapCheck: Map check complete: 0 Error(s), 0 Warning(s), took 1.134ms to complete.
+74 check [2026.12.18-01.24.56:172][ 52]Cmd: MAP CHECK NOTIFYRESULTS
+75 check [2026.12.18-01.24.56:173][ 52]MapCheck: Map check complete: 0 Error(s), 0 Warning(s), took 1.716ms to complete.
+77 unreal [2026.12.18-01.25.05:866][293]LogWorldPartition: Display: GenerateStreaming for 'Lvl_GrayBox' started...
+78 unreal [2026.12.18-01.25.05:867][293]LogWorldPartition: Display: GenerateStreaming for 'Lvl_GrayBox' took 1.614 ms (total: 17.878 ms)
+80 pie [2026.12.18-01.25.05:868][293]LogPlayLevel: PlayLevel: No blueprints needed recompiling
+81 pie [2026.12.18-01.25.05:868][293]LogPlayLevel: Display: Creating online subsystem for client :Context_9
+83 pie [2026.12.18-01.25.05:877][294]LogPlayLevel: Creating play world package: /Game/IslandGraybox/Maps/UEDPIE_0_Lvl_GrayBox
+86 pie [2026.12.18-01.25.06:841][294]LogPlayLevel: PIE: StaticDuplicateObject took: (0.963348s)
+87 pie [2026.12.18-01.25.06:841][294]LogPlayLevel: PIE: Created PIE world by copying editor world from /Game/IslandGraybox/Maps/Lvl_GrayBox.Lvl_GrayBox to /Game/IslandGraybox/Maps/UEDPIE_0_Lvl_GrayBox.Lvl_GrayBox (0.963386s)
+90 unreal [2026.12.18-01.25.07:081][294]LogWorldPartition: ULevel::OnLevelLoaded(Lvl_GrayBox)(bIsOwningWorldGameWorld=1, bIsOwningWorldPartitioned=1, InitializeForMainWorld=1, InitializeForEditor=0, InitializeForGame=1)
+91 unreal [2026.12.18-01.25.07:081][294]LogWorldPartition: Display: WorldPartition initialize started...
+92 unreal [2026.12.18-01.25.07:081][294]LogWorldPartition: UWorldPartition::Initialize : World = /Game/IslandGraybox/Maps/UEDPIE_0_Lvl_GrayBox.Lvl_GrayBox, World Type = PIE, IsMainWorldPartition = 1, Location = V(0), Rotation = R(0), IsEditor = 0, IsGame = 0, IsPIEWorldTravel = 0, IsCooking = 0
+93 unreal [2026.12.18-01.25.07:081][294]LogWorldPartition: UWorldPartition::Initialize Context : World NetMode = Standalone, IsServer = 0, IsDedicatedServer = 0, IsServerStreamingEnabled = 0, IsServerStreamingOutEnabled = 0, IsUsingMakingVisibleTransaction = 0, IsUsingMakingInvisibleTransaction = 0
+94 unreal [2026.12.18-01.25.07:111][294]LogWorldPartition: Display: WorldPartition initialize took 29.525 ms (total: 9.16 sec)
+95 pie [2026.12.18-01.25.07:111][294]LogPlayLevel: PIE: World Init took: (0.032443s)
+134 pie [2026.12.18-01.25.07:243][294]LogWorld: Bringing World /Game/IslandGraybox/Maps/UEDPIE_0_Lvl_GrayBox.Lvl_GrayBox up for play (max tick rate 0) at 2026.12.17-20.25.07
+137 pie [2026.12.18-01.25.07:248][294]PIE: Server logged in
+138 pie [2026.12.18-01.25.07:248][294]PIE: Play in editor total start time 1.383 seconds.
+218 warning_or_error [2026.12.18-01.41.22:644][585]LogConsoleManager: Warning: Performance warning: Many (500) failed FindConsoleObject() across all CVars. Fail counts per name:
+219 warning_or_error [2026.12.18-01.41.22:644][585]LogConsoleManager: Warning:    r.SupportsSkyAtmosphereAffectsHeightFog : 1
+220 warning_or_error [2026.12.18-01.41.22:644][585]LogConsoleManager: Warning:    r.ShaderCompiler.PreprocessedJobCache : 1
+221 warning_or_error [2026.12.18-01.41.22:644][585]LogConsoleManager: Warning:    DDCvar.Traversal.DrawDebugLevel : 1
+222 warning_or_error [2026.12.18-01.41.22:644][585]LogConsoleManager: Warning:    DDCvar.Traversal.DrawDebugDuration : 1
+223 warning_or_error [2026.12.18-01.41.22:644][585]LogConsoleManager: Warning:    DDCvar.MMDatabaseLOD : 1
+224 warning_or_error [2026.12.18-01.41.22:644][585]LogConsoleManager: Warning:    DDCvar.DrawVisLogShapesForFoleySounds : 1
+225 warning_or_error [2026.12.18-01.41.22:644][585]LogConsoleManager: Warning:    DDCVar.AttributeBasedRootMotion.Enable : 1
+226 warning_or_error [2026.12.18-01.41.22:644][585]LogConsoleManager: Warning:    DDCvar.OffsetRootBone.TranslationRadius : 1
+227 warning_or_error [2026.12.18-01.41.22:644][585]LogConsoleManager: Warning:    DDCVar.ExperimentalStateMachine.Enable : 1
+228 warning_or_error [2026.12.18-01.41.22:644][585]LogConsoleManager: Warning:    DDCVar.ExperimentalStateMachine.Debug : 1
+229 warning_or_error [2026.12.18-01.41.22:644][585]LogConsoleManager: Warning:    DDCVar.ThreadSafeAnimationUpdate.Enable : 1
+230 warning_or_error [2026.12.18-01.41.22:644][585]LogConsoleManager: Warning:    DDCVar.NewGameplayCameraSystem.Enable : 1
+231 warning_or_error [2026.12.18-01.41.22:644][585]LogConsoleManager: Warning:    DDCvar.LocomotionSetupCMC : 1
+232 warning_or_error [2026.12.18-01.41.22:644][585]LogConsoleManager: Warning:    DDCVar.DefaultAnimSet : 1
+233 warning_or_error [2026.12.18-01.41.22:644][585]LogConsoleManager: Warning:    DDCvar.StrafeStyle : 1
+234 warning_or_error [2026.12.18-01.41.22:644][585]LogConsoleManager: Warning:    DDCvar.AimStyle : 1
+235 warning_or_error [2026.12.18-01.41.22:644][585]LogConsoleManager: Warning:    DDCvar.CameraStyle : 1
+236 warning_or_error [2026.12.18-01.41.22:644][585]LogConsoleManager: Warning:    DDCvar.UseUnrealAnimationFramework : 1
+237 warning_or_error [2026.12.18-01.41.22:644][585]LogConsoleManager: Warning:    DDCvar.DrawCharacterDebugShapes : 1
+238 warning_or_error [2026.12.18-01.41.22:644][585]LogConsoleManager: Warning:    DDCvar.DrawCharacterDebugStates : 1
+239 warning_or_error [2026.12.18-01.41.22:644][585]LogConsoleManager: Warning:    DDCvar.DrawCharacterDebugGraphs : 1
+240 warning_or_error [2026.12.18-01.41.22:644][585]LogConsoleManager: Warning:    DDCvar.FootPlacementMode : 1
+241 warning_or_error [2026.12.18-01.41.22:644][585]LogConsoleManager: Warning:    DDCvar.ControlStyle : 1
+242 warning_or_error [2026.12.18-01.41.22:644][585]LogConsoleManager: Warning:    DDCvar.AnalogInputStyle : 1
+243 warning_or_error [2026.12.18-01.41.22:644][586]LogConsoleManager: Warning:    DDCVar.CharacterPhysics.DrawDebug : 1
+244 warning_or_error [2026.12.18-01.41.22:644][586]LogConsoleManager: Warning:    DDCVar.CharacterPhysics.DefaultProfile : 1
+245 warning_or_error [2026.12.18-01.41.22:644][586]LogConsoleManager: Warning:    r.Mobile.GTAOPreIntegratedTextureType : 1
+246 warning_or_error [2026.12.18-01.41.22:644][586]LogConsoleManager: Warning:    p.ChaosCloth.EnableDataflowEditor : 1
+247 warning_or_error [2026.12.18-01.41.22:644][586]LogConsoleManager: Warning:    r.Nanite.RequireDX12 : 1
+248 warning_or_error [2026.12.18-01.41.22:644][586]LogConsoleManager: Warning:    fx.Niagara.EditorPerformanceStatsEnabled : 1
+249 warning_or_error [2026.12.18-01.41.22:645][586]LogConsoleManager: Warning:    RunTask : 1
+250 warning_or_error [2026.12.18-01.41.22:645][586]LogConsoleManager: Warning:    CancelAllTasks : 1
+251 warning_or_error [2026.12.18-01.41.22:645][586]LogConsoleManager: Warning:    r.BasePassOutputsVelocityDebug : 1
+252 warning_or_error [2026.12.18-01.41.22:645][586]LogConsoleManager: Warning:    Stat : 1
+253 warning_or_error [2026.12.18-01.41.22:645][586]LogConsoleManager: Warning:    GameFeaturePlugin.LeakedAssetTrace.RenameLeakedPackages. : 1
+254 warning_or_error [2026.12.18-01.41.22:645][586]LogConsoleManager: Warning:    GameFeaturePlugin.LeakedAssetTrace.MaxReportCount. : 1
+255 warning_or_error [2026.12.18-01.41.22:645][586]LogConsoleManager: Warning:    p.MaxPhysicsDeltaTime : 1
+256 warning_or_error [2026.12.18-01.41.22:645][586]LogConsoleManager: Warning:    Shot : 460
+257 warning_or_error [2026.12.18-01.41.22:645][586]LogConsoleManager: Warning:    MAP : 3
+293 pie [2026.12.18-01.48.53:278][319]LogWorld: UWorld::CleanupWorld for Lvl_GrayBox, bSessionEnded=true, bCleanupResources=true
+295 unreal [2026.12.18-01.48.53:280][319]LogWorldPartition: UWorldPartition::Uninitialize : World = /Game/IslandGraybox/Maps/UEDPIE_0_Lvl_GrayBox.Lvl_GrayBox
+296 pie [2026.12.18-01.48.53:281][319]LogPlayLevel: Display: Shutting down PIE online subsystems
+303 pie [2026.12.18-01.48.56:952][320]LogPlayLevel: Display: Destroying online subsystem :Context_9

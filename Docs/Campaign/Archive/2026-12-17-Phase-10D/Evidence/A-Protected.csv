@@ -1,0 +1,11 @@
+leg,use,description,vertices,length_m,plan_max_grade_pct,check_grade_pct,max_face_deg,face_E,face_S,samples,mesh_above
+apron,pilot,Wreck east end around north face to P01,4,131.0,0.7,0.7261,0.571,805.0,1480.75,525,
+coast,pilot,P01 west descent to P02,75,417.6346,15.7,15.663,16.8122,478.4483,1496.5517,1688,
+climb,pilot,P02 southern dogleg to P04,62,373.3452,15.8,17.1651,20.4349,409.0,1540.0,1518,
+escape,pilot,P02 northern alternative to P04,46,256.066,18.2,21.4913,28.2921,485.0,1427.5,1036,
+early,pilot,P01 to P04 open bypass,2,222.991,3.9,3.9352,2.3914,574.0639,1358.2399,893,
+hub,pilot,P04 via P21 and C33 to P06,4,260.4808,16.6,16.6091,9.4315,609.25,1291.0,1044,
+town,retain outside core,P06 via P19 and P08 to P07,4,386.0966,0.4,0.4756,0.4921,888.6744,1168.7001,1547,
+church,retain outside core,P08 to P09,2,83.8153,0.5,0.5023,0.292,930.0,1160.0,337,
+blocked,negative control,Rejected P06 direct to P07,2,171.2133,0.2,0.1642,0.1289,701.0,1185.0,686,B011 B012
+military,retain outside core,Later east staging alternative,32,166.8384,14.4,16.8962,11.008,2202.069,662.069,674,

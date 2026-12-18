@@ -1,0 +1,7 @@
+﻿group,vertices,faces,open_edges,bad_winding,degenerate,z_min,z_max,peak_plateau_vertices,components,used_vertices
+UpperWest,702,1400,0,0,0,10.97,70.33,1,1,702
+UpperEast,702,1400,0,0,0,11.04,64.96,1,1,702
+WestSeat,442,880,0,0,0,-28.73,12.24,1,1,442
+Inlet,234,464,0,0,0,-28.95,10.08,1,1,234
+SouthPoint,306,608,0,0,0,-28.89,8.22,1,1,306
+EastArm,270,536,0,0,0,-28.88,8.41,1,1,270

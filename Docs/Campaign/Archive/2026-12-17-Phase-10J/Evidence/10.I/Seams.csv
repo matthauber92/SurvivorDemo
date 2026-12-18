@@ -1,0 +1,19 @@
+row,t,leg,offset_m,from_surface,to_surface,at_m,largest_step_m,max_slope
+99731,836.700815,Bridge east,-0.35,Peninsula ground,Lake bridge - roadway,-1.49,-7.673040622080407e-05,0.5051813775220426
+99731,836.700815,Bridge east,0,Peninsula ground,Lake bridge - roadway,-0.1,-7.673040622080407e-05,0.5051813775220426
+99731,836.700815,Bridge east,0.35,Peninsula ground,Lake bridge - roadway,-1.49,-6.47004427936082e-05,0.5012630779166767
+107411,901.327711,East approach repeat,-0.35,Lake bridge - roadway,Peninsula ground,-1.5,0,0.0
+107411,901.327711,East approach repeat,0,Lake bridge - roadway,Peninsula ground,-1.5,0,0.0
+107411,901.327711,East approach repeat,0.35,Lake bridge - roadway,Peninsula ground,-1.5,0,0.0
+132013,1107.422616,Dam and annex,-0.35,Peninsula ground,Dam - continuous crest and core,-0.16,0.0003959543408882382,2.297901654253197
+132013,1107.422616,Dam and annex,0,Peninsula ground,Dam - continuous crest and core,-1.48,0.000271787478688168,1.7275993467950008
+132013,1107.422616,Dam and annex,0.35,Peninsula ground,Dam - continuous crest and core,-0.21,0.0004178549450131186,2.3948031407144597
+141544,1187.190716,Dam and annex,-0.35,Dam - continuous crest and core,Peninsula ground,0.33,6.548576465803535e-05,0.39338428955907073
+141544,1187.190716,Dam and annex,0,Dam - continuous crest and core,Peninsula ground,0.07,6.627271100256849e-05,0.3935371788546682
+141544,1187.190716,Dam and annex,0.35,Dam - continuous crest and core,Peninsula ground,0.31,6.627271100256849e-05,0.3935371788546682
+167220,1402.575538,Drive and seal,-0.35,Peninsula ground,Admissions - apron,-0.1,0.0004999926667750287,2.8624052261117474
+167220,1402.575538,Drive and seal,0,Peninsula ground,Admissions - apron,-1.45,0.0004999926667608179,2.8624052261117474
+167220,1402.575538,Drive and seal,0.35,Peninsula ground,Admissions - apron,-1.4000000000000001,0.0004999926667750287,2.8624052261117474
+167451,1404.591501,Drive return,-0.35,Admissions - apron,Peninsula ground,0.45,-0.0004999999977144398,2.8624052261117474
+167451,1404.591501,Drive return,0,Admissions - apron,Peninsula ground,0.33,-0.0004999999977144398,2.8624052261117474
+167451,1404.591501,Drive return,0.35,Admissions - apron,Peninsula ground,0.01,-0.000499999997700229,2.8624052261117474
