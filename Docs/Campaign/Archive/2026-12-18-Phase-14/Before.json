@@ -1,0 +1,26 @@
+{
+ "i": 94,
+ "frames": 30435,
+ "length": 1331.307114986142,
+ "air": 0,
+ "missing": 0,
+ "contact": 0,
+ "occlusion": 0,
+ "fix": 0,
+ "start": 168811.6997431,
+ "last": 255.80704960599542,
+ "progress": 255.80704960599542,
+ "guard": 169068.0468986,
+ "pawn": "/Game/IslandGraybox/Maps/UEDPIE_0_Lvl_GrayBox.Lvl_GrayBox:PersistentLevel.BP_GrayboxShoulder_C_0",
+ "epoch": 168813.2055854,
+ "prev": 169068.0888131,
+ "pos": [
+  804.7658277175403,
+  1509.9687207822496
+ ],
+ "last_cap": 600.0,
+ "best": 9999,
+ "snapshot": 251.01039900258183,
+ "cost": 0.3270000161137432,
+ "reason": "complete"
+}

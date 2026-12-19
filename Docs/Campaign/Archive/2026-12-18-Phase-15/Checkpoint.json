@@ -1,0 +1,12 @@
+{
+ "name": "Lvl_GrayBox-Phase15-2026-12-18.zip",
+ "relative": "Saved/island-graybox/Checkpoints/Lvl_GrayBox-Phase15-2026-12-18.zip",
+ "sha256": "5d44086edf354383a1f699d62ba98fc46425b3f87f3b14bf168e7faa8038985c",
+ "bytes": 129773719,
+ "entries": 743,
+ "scope": "742 IslandGraybox packages and Manifest.csv",
+ "previous": "Lvl_GrayBox-Phase14-2026-12-18.zip",
+ "previous_sha256": "8e2df8efcfbc4e6cd40f65e0fa8dac66d790db301a13d3d47b62a679204c8f47",
+ "previous_packages": 669,
+ "verified": true
+}

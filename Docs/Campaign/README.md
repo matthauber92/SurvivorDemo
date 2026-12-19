@@ -4,7 +4,25 @@ Open [the current tracker](index.html) in a browser with JavaScript enabled. No 
 
 ## Current review
 
-[Phase 13.5G twin-prop wreck](Archive/2026-12-18-Phase-13.5G/Review.html) · [Current checkpoint](../../Saved/island-graybox/Checkpoints/Lvl_GrayBox-Phase13.5G-2026-12-18.zip)
+[Phase 16 results](Phase-16/index.html) · [Phase 16 tracker](index.html#regional) · [Change log](Phase-16/Change-log.md)
+
+## Phase 15
+
+[Performance dashboard](Performance/index.html) · [Repeatable test method](Performance/Method.md)
+
+[Phase 15 review](Archive/2026-12-18-Phase-15/Review.html) · [Phase 15 tracker](index.html#district) · [Pass notes](Surfaces/Change-log.md) · [Starting checkpoint](../../Saved/island-graybox/Checkpoints/Lvl_GrayBox-Phase14-2026-12-18.zip)
+
+## Phase 14 review
+
+[Team review](Archive/2026-12-18-Phase-14/Review.html) · [Lighthouse comparisons](Surfaces/Beacon.html) · [Trail study](Surfaces/Fieldwork.html)
+
+[Approved rocky approach](Concepts/Lazarus-Crash-Site-v4-Rocky-Approach.png) · [Phase 14 terrain and lighthouse plan](Surfaces/Rocky-Approach.md)
+
+[Phase 14 tracker](index.html#nature) · [Pass log](Surfaces/Change-log.md)
+
+## Earlier aircraft review
+
+[Phase 13.5G twin-prop wreck](Archive/2026-12-18-Phase-13.5G/Review.html) · [Phase 13.5G checkpoint](../../Saved/island-graybox/Checkpoints/Lvl_GrayBox-Phase13.5G-2026-12-18.zip)
 
 ## Before the aircraft change
 
@@ -12,7 +30,7 @@ Open [the current tracker](index.html) in a browser with JavaScript enabled. No 
 
 ## Earlier ground and water review
 
-Work is paused before Phase 14. See the [Blackpine camera comparison and walkthrough checklist](Blackpine-Camera/index.html). Open [the water review](Archive/2026-12-18-Phase-13E/Review.html) for coastal and inland comparisons and [the ground review](Archive/2026-12-18-Phase-12E/Review.html) for roads, mountains and woodland. The [pass log](Surfaces/Change-log.md) links to the detailed evidence for both phases.
+At the end of Phase 13 the team paused for review. See the [Blackpine camera comparison and walkthrough checklist](Blackpine-Camera/index.html). Open [the water review](Archive/2026-12-18-Phase-13E/Review.html) for coastal and inland comparisons and [the ground review](Archive/2026-12-18-Phase-12E/Review.html) for roads, mountains and woodland. The [pass log](Surfaces/Change-log.md) links to the detailed evidence for both phases.
 
 The saved level is `/Game/IslandGraybox/Maps/Lvl_GrayBox`. The [ground checkpoint](../../Saved/island-graybox/Checkpoints/Lvl_GrayBox-Phase12-2026-12-18.zip) and [water checkpoint](../../Saved/island-graybox/Checkpoints/Lvl_GrayBox-Phase13-2026-12-18.zip) preserve the map with its external actors and owned dependencies. Keep the review evidence and checkpoints backed up alongside the project.
 

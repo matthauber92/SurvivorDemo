@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lazarus · Performance log</title>
+<style>
+*{box-sizing:border-box}body{background:#101b20;color:#e6efeb;margin:0;font:16px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{width:min(1150px,94%);margin:auto;padding:32px 0 75px}
+nav,header,section{border-top:1px solid #374b50;padding:24px 0}nav{display:flex;flex-wrap:wrap;gap:18px;padding:12px 0;border:0}
+h1{font:normal clamp(35px,5vw,66px)/1.09 Georgia,serif;margin:16px 0}h2{margin:0 0 12px;font-size:23px}small,th,.label{letter-spacing:1.3px;text-transform:uppercase;font-size:12px;font-weight:600;color:#9fbab9}small,b{color:#f2bd78}p{color:#bbcace;max-width:84ch;margin:6px 0 14px}a{color:#a4e2d1;text-underline-offset:4px}table{border-collapse:collapse;width:100%;text-align:left}td,th{padding:11px 13px;border-bottom:1px solid #304146;vertical-align:top}th{white-space:nowrap;background:#1b2e34}td:first-child{min-width:145px;color:#d9efea}td:nth-child(2){color:#f2cb98}section{overflow:auto}article{background:#17272c;padding:16px 20px;border-left:3px solid #77bba9;margin:15px 0}article p:last-child{margin-bottom:2px}article h3{margin:0;line-height:1.4}select{padding:9px 12px;background:#233c41;color:#fff;border:1px solid #6f9f98;border-radius:5px;font:inherit;max-width:100%}label{display:inline-block;margin:6px 15px 6px 0}svg{display:block;width:100%;min-width:550px;margin-top:10px}svg text{fill:#bcd0cc;font-size:14px}.sub{font-size:14px;color:#a6baba}#readings{margin:12px 0}.warn{color:#f8c389}.badge{color:#102721;background:#98d7c1;display:inline-block;padding:4px 11px;border-radius:4px;font-size:14px}footer{color:#adc4c5;font-size:14px}#runs td{white-space:nowrap}
+</style>
+<main><nav><a href="../index.html#district">← Campaign</a><a href="#runs">Route timing</a><a href="#system">Hardware</a><a href="#passes">Passes</a><a href="#targets">Targets</a></nav>
+<header><small>LAZARUS &nbsp; / &nbsp; LVL_GRAYBOX &nbsp; / &nbsp; PERFORMANCE</small>
+<h1>Crash site to lighthouse</h1><p id="lead"></p><span class="badge" id="phase"></span><p class="sub">UE 5.8.4 &nbsp; · &nbsp; Ryzen 7 9800X3D &nbsp; · &nbsp; 32 GiB DDR5 &nbsp; · &nbsp; RTX 5070 &nbsp; · &nbsp; Driver 621.24</p></header>
+<section id="runs"><h2>Route timing</h2><p>Frame intervals in milliseconds. Lower is better. The 99th percentile marks the time within which 99% of measured frames completed.</p><div id="times"></div><p class="sub">For the 94-stop route, moving samples exclude warmup and photo windows. Keep cold starts, stationary views and instrumented profiling separate. Do not add CPU and GPU timings together.</p></section>
+<section id="render" hidden><h2>Frame cost by stage</h2><p>Each row covers a single view or route. Compare the same mode and resolution. Thread measurements can include waits. The final column is the remaining time under 16.67 ms at the 95th percentile, before additional gameplay load.</p><div id="stages"></div><p class="sub" id="renderNote"></p></section>
+<section id="system"><h2>Hardware over time</h2>
+<label>Session <select id="session"></select></label><label>Metric <select id="metric"></select></label>
+<p id="context"></p><div id="readings"></div>
+<svg viewBox="0 0 1040 220" id="plot" role="img" aria-label="Sensor samples over elapsed seconds"></svg>
+<p id="stats"></p><div id="sensors"></div><p class="sub">Windows available physical memory and system commit are distinct. VRAM and thermal readings cover the entire GPU. An inactive thermal flag applies only to that sample. No CPU die temperature is inferred.</p></section>
+<section id="passes"><h2>Findings and evidence</h2><div id="findings"></div><div id="review"></div></section>
+<section id="targets"><h2>Working targets at 2560 × 1440</h2><p>These are proposed budgets for comparable gameplay runs. Measurements from different resolutions and workloads remain separate.</p><div id="budget"></div></section>
+<footer><a href="Runs.csv">Timing CSV</a> &nbsp; · &nbsp; <a href="Sessions.csv">Hardware summary CSV</a> &nbsp; · &nbsp; <a href="Method.md">Repeat the test</a> &nbsp; · &nbsp; <a href="../Surfaces/Change-log.md">Change log</a></footer></main>
+<script src="Data.js"></script><script>
+const $=k=>document.getElementById(k),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+function table(k,h,a){$(k).innerHTML='<table><thead><tr>'+h.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+a.map(r=>'<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+$('phase').textContent=perf.state
+$('lead').textContent=perf.lead
+table('times',perf.runHeads,perf.runs)
+if(perf.render.length){$('render').hidden=false;table('stages',['View','Setting','Frames','Game p95','Draw p95','RHI p95','GPU p95','Frame p95','Margin ms'],perf.render);$('renderNote').textContent=perf.renderNote}
+table('budget',['Measure','Goal','How to read it'],perf.targets)
+table('sensors',perf.sensorHeads,perf.totals)
+table('review',['Pass','Status','Result or purpose'],perf.checks)
+$('findings').innerHTML=perf.notes.map(([h,n,f])=>'<article><h3>'+esc(h)+'</h3><p>'+esc(n)+'</p>'+(f?'<a href="'+esc(f)+'">View evidence →</a>':'')+'</article>').join('')
+const options=(k,names)=>$(k).innerHTML=names.map((n,i)=>'<option value="'+i+'">'+esc(n)+'</option>').join('')
+options('session',perf.logs.map(x=>x.name))
+options('metric',perf.axes.map(x=>x[0]))
+$('session').value=perf.logs.length-1
+function show(){
+ const q=perf.logs[+$('session').value],m=+$('metric').value,[lab,unit,target]=perf.axes[m],v=q.rows.map(r=>r[m+1]),lo=Math.min(...v),hi=Math.max(...v),avg=v.reduce((s,n)=>s+n,0)/v.length
+ const top=Math.max(hi,target||0)*1.08||1,base=Math.max(0,Math.min(lo,target||lo)*.91),end=q.rows[q.rows.length-1][0],X=t=>70+t*944/(end||1),Y=u=>176-151*(u-base)/(top-base)
+ let g=''
+ for(let t=0;t<=4;t++){let n=base+(top-base)*t/4;g+='<path d="M70 '+Y(n)+'H1014" stroke="#355057"/><text x="60" y="'+(Y(n)+5)+'" text-anchor="end">'+n.toFixed(1)+'</text><text y="205" text-anchor="middle" x="'+X(end*t/4)+'">'+(end*t/4).toFixed(0)+' s</text>'}
+ if(target)g+='<path d="M70 '+Y(target)+'H1014" stroke="#f3bb74" stroke-width="2" stroke-dasharray="7 5"/>'
+ $('plot').innerHTML=g+'<polyline stroke="#90dfc2" fill="none" stroke-width="2.5" points="'+q.rows.map((r,i)=>X(r[0])+','+Y(v[i])).join(' ')+'"/>'
+ $('context').textContent=q.note
+ $('readings').innerHTML='<b>'+esc(lab)+'</b> &nbsp; Min '+lo.toFixed(2)+' &nbsp; Mean '+avg.toFixed(2)+' &nbsp; Max '+hi.toFixed(2)+' '+unit+(target?' &nbsp; <span class="warn">Dashed line at '+target+' '+unit+'</span>':'')
+ $('stats').innerHTML=esc(q.start)+' · '+v.length+' samples · <a href="'+esc(q.csv)+'">Raw CSV</a>'
+}
+$('session').onchange=$('metric').onchange=show
+show()
+</script></html>

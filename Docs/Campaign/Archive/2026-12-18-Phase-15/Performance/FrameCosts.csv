@@ -1,0 +1,4 @@
+﻿View,Setting,Frames,Game_p95_ms,Draw_p95_ms,RHI_p95_ms,GPU_p95_ms,Frame_p95_ms,Margin_ms
+Shore,1440p · 87%,800,1.851,13.732,2.056,8.824,13.727,2.943
+Shore,1440p · 100%,800,1.932,14.962,2.24,9.853,14.944,1.726
+Moving pilot,PIE · 87%,27896,5.779,3.974,2.102,3.279,8.344,8.326

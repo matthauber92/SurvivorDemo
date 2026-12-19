@@ -1,12 +1,12 @@
 const campaign = {
-  "date": "2026-12-18",
-  "archive": "2026-12-16-Phase-09",
+  "date": "2026-12-19",
+  "archive": "2026-12-19-Phase-16",
   "level": "/Game/IslandGraybox/Maps/Lvl_GrayBox",
-  "branch": "island-campaign-design",
-  "head": "87d1a3355",
-  "state": "Phase 13.5G · Team review",
-  "summary": "A 15.2 m twin prop replaces the 74 m transport. All 94 checkpoints passed on the 1.33 km walk at normal speed. The aircraft becomes recognizable near the last grove.",
-  "next": "Paused before Phase 14 for team review.",
+  "branch": "island-environment",
+  "head": "b61116ffb",
+  "state": "Phase 16 · Team review",
+  "summary": "Review western access, performance and any outstanding limits.",
+  "next": "Paused for team review. Phase 17 has not started.",
   "phases": [
     [
       "01",
@@ -105,6 +105,27 @@ const campaign = {
       "Complete",
       "Outdoor shoulder camera, horizon and twin-prop wreck verified in PIE.",
       "#surface"
+    ],
+    [
+      "14",
+      "Natural environment",
+      "Verified",
+      "Walk from the crash site to the lighthouse, climb to the lantern and return by the keeper road junction. The 15 m base leaves space beside the stairs. The basement remains a study.",
+      "#nature"
+    ],
+    [
+      "15",
+      "Environmental refinement",
+      "Verified",
+      "Crash site and lighthouse reference area.",
+      "#district"
+    ],
+    [
+      "16",
+      "World optimization and west shore",
+      "Team review",
+      "A regional streaming pilot, local rendering work and the approach to the western coast. Windows packaging remains partial.",
+      "#regional"
     ]
   ],
   "steps9": [
@@ -368,6 +389,24 @@ const campaign = {
   ],
   "history": [
     [
+      "2026-12-19",
+      "Phase 16 · West shore and performance",
+      "Check the development build, return route and package changes.",
+      "2026-12-19-Phase-16"
+    ],
+    [
+      "2026-12-18",
+      "Phase 15 · Environmental refinement",
+      "Review the wreck, coast, woodland, roads, lighting and tower walk.",
+      "2026-12-18-Phase-15"
+    ],
+    [
+      "2026-12-18",
+      "Phase 14 · Wreck to lighthouse",
+      "Review the shape of the headland, lighthouse circulation, stair camera and optional basement before more work.",
+      "2026-12-18-Phase-14"
+    ],
+    [
       "2026-12-18",
       "Phase 13.5G · Investigation flight",
       "Review the new wreck and the routes around both wings.",
@@ -416,7 +455,7 @@ const campaign = {
       "2026-12-16-Phase-09"
     ]
   ],
-  "later": "Review the wreck approach, the station bend and the clock before adding vegetation.",
+  "later": "Building changes, gameplay and final lighting remain separate.",
   "pilot": "2026-12-17-Phase-10D",
   "preview": "Views/PIE-D-81.png",
   "cover": "2026-12-17-Phase-10J",
@@ -614,5 +653,273 @@ const campaign = {
       "Verified"
     ]
   ],
-  "surfaceBook": "2026-12-18-Phase-13E"
+  "surfaceBook": "2026-12-18-Phase-13E",
+  "nature": [
+    [
+      "14.1",
+      "Asset selection",
+      "Check the four packs, their dependencies and gaps in the set.",
+      "Reviewed 3,482 assets in four packs. Two silver firs, a low fern, an angular rock and three soil textures are the leading candidates. The initial estimate covers 41 project packages and 18 engine references. No assets changed.",
+      "Verified"
+    ],
+    [
+      "14.2",
+      "Performance baseline",
+      "Repeat all 94 targets at normal speed. Preserve the partial run and measure existing terrain and tower dimensions.",
+      "94/94 targets and 15/15 holds. Moving wall p95 was 9.28 ms overall and 9.20 ms in the pilot. No ground or camera faults. Existing shaft tapers from 10.70 m to 6.56 m.",
+      "Verified"
+    ],
+    [
+      "14.3",
+      "Crash clearing",
+      "Test the 250 m clearing with a low granite shoulder, a wooded notch and two open exits. Compare V4 and the shoulder views.",
+      "Both pilot walks passed. The granite shoulder breaks the line to the tower at 56 m. The beacon returns by 70 m. Blend the ground at the 115 m join in the next vegetation passes.",
+      "Verified"
+    ],
+    [
+      "14.4",
+      "Forest canopy",
+      "Break up district tree lines and preserve glimpses of the lighthouse through the firs.",
+      "Added 2,719 firs across 22 groups. The normal pawn reached 94 targets with zero floor or camera faults. The beacon still reappears after the first turn.",
+      "Verified"
+    ],
+    [
+      "14.5",
+      "Understory",
+      "Layer woodland margins with ferns, shrubs and fallen timber. Keep both sides of the notch passable.",
+      "Checked 4,274 ground contacts and 117 paired views after reopening. Verified the low cover against 14 recorded routes. No new collision or live walk in this pass.",
+      "Verified"
+    ],
+    [
+      "14.6",
+      "Rock and relief",
+      "Connect the rocky shelf trail. Compare lighthouse width, stairs and an optional B1 reserve. Retain mountain and station bend work.",
+      "The saved route and tower passed reload checks. The mock-up passed a two-way PIE walk. The complete trip through the permanent level is scheduled for 14.9.",
+      "Verified"
+    ],
+    [
+      "14.7",
+      "Coast",
+      "Blend the headland and tower base into existing rock. Ease transitions between sand, cliffs and water.",
+      "Eleven coastal groups saved and reopened. Replaced four sets of steep cliff stones with 15 broader ledges. No changes to water or roads.",
+      "Verified"
+    ],
+    [
+      "14.8",
+      "Overgrowth",
+      "Bring vegetation to road edges and abandoned sites outside buildings.",
+      "Twenty-three groups and 3,542 nonblocking plant placements survived reload. The inbound taper remains visible near the first terrain join.",
+      "Verified"
+    ],
+    [
+      "14.9",
+      "Navigation",
+      "Walk the entire lighthouse trail both ways. Check the beacon, bends and alternate returns separately from the timed route.",
+      "784 targets, 136 photo stops and 3,228 m. All 54 camera retractions recovered. The turn during descent needs a camera comfort review.",
+      "Verified"
+    ],
+    [
+      "14.10",
+      "Final verification",
+      "Reopen, walk, compare performance and verify the project can use its own copies.",
+      "94/94 targets, 15/15 photos. Zero map errors or warnings. The 669-package checkpoint and 41 original pack files passed the hash check.",
+      "Verified"
+    ]
+  ],
+  "natureBook": "2026-12-18-Phase-14",
+  "planningArchive": "2026-12-16-Phase-09",
+  "district": [
+    [
+      "15.1",
+      "Trail and stair visibility",
+      "Connect the worn tread at 109–115 m. Improve descent cues and examine the upper landing.",
+      "Connected the worn path, marked 198 stair edges and covered the upper joint. All 3,395 floor checks and 994 tower checks passed on reload.",
+      "Verified"
+    ],
+    [
+      "15.2",
+      "Overcast atmosphere",
+      "Create a clouded coastal sky with readable ridges, restrained fog, natural fill and a distant beacon.",
+      "Added a storm sky, coastal haze and amber lantern. Four live shore views and 128 collision sweeps passed. Recheck the dark tower turn in motion.",
+      "Verified"
+    ],
+    [
+      "15.3",
+      "Terrain transitions",
+      "Blend the crossing, trail shoulders, granite toes and apron into the existing slopes.",
+      "Softened the wreck apron and trail cutoffs. The distant control matched pixel for pixel and all 292 route contacts held.",
+      "Verified"
+    ],
+    [
+      "15.4",
+      "Cliffs and ridges",
+      "Break up steep planar faces and reconcile the ledges and mountain silhouettes with their surroundings.",
+      "Joined the rock shelf and refined its silhouette. Added five coastal groups. All 422 rock checks, 285 shore samples and 23 sightlines passed.",
+      "Verified"
+    ],
+    [
+      "15.5",
+      "Coastal margins",
+      "Soften beach, water and rock contacts. Keep the surface datum, landing and original coast intact.",
+      "Blended exposed cliff faces and added a wet sand margin with 193 stones. All 5,180 bank samples and 285 near-water controls matched.",
+      "Verified"
+    ],
+    [
+      "15.6",
+      "Woodland and concealment",
+      "Build varied stands around clearings. Preserve landmark reveals and shoulder clearance in both directions.",
+      "Planted 662 firs, 793 ferns and 556 tuft groups. The wreck overlook and 70 m beacon view remain clear. At 370 m the player needs to turn.",
+      "Verified"
+    ],
+    [
+      "15.7",
+      "Road weathering",
+      "Add worn edges, irregular patches and drainage detail to road surfaces without changing travel grades.",
+      "Weathered approach and service roads. A second pass blended gravel across 986 edges. All 1,811 road samples held.",
+      "Verified"
+    ],
+    [
+      "15.8",
+      "Abandoned roads",
+      "Use sparse stranded vehicles and broken barriers to suggest an interrupted evacuation. Leave bypasses usable.",
+      "Placed two original abandoned vehicles, a suitcase and a broken barricade. All eight tires and eight prop supports are grounded. Both travel lanes remain open.",
+      "Verified"
+    ],
+    [
+      "15.9",
+      "Wreck and lighthouse",
+      "Compare the views with V2 and V4. Refine the damaged prop plane, approach and the relationship between warm landmarks and cold terrain.",
+      "Weathered the wreck and lighthouse, marked the aircraft entrance and added local light at the upper stairs. Saved and reopened cleanly.",
+      "Verified"
+    ],
+    [
+      "15.9A",
+      "Road shimmer",
+      "Compare the moving asphalt and a settled camera on the wagon approach. Preserve repairs and road edges.",
+      "The revised asphalt retains the cracks with 34% less fine contrast nearby and 22% less in the distance during movement.",
+      "Verified"
+    ],
+    [
+      "15.9B",
+      "Ray tracing",
+      "Measure always-resident and requested geometry. Identify costly assets and check visual tradeoffs.",
+      "The warning did not recur. Always-resident geometry held at 41.54 MiB in PIE and 3.71 MiB at the standalone spawn.",
+      "Verified"
+    ],
+    [
+      "15.9C",
+      "System stability",
+      "Sample RAM, graphics temperature, clock and thermal limits. Check hardware events after the run.",
+      "Both DIMMs report 6000 MT/s. Sampled GPU peak 62.17 °C. No thermal slowdown or hardware error event observed.",
+      "Measured"
+    ],
+    [
+      "15.9D",
+      "Rendering",
+      "Capture frame stages, scene complexity, shadows and lighting at representative views.",
+      "PIE p95 was 1,172 draw calls and 1.22 million drawn primitives. Peak cost varies with resolution and shadows.",
+      "Verified"
+    ],
+    [
+      "15.9E",
+      "World streaming",
+      "Compare first and repeat travel, unloading and the keeper road turn.",
+      "No repeated 50 ms hitch. Only persistent-level actors appeared in PIE. Cell load and unload performance remains unproven.",
+      "Measured"
+    ],
+    [
+      "15.9F",
+      "Memory",
+      "Check working set, commit, available RAM, texture residency and recovery after play.",
+      "System RAM missed the 6 GiB goal. All four 33–36 ms intervals in the filtered pilot coincided with garbage collection.",
+      "Measured"
+    ],
+    [
+      "15.9G",
+      "Gameplay headroom",
+      "Compare standalone and PIE costs. Flag limits before adding gameplay.",
+      "At the shore, frame p95 left 2.94 ms at 87% and 1.73 ms at full scale before the 60 FPS budget.",
+      "Measured"
+    ],
+    [
+      "15.10",
+      "Walk and verify",
+      "Reopen and test the same routes and checkpoint views. Verify packages, dependencies, timing and rollback, then pause for team review.",
+      "The 3.23 km route passed all 784 waypoints and 142 views. The separate 94-stop benchmark passed. Neither run had a moving interval above 50 ms. Paused for team review.",
+      "Verified"
+    ]
+  ],
+  "districtBook": "2026-12-18-Phase-15",
+  "regional": [
+    [
+      "16.1",
+      "Performance baseline",
+      "Recheck the preserved level, route timings, camera and configuration before editing.",
+      "The Phase 15 checkpoint and current level agree. Preserved the original camera, player start and metrics.",
+      "Verified"
+    ],
+    [
+      "16.2",
+      "World Partition",
+      "Identify what keeps regional actors resident and what can safely load near the player.",
+      "World Partition is enabled. None of the 568 runtime actors or 78 editor-only actors used proximity loading.",
+      "Verified"
+    ],
+    [
+      "16.3",
+      "Static geometry",
+      "Test local conversion on a small set of stationary geometry. Compare appearance, collision and cost.",
+      "The static mesh trial showed no proven saving. The working map keeps the dynamic fragments.",
+      "Original retained"
+    ],
+    [
+      "16.4",
+      "Regional streaming",
+      "Demonstrate actual unloading and return in a pilot area. Keep roads, terrain and key sightlines intact.",
+      "Enabled proximity loading on one nonblocking group of 85 ferns and 2,800 mesh triangles by the plane.",
+      "Verified"
+    ],
+    [
+      "16.5",
+      "Foliage",
+      "Measure repeated meshes and tune instancing or distance culling within the pilot area.",
+      "Limited distant rendering on one group of 495 ferns. Tree silhouettes, group placement and all collision are unchanged.",
+      "Verified"
+    ],
+    [
+      "16.6",
+      "Rendering and stalls",
+      "Compare shadows, memory, garbage collection and ray tracing under matched conditions.",
+      "Minimizing the live editor more than doubled the uncooked game FPS at the same spawn. Kept existing shadows and project settings.",
+      "Measured"
+    ],
+    [
+      "16.7",
+      "Readability",
+      "Check gravel, propeller edges, stair turns, the coastal silhouettes and the first lantern glimpse.",
+      "Reworked five worn propeller tips, the low cover at the coast approach and the upper stair landing light.",
+      "Verified"
+    ],
+    [
+      "16.8",
+      "West shore",
+      "Extend the environment from the crash site toward P02. Stop on dry ground. Leave the vessel and caves for later.",
+      "Added a 343 m trail from the wreck to the western shore. The normal pawn walked to the dry turnaround and back to the wreck.",
+      "Verified"
+    ],
+    [
+      "16.9",
+      "Packaged test",
+      "Test the map in an isolated Development build and report the actual camera, resolution, settings and any limits.",
+      "The Windows Development build ran on the installed UnrealGame runtime. Native project packaging and a clean exit remain unverified.",
+      "Partial"
+    ],
+    [
+      "16.10",
+      "Recheck and preserve",
+      "Reopen the map, retrace the routes and compare the new package set with Phase 15. Stop before Phase 17.",
+      "Three walks reached all 1,087 targets. Review the west fork and upper stair camera before Phase 17.",
+      "Verified in PIE"
+    ]
+  ]
 };

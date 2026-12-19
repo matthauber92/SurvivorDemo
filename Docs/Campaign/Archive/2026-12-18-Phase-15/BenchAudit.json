@@ -1,0 +1,26 @@
+{
+ "frames": 30407,
+ "flags": [],
+ "outliers": 30,
+ "moving_gt50": 0,
+ "moving_long": 8,
+ "vicinity_max": 10.113799999999173,
+ "exclusions": {
+  "warmup": 241,
+  "photo": 3427
+ },
+ "controls": {
+  "Lines": 23,
+  "Shore": 285,
+  "Banks": 5180,
+  "Roads": 1811,
+  "Surface": 3395,
+  "Spots": 292,
+  "Doors": 12,
+  "Gauges": 994,
+  "Water": 8,
+  "Markers": 77
+ },
+ "photos": 15,
+ "max_eye_delta_m": 0.010036912145059921
+}
