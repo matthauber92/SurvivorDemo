@@ -1,0 +1,7 @@
+from,to,plan_m,min_housing_projection_m,nearest_mesh,nearest_face,eye_blocker,at_m
+P06,P19,41.78516,25.90983,B011,1,,
+P19,P08,194.16488,28.95283,B011,1,,
+P08,P07,150.1466,10.64785,B011,0,,
+P06,P07,171.21332,0,B011,0,Housing South west - walls,42.84
+P06,P08,230.36059,9.95947,B011,1,,
+P08,P09,83.81527,33.92009,B007,1,,

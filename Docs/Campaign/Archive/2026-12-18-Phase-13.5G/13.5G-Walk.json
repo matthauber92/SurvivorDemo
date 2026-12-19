@@ -1,0 +1,40 @@
+{
+ "i": 94,
+ "shots": [
+  "Fork",
+  "Grove",
+  "Apron",
+  "Tail",
+  "Door",
+  "Investigation",
+  "Props",
+  "Nose",
+  "Wingtip",
+  "P01",
+  "Coast",
+  "Fold",
+  "Rupture",
+  "Aft",
+  "Back"
+ ],
+ "length": 1331.3126602577267,
+ "ground_faults": 0,
+ "clip": 0,
+ "fix": 0,
+ "occlusion": 0,
+ "frames": 30451,
+ "begin": 164928.25,
+ "last": 255.80404828488827,
+ "progress": 255.80404828488827,
+ "handle": "<_DelegateHandle object at 0x00000297AF8855D0>",
+ "pawn": "/Game/IslandGraybox/Maps/UEDPIE_0_Lvl_GrayBox.Lvl_GrayBox:PersistentLevel.BP_GrayboxShoulder_C_0",
+ "speed": 600.0,
+ "fov": 70.0,
+ "pos": [
+  804.7642844881025,
+  1509.968455511882
+ ],
+ "best": 9999,
+ "snapshot": 251.46536988019943,
+ "reason": "complete"
+}

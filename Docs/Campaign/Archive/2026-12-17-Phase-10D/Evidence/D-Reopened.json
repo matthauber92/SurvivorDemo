@@ -1,0 +1,110 @@
+{
+ "time": "2026-12-17T00:23:26.309-05:00",
+ "pid": 19460,
+ "project": "D:\\Unreal Engine\\GitHub\\SurvivorDemo",
+ "world": "/Game/IslandGraybox/Maps/Lvl_GrayBox.Lvl_GrayBox",
+ "dirty": [],
+ "pie": false,
+ "actors": 412,
+ "original_410_match": true,
+ "player_starts": [
+  {
+   "path": "/Game/IslandGraybox/Maps/Lvl_GrayBox.Lvl_GrayBox:PersistentLevel.PlayerStart_UAID_A0AD9F8A12217E1E03_2092171001",
+   "label": "South pier - inland start",
+   "xyz_cm": [
+    -66016.00000000001,
+    18311.419921874993,
+    319.0
+   ],
+   "ESZ": [
+    1683.11419921875,
+    1660.1600000000003,
+    3.19
+   ],
+   "pyr": [
+    0.0,
+    -13.999999999999998,
+    0.0
+   ]
+  }
+ ],
+ "selection": [],
+ "viewport": "(<Struct 'Vector' (0x000002980AEC4100) {x: -133990.171008, y: -15749.516357, z: 160286.514538}>, <Struct 'Rotator' (0x00000297F8CF6950) {pitch: -47.450000, yaw: 1.275000, roll: 0.000000}>)",
+ "groups": {
+  "Guide": {
+   "vertex_error_cm": 0,
+   "vertices": 7588,
+   "triangles": 14540,
+   "package": "/Game/__ExternalActors__/IslandGraybox/Maps/Lvl_GrayBox/C/SE/NMI5Q5SXKM7INLD42J45LJ",
+   "label": "SW10 - Guidance and return pair",
+   "path": "/Game/IslandGraybox/Maps/Lvl_GrayBox.Lvl_GrayBox:PersistentLevel.DynamicMeshActor_UAID_A0AD9F8A1221021F03_1301588895",
+   "folder": "10 - Southwest forest pilot",
+   "collision": "NO_COLLISION",
+   "actor_collision": false,
+   "overlap": false,
+   "always_loaded": true,
+   "xyz_cm": [
+    -48000.0,
+    -83000.0,
+    2400.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "pyr": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "materials": [
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Spruce.M_SW10_Spruce",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Pine.M_SW10_Pine",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Juniper.M_SW10_Juniper",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Moss.M_SW10_Moss",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Bark.M_SW10_Bark",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Shale.M_SW10_Shale",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Granite.M_SW10_Granite"
+   ]
+  },
+  "Common": {
+   "vertex_error_cm": 0,
+   "vertices": 25461,
+   "triangles": 48866,
+   "package": "/Game/__ExternalActors__/IslandGraybox/Maps/Lvl_GrayBox/D/5L/6QEKR1RK6NS9LX2ELMJIWQ",
+   "label": "SW10 - Common forest edge",
+   "path": "/Game/IslandGraybox/Maps/Lvl_GrayBox.Lvl_GrayBox:PersistentLevel.DynamicMeshActor_UAID_A0AD9F8A1221021F03_1301576894",
+   "folder": "10 - Southwest forest pilot",
+   "collision": "NO_COLLISION",
+   "actor_collision": false,
+   "overlap": false,
+   "always_loaded": true,
+   "xyz_cm": [
+    -48000.0,
+    -83000.0,
+    2400.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "pyr": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "materials": [
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Spruce.M_SW10_Spruce",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Pine.M_SW10_Pine",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Juniper.M_SW10_Juniper",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Moss.M_SW10_Moss",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Bark.M_SW10_Bark",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Shale.M_SW10_Shale",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Granite.M_SW10_Granite"
+   ]
+  }
+ },
+ "verified_disk_count": 452
+}

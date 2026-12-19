@@ -1,0 +1,12 @@
+{
+  "time": "2026-12-16T23:38:38.779236-05:00",
+  "branch": "island-campaign-design",
+  "head": "87d1a335520adf97ac14ba024a558377cde24d58",
+  "raw_status_records": 0,
+  "raw_status_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "packages": 442,
+  "differences": [],
+  "blackpine_sha256": "a1a4cd9e1a394503b47f4518199384865c7b1d7e342240d51c5da0c4b6049fa9",
+  "prior_editor": "09.0A/r1/Editor.json",
+  "editor_queried_in_this_step": false
+}

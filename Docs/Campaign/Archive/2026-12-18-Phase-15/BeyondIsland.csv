@@ -1,0 +1,17 @@
+package,scope,type,reference,category
+/Game/IslandGraybox/Camera135/BP_GrayboxMode,Saved,hard,/Game/ThirdPerson/Blueprints/BP_ThirdPersonPlayerController,Outside
+/Game/IslandGraybox/Camera135/BP_GrayboxMode,Saved,management,/Game/ThirdPerson/Blueprints/BP_ThirdPersonPlayerController,Outside
+/Game/IslandGraybox/Camera135/BP_GrayboxShoulder,Saved,hard,/Game/Characters/Mannequins/Anims/Unarmed/ABP_Unarmed,Outside
+/Game/IslandGraybox/Camera135/BP_GrayboxShoulder,Saved,hard,/Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple,Outside
+/Game/IslandGraybox/Camera135/BP_GrayboxShoulder,Saved,hard,/Game/Input/Actions/IA_Jump,Outside
+/Game/IslandGraybox/Camera135/BP_GrayboxShoulder,Saved,hard,/Game/Input/Actions/IA_Look,Outside
+/Game/IslandGraybox/Camera135/BP_GrayboxShoulder,Saved,hard,/Game/Input/Actions/IA_MouseLook,Outside
+/Game/IslandGraybox/Camera135/BP_GrayboxShoulder,Saved,hard,/Game/Input/Actions/IA_Move,Outside
+/Game/IslandGraybox/Camera135/BP_GrayboxShoulder,Saved,hard,/Game/Input/Touch/BPI_TouchInterface,Outside
+/Game/IslandGraybox/Camera135/BP_GrayboxShoulder,Saved,management,/Game/Characters/Mannequins/Anims/Unarmed/ABP_Unarmed,Outside
+/Game/IslandGraybox/Camera135/BP_GrayboxShoulder,Saved,management,/Game/Characters/Mannequins/Meshes/SKM_Quinn_Simple,Outside
+/Game/IslandGraybox/Camera135/BP_GrayboxShoulder,Saved,management,/Game/Input/Actions/IA_Jump,Outside
+/Game/IslandGraybox/Camera135/BP_GrayboxShoulder,Saved,management,/Game/Input/Actions/IA_Look,Outside
+/Game/IslandGraybox/Camera135/BP_GrayboxShoulder,Saved,management,/Game/Input/Actions/IA_MouseLook,Outside
+/Game/IslandGraybox/Camera135/BP_GrayboxShoulder,Saved,management,/Game/Input/Actions/IA_Move,Outside
+/Game/IslandGraybox/Camera135/BP_GrayboxShoulder,Saved,management,/Game/Input/Touch/BPI_TouchInterface,Outside

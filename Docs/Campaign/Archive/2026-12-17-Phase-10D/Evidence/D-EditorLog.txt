@@ -1,0 +1,73 @@
+[2026.12.17-05.23.21:060][938]Cmd: py "D:/Unreal Engine/GitHub/SurvivorDemo/Saved/island-graybox/Review/10.D/r1/Begin.py"
+[2026.12.17-05.23.21:472][938]Cmd: MAP LOAD FILE="D:/Unreal Engine/GitHub/SurvivorDemo/Content/IslandGraybox/Maps/Lvl_GrayBox.umap" TEMPLATE=0 SHOWPROGRESS=1 FEATURELEVEL=4
+[2026.12.17-05.23.21:543][938]LogWorld: UWorld::CleanupWorld for Lvl_GrayBox, bSessionEnded=true, bCleanupResources=true
+[2026.12.17-05.23.21:667][938]LogWorldPartition: ULevel::OnLevelLoaded(Lvl_GrayBox)(bIsOwningWorldGameWorld=0, bIsOwningWorldPartitioned=1, InitializeForMainWorld=1, InitializeForEditor=1, InitializeForGame=0)
+[2026.12.17-05.23.21:975][938]Cmd: MAP CHECKDEP NOCLEARLOG
+[2026.12.17-05.23.21:977][938]MapCheck: Map check complete: 0 Error(s), 0 Warning(s), took 1.004ms to complete.
+[2026.12.17-05.23.27:844][409]LogWorldPartition: ULevel::OnLevelLoaded(Lvl_GrayBox)(bIsOwningWorldGameWorld=1, bIsOwningWorldPartitioned=1, InitializeForMainWorld=1, InitializeForEditor=0, InitializeForGame=1)
+[2026.12.17-05.23.27:928][409]LogWorld: Bringing World /Game/IslandGraybox/Maps/UEDPIE_0_Lvl_GrayBox.Lvl_GrayBox up for play (max tick rate 0) at 2026.12.17-00.23.27
+[2026.12.17-05.23.27:934][409]PIE: Play in editor total start time 0.55 seconds.
+[2026.12.17-05.23.28:599][475]LogCore: Display: Tracing Screenshot "Landfall" taken with size: 1376 x 646
+[2026.12.17-05.26.25:341][662]LogCore: Display: Tracing Screenshot "0077_Shoreapproach78" taken with size: 1376 x 646
+[2026.12.17-05.26.33:216][599]LogCore: Display: Tracing Screenshot "0078_Apronwest01" taken with size: 1376 x 646
+[2026.12.17-05.26.47:308][280]LogCore: Display: Tracing Screenshot "0079_Apronwest02" taken with size: 1376 x 646
+[2026.12.17-05.26.52:728][921]LogCore: Display: Tracing Screenshot "0080_Apronwest03" taken with size: 1376 x 646
+[2026.12.17-05.27.03:312][183]LogCore: Display: Tracing Screenshot "0081_Coastdown01" taken with size: 1376 x 646
+[2026.12.17-05.27.31:593][564]LogCore: Display: Tracing Screenshot "0082_Coastdown02" taken with size: 1376 x 646
+[2026.12.17-05.27.34:868][950]LogCore: Display: Tracing Screenshot "0083_Coastdown03" taken with size: 1376 x 646
+[2026.12.17-05.27.39:820][537]LogCore: Display: Tracing Screenshot "0084_Coastdown04" taken with size: 1376 x 646
+[2026.12.17-05.27.48:492][569]LogCore: Display: Tracing Screenshot "0085_Coastdown05" taken with size: 1376 x 646
+[2026.12.17-05.27.54:276][255]LogCore: Display: Tracing Screenshot "0086_Coastdown06" taken with size: 1376 x 646
+[2026.12.17-05.27.59:217][840]LogCore: Display: Tracing Screenshot "0087_Coastdown07" taken with size: 1376 x 646
+[2026.12.17-05.28.03:824][385]LogCore: Display: Tracing Screenshot "0088_Coastdown08" taken with size: 1376 x 646
+[2026.12.17-05.28.07:772][851]LogCore: Display: Tracing Screenshot "0089_Coastdown09" taken with size: 1376 x 646
+[2026.12.17-05.28.15:463][763]LogCore: Display: Tracing Screenshot "0090_Climbup01" taken with size: 1376 x 646
+[2026.12.17-05.28.18:919][170]LogCore: Display: Tracing Screenshot "0091_Climbup02" taken with size: 1376 x 646
+[2026.12.17-05.28.26:588][ 81]LogCore: Display: Tracing Screenshot "0092_Climbup03" taken with size: 1376 x 646
+[2026.12.17-05.28.47:084][531]LogCore: Display: Tracing Screenshot "0093_Climbup04" taken with size: 1376 x 646
+[2026.12.17-05.29.08:078][ 41]LogCore: Display: Tracing Screenshot "0094_Climbup05" taken with size: 1376 x 646
+[2026.12.17-05.29.22:375][745]LogCore: Display: Tracing Screenshot "0095_Escapedown01" taken with size: 1376 x 646
+[2026.12.17-05.29.25:164][ 72]LogCore: Display: Tracing Screenshot "0096_Escapedown02" taken with size: 1376 x 646
+[2026.12.17-05.29.28:645][481]LogCore: Display: Tracing Screenshot "0097_Escapedown03" taken with size: 1376 x 646
+[2026.12.17-05.29.41:085][965]LogCore: Display: Tracing Screenshot "0098_Escapedown04" taken with size: 1376 x 646
+[2026.12.17-05.29.46:421][596]LogCore: Display: Tracing Screenshot "0099_Escapedown05" taken with size: 1376 x 646
+[2026.12.17-05.29.53:923][488]LogCore: Display: Tracing Screenshot "0100_Escapedown06" taken with size: 1376 x 646
+[2026.12.17-05.29.57:399][896]LogCore: Display: Tracing Screenshot "0101_Escapedown07" taken with size: 1376 x 646
+[2026.12.17-05.30.01:641][397]LogCore: Display: Tracing Screenshot "0102_Escapedown08" taken with size: 1376 x 646
+[2026.12.17-05.30.06:640][989]LogCore: Display: Tracing Screenshot "0103_Escapeup01" taken with size: 1376 x 646
+[2026.12.17-05.30.10:117][397]LogCore: Display: Tracing Screenshot "0104_Escapeup02" taken with size: 1376 x 646
+[2026.12.17-05.30.17:618][284]LogCore: Display: Tracing Screenshot "0105_Escapeup03" taken with size: 1376 x 646
+[2026.12.17-05.30.22:958][915]LogCore: Display: Tracing Screenshot "0106_Escapeup04" taken with size: 1376 x 646
+[2026.12.17-05.30.35:396][398]LogCore: Display: Tracing Screenshot "0107_Escapeup05" taken with size: 1376 x 646
+[2026.12.17-05.30.38:867][806]LogCore: Display: Tracing Screenshot "0108_Escapeup06" taken with size: 1376 x 646
+[2026.12.17-05.30.41:654][132]LogCore: Display: Tracing Screenshot "0109_Escapeup07" taken with size: 1376 x 646
+[2026.12.17-05.30.55:191][748]LogCore: Display: Tracing Screenshot "0110_Escapeup08" taken with size: 1376 x 646
+[2026.12.17-05.31.34:758][485]LogCore: Display: Tracing Screenshot "0111_Earlyeast01" taken with size: 1376 x 646
+[2026.12.17-05.31.35:730][593]LogCore: Display: Tracing Screenshot "Lamp" taken with size: 1376 x 646
+[2026.12.17-05.32.14:282][211]LogCore: Display: Tracing Screenshot "0112_Earlywest01" taken with size: 1376 x 646
+[2026.12.17-05.32.36:040][811]LogCore: Display: Tracing Screenshot "0113_Climbdown01" taken with size: 1376 x 646
+[2026.12.17-05.32.56:545][263]LogCore: Display: Tracing Screenshot "0114_Climbdown02" taken with size: 1376 x 646
+[2026.12.17-05.33.04:209][174]LogCore: Display: Tracing Screenshot "0115_Climbdown03" taken with size: 1376 x 646
+[2026.12.17-05.33.07:680][583]LogCore: Display: Tracing Screenshot "0116_Climbdown04" taken with size: 1376 x 646
+[2026.12.17-05.33.14:608][406]LogCore: Display: Tracing Screenshot "0117_Climbdown05" taken with size: 1376 x 646
+[2026.12.17-05.33.15:575][514]LogCore: Display: Tracing Screenshot "Uphill" taken with size: 1376 x 646
+[2026.12.17-05.33.19:324][954]LogCore: Display: Tracing Screenshot "0118_Coastup01" taken with size: 1376 x 646
+[2026.12.17-05.33.23:918][498]LogCore: Display: Tracing Screenshot "0119_Coastup02" taken with size: 1376 x 646
+[2026.12.17-05.33.28:847][ 80]LogCore: Display: Tracing Screenshot "0120_Coastup03" taken with size: 1376 x 646
+[2026.12.17-05.33.34:618][763]LogCore: Display: Tracing Screenshot "0121_Coastup04" taken with size: 1376 x 646
+[2026.12.17-05.33.43:300][796]LogCore: Display: Tracing Screenshot "0122_Coastup05" taken with size: 1376 x 646
+[2026.12.17-05.33.48:237][380]LogCore: Display: Tracing Screenshot "0123_Coastup06" taken with size: 1376 x 646
+[2026.12.17-05.33.51:513][765]LogCore: Display: Tracing Screenshot "0124_Coastup07" taken with size: 1376 x 646
+[2026.12.17-05.34.19:798][147]LogCore: Display: Tracing Screenshot "0125_Coastup08" taken with size: 1376 x 646
+[2026.12.17-05.34.29:607][315]LogCore: Display: Tracing Screenshot "0126_Coastup09" taken with size: 1376 x 646
+[2026.12.17-05.34.35:814][ 52]LogCore: Display: Tracing Screenshot "0127_Aproneast01" taken with size: 1376 x 646
+[2026.12.17-05.34.49:895][731]LogCore: Display: Tracing Screenshot "0128_Aproneast02" taken with size: 1376 x 646
+[2026.12.17-05.34.56:979][573]LogCore: Display: Tracing Screenshot "0129_Aproneast03" taken with size: 1376 x 646
+[2026.12.17-05.34.59:977][923]LogWorld: BeginTearingDown for /Game/IslandGraybox/Maps/UEDPIE_0_Lvl_GrayBox
+[2026.12.17-05.34.59:977][923]LogWorld: UWorld::CleanupWorld for Lvl_GrayBox, bSessionEnded=true, bCleanupResources=true
+[2026.12.17-05.35.00:442][924]LogPlayLevel: Display: Destroying online subsystem :Context_5
+[2026.12.17-05.35.49:025][750]Cmd: py "D:/Unreal Engine/GitHub/SurvivorDemo/Saved/island-graybox/Review/10.D/r1/Marker.py"
+[2026.12.17-05.36.44:346][538]LogPython: Southwest10D integrity check after transient capture cleanup
+[2026.12.17-05.36.44:346][538]Cmd: MAP CHECK NOTIFYRESULTS
+[2026.12.17-05.36.44:348][538]MapCheck: Map check complete: 0 Error(s), 0 Warning(s), took 1.599ms to complete.
+[2026.12.17-05.36.44:704][538]LogPython: Southwest10D end of capture run

@@ -1,0 +1,12 @@
+class,actors,spatial,nonspatial
+/Script/GeometryFramework.DynamicMeshActor,556,0,556
+/Script/Engine.StaticMeshActor,44,0,44
+/Script/Engine.TextRenderActor,34,0,34
+/Script/Engine.PointLight,5,0,5
+/Script/Engine.WorldDataLayers,1,0,1
+/Script/Engine.SkyLight,1,0,1
+/Script/Engine.PostProcessVolume,1,0,1
+/Script/Engine.ExponentialHeightFog,1,0,1
+/Script/Engine.DirectionalLight,1,0,1
+/Script/Engine.PlayerStart,1,0,1
+/Script/Engine.WorldPartitionMiniMap,1,0,1

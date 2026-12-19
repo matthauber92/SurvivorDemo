@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beacon · Scale review</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1400px;background:#0d1b20;color:#e1efeb;font:16px/1.5 system-ui;padding:3.5vw}nav,section,header{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:1em}a{color:#a0dec6}h1,h2{font:normal clamp(30px,4vw,58px)/1.12 Georgia,serif;margin:1em 0 .4em}h2{font-size:32px}small,nav{font:600 13px/1.5 monospace;text-transform:uppercase;letter-spacing:.08em}small{color:#f9cc88}header p{max-width:43em}label{display:grid;gap:6px}select,button{font:inherit;border:1px solid #50706f;border-radius:5px;background:#20353b;color:inherit;cursor:pointer;padding:.55em}section{align-items:end;margin:1em 0}figure{position:relative;background:black;margin:1em 0;overflow:hidden;aspect-ratio:1376/646}img{display:block;width:100%}figure img{position:absolute;inset:0;height:100%;object-fit:contain}#new{clip-path:inset(0 0 0 var(--split))}#rule{width:2px;background:#f9cc88;position:absolute;left:var(--split);height:100%}input[type=range]{width:100%;accent-color:#e7bc77;cursor:ew-resize}article{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}article a{display:grid;gap:12px}article img{background:#fff;object-fit:contain;height:100%;max-height:520px}footer{margin-top:3em;border-top:1px solid #386064;padding-top:1em}p{color:#b9cfcb;max-width:80ch}@media(max-width:760px){article{grid-template-columns:1fr}}
+</style>
+<nav><a href="../index.html#nature">Campaign tracker</a>Phase 14.6 · Scale study<a href="Shelf-and-beacon.md">Trail study</a></nav>
+<header><h1>The lighthouse</h1><p>Compare the original with four temporary shells at the same location and height. The shaft tapers to 12 m in each trial. The lantern remains 6.2 m across. Drag the divider to compare silhouettes from the same camera.</p></header>
+<section>
+<label><small>View</small><select id="cam" onchange="paint()"></select></label>
+<label><small>Trial base and deck</small><select id="model" onchange="paint()">
+<option value="S15D14">15 m base · 14 m deck</option><option value="S15D13">15 m base · 13 m deck</option><option value="S14D14">14 m base · 14 m deck</option><option value="S14D13">14 m base · 13 m deck</option></select></label>
+<label><small>Display only</small><button id="gain" onclick="boost=!boost;paint()" aria-pressed="false">Lift shadows</button></label>
+</section>
+<figure id="frame"><img id="old" alt="Original lighthouse"><img id="new" alt="Trial lighthouse"><div id="rule"></div></figure>
+<input id="split" aria-label="Percentage of original view" type="range" min="0" max="100" value="50" oninput="paint()">
+<nav><a id="left">Original · Open image</a><button onclick="el('split').value=50;paint()">Centre</button><a id="right">Trial · Open image</a></nav>
+<h2>Space inside the tower</h2>
+<p>The 15 m base leaves about 118 m² outside the stair footprint, roughly 20 m² more than the 14 m base. The 14 m deck allows a continuous walking ring around the final flights. The proposed basement lies 4 m below entry. These drawings describe the trial. They do not establish basement excavation or completed interiors.</p>
+<article><a id="floor">Entry plan<img id="floorImg" alt="Dimensioned entry plan"></a>
+<a id="crown">14 m gallery study<img id="crownImg" alt="Gallery and final stair"></a>
+<a id="section">Vertical section<img id="sectionImg" alt="Section from proposed basement to cap"></a></article>
+<footer>18 December 2026 · Matched Unreal views before approach grading. The gallery plan shows the revised top stair, rotated after these exterior views to clear the upper landing. The camera below terrain was excluded. Shadow lift affects only this viewer. <a href="Change-log.md">Read the pass log</a></footer>
+<script>
+const base='../../../Saved/island-graybox/Review/14.6/r1/',el=id=>document.getElementById(id)
+let boost=false
+const views={Trail440:'Shelf approach',Gallery:'Above gallery',Trail545:'Keeper approach',Overhead:'Looking down',Crown:'Lantern',Entry:'Front door',Threshold:'Threshold',Side:'Foot of tower',Full:'Full elevation',EyeOut56:'Hidden at 56 m',EyeOut70:'Reveal at 70 m',EyeOut115:'Pilot trail end',Trail155:'First bend',Trail235:'Descent',Trail310:'Low crossing',Trail365:'Uphill turn',Trail500:'Upper shelf',Trail580:'Final bend',Trail600:'Arrival',EyeP01Lantern:'Wreck sightline',EyeCoastLantern:'Coast sightline',Overlook:'Overlook',Headland:'Headland plan'}
+for(const [key,title] of Object.entries(views))el('cam').append(new Option(title,key))
+function paint(){
+ const v=el('cam').value,m=el('model').value
+ for(const [tag,side,variant] of [['old','left','Existing'],['new','right',m]]){
+   const src=base+'CompareB/Raw/'+variant+'/'+v+'.png'
+   if(el(tag).getAttribute('src')!==src)el(tag).src=src
+   el(side).href=src
+ }
+ el('frame').style.setProperty('--split',el('split').value+'%')
+ el('frame').style.filter=boost?'brightness(1.85)':'none'
+ el('gain').textContent=boost?'Original light':'Lift shadows'
+ el('gain').setAttribute('aria-pressed',String(boost))
+ for(const [tag,file] of [['floor','Entry'+m.slice(1,3)],['crown','CrownF'],['section','Section']]){
+   const src=base+file+'.svg'
+   if(el(tag+'Img').getAttribute('src')!==src)el(tag+'Img').src=src
+   el(tag).href=src
+ }
+}
+paint()
+</script></html>

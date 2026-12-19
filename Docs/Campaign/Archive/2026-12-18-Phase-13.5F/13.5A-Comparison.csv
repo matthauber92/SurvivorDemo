@@ -1,0 +1,5 @@
+source,pawn,controller,x,y,z,fov,speed,arm,probe,lag,lag_speed,lag_max,rot_lag
+Before,/Game/ThirdPerson/Blueprints/BP_ThirdPersonCharacter.BP_ThirdPersonCharacter_C,/Game/ThirdPerson/Blueprints/BP_ThirdPersonPlayerController.BP_ThirdPersonPlayerController_C,-399.9999999999943,2.9132252166164108e-12,8.492263793945312,90.0,600.0,400.0,12.0,False,10.0,0.0,False
+Blackpine,/Game/Survivor/Interior/BP_InteriorSurvivor.BP_InteriorSurvivor_C,/Game/Survivor/Items/Inventory/BP_InventoryPlayerController.BP_InventoryPlayerController_C,-185.0,65.0,45.0,70.0,200.0,185.0,12.0,True,12.0,35.0,False
+Trial,/Game/ThirdPerson/Blueprints/BP_ThirdPersonCharacter.BP_ThirdPersonCharacter_C,/Game/ThirdPerson/Blueprints/BP_ThirdPersonPlayerController.BP_ThirdPersonPlayerController_C,-185.00000012303295,65.00000000000009,45.0,70.0,600.0,185.0,12.0,True,12.0,35.0,False
+After,/Game/IslandGraybox/Camera135/BP_GrayboxShoulder.BP_GrayboxShoulder_C,/Game/ThirdPerson/Blueprints/BP_ThirdPersonPlayerController.BP_ThirdPersonPlayerController_C,-185.00000012303295,65.00000000000011,45.0,70.0,600.0,185.0,12.0,True,12.0,35.0,False

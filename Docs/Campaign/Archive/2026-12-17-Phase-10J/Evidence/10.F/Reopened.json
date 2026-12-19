@@ -1,0 +1,259 @@
+{
+ "time": "2026-12-17T19:14:47.107-05:00",
+ "pid": 19460,
+ "project": "D:\\Unreal Engine\\GitHub\\SurvivorDemo",
+ "world": "/Game/IslandGraybox/Maps/Lvl_GrayBox.Lvl_GrayBox",
+ "dirty": [],
+ "pie": false,
+ "actors": 422,
+ "original_410_match": true,
+ "prior_intact": true,
+ "player_starts": [
+  {
+   "path": "/Game/IslandGraybox/Maps/Lvl_GrayBox.Lvl_GrayBox:PersistentLevel.PlayerStart_UAID_A0AD9F8A12217E1E03_2092171001",
+   "label": "South pier - inland start",
+   "xyz_cm": [
+    -66016.00000000001,
+    18311.419921874993,
+    319.0
+   ],
+   "ESZ": [
+    1683.11419921875,
+    1660.1600000000003,
+    3.19
+   ],
+   "pyr": [
+    0.0,
+    -13.999999999999998,
+    0.0
+   ]
+  }
+ ],
+ "selection": [],
+ "viewport": "(<Struct 'Vector' (0x000002980AE95BE0) {x: -127468.002810, y: -15604.354922, z: 153179.515328}>, <Struct 'Rotator' (0x000002980AE96BD0) {pitch: -47.450000, yaw: 1.275000, roll: 0.000000}>)",
+ "groups": {
+  "EastBank": {
+   "vertex_error_cm": 0,
+   "vertices": 10072,
+   "triangles": 19340,
+   "package": "/Game/__ExternalActors__/IslandGraybox/Maps/Lvl_GrayBox/3/8F/40ZZ9JP84O9MLJJO5OBWIS",
+   "label": "E10F - Eastern lakeside",
+   "path": "/Game/IslandGraybox/Maps/Lvl_GrayBox.Lvl_GrayBox:PersistentLevel.DynamicMeshActor_UAID_A0AD9F8A1221411F03_1910631992",
+   "folder": "None",
+   "collision": "NO_COLLISION",
+   "actor_collision": false,
+   "overlap": false,
+   "always_loaded": true,
+   "xyz_cm": [
+    -19800.0,
+    22100.0,
+    2400.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "pyr": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "materials": [
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Spruce.M_SW10_Spruce",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Pine.M_SW10_Pine",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Juniper.M_SW10_Juniper",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Moss.M_SW10_Moss",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Bark.M_SW10_Bark",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Shale.M_SW10_Shale",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Granite.M_SW10_Granite"
+   ]
+  },
+  "Relief": {
+   "vertex_error_cm": 0,
+   "vertices": 212,
+   "triangles": 400,
+   "package": "/Game/__ExternalActors__/IslandGraybox/Maps/Lvl_GrayBox/3/MQ/BUPV9Q956X043A3KLKM58D",
+   "label": "W10F - Relief turn study",
+   "path": "/Game/IslandGraybox/Maps/Lvl_GrayBox.Lvl_GrayBox:PersistentLevel.DynamicMeshActor_UAID_A0AD9F8A1221411F03_1910619988",
+   "folder": "None",
+   "collision": "NO_COLLISION",
+   "actor_collision": false,
+   "overlap": false,
+   "always_loaded": true,
+   "xyz_cm": [
+    -21000.0,
+    -78600.0,
+    2400.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "pyr": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "materials": [
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Spruce.M_SW10_Spruce",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Pine.M_SW10_Pine",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Juniper.M_SW10_Juniper",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Moss.M_SW10_Moss",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Bark.M_SW10_Bark",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Shale.M_SW10_Shale",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Granite.M_SW10_Granite"
+   ]
+  },
+  "Works": {
+   "vertex_error_cm": 0,
+   "vertices": 10840,
+   "triangles": 20832,
+   "package": "/Game/__ExternalActors__/IslandGraybox/Maps/Lvl_GrayBox/3/R9/VUJVHTA79N83UKZMEHMBXZ",
+   "label": "E10F - Service road pockets",
+   "path": "/Game/IslandGraybox/Maps/Lvl_GrayBox.Lvl_GrayBox:PersistentLevel.DynamicMeshActor_UAID_A0AD9F8A1221411F03_1910629991",
+   "folder": "None",
+   "collision": "NO_COLLISION",
+   "actor_collision": false,
+   "overlap": false,
+   "always_loaded": true,
+   "xyz_cm": [
+    11500.0,
+    56000.0,
+    2400.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "pyr": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "materials": [
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Spruce.M_SW10_Spruce",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Pine.M_SW10_Pine",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Juniper.M_SW10_Juniper",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Moss.M_SW10_Moss",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Bark.M_SW10_Bark",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Shale.M_SW10_Shale",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Granite.M_SW10_Granite"
+   ]
+  },
+  "Village": {
+   "vertex_error_cm": 0,
+   "vertices": 17768,
+   "triangles": 34124,
+   "package": "/Game/__ExternalActors__/IslandGraybox/Maps/Lvl_GrayBox/4/N2/4LC715ON9J9MC53KOESHIN",
+   "label": "E10F - Village fringe",
+   "path": "/Game/IslandGraybox/Maps/Lvl_GrayBox.Lvl_GrayBox:PersistentLevel.DynamicMeshActor_UAID_A0AD9F8A1221411F03_1910624989",
+   "folder": "None",
+   "collision": "NO_COLLISION",
+   "actor_collision": false,
+   "overlap": false,
+   "always_loaded": true,
+   "xyz_cm": [
+    -50400.0,
+    31300.0,
+    2400.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "pyr": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "materials": [
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Spruce.M_SW10_Spruce",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Pine.M_SW10_Pine",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Juniper.M_SW10_Juniper",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Moss.M_SW10_Moss",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Bark.M_SW10_Bark",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Shale.M_SW10_Shale",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Granite.M_SW10_Granite"
+   ]
+  },
+  "WestBank": {
+   "vertex_error_cm": 0,
+   "vertices": 16246,
+   "triangles": 31212,
+   "package": "/Game/__ExternalActors__/IslandGraybox/Maps/Lvl_GrayBox/C/5B/L23XXT7HFAVBW0BXZP71GL",
+   "label": "E10F - Western lakeside",
+   "path": "/Game/IslandGraybox/Maps/Lvl_GrayBox.Lvl_GrayBox:PersistentLevel.DynamicMeshActor_UAID_A0AD9F8A1221411F03_1910634993",
+   "folder": "None",
+   "collision": "NO_COLLISION",
+   "actor_collision": false,
+   "overlap": false,
+   "always_loaded": true,
+   "xyz_cm": [
+    -26900.0,
+    -28300.0,
+    2400.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "pyr": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "materials": [
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Spruce.M_SW10_Spruce",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Pine.M_SW10_Pine",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Juniper.M_SW10_Juniper",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Moss.M_SW10_Moss",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Bark.M_SW10_Bark",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Shale.M_SW10_Shale",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Granite.M_SW10_Granite"
+   ]
+  },
+  "Landing": {
+   "vertex_error_cm": 0,
+   "vertices": 11374,
+   "triangles": 21864,
+   "package": "/Game/__ExternalActors__/IslandGraybox/Maps/Lvl_GrayBox/D/A7/Y484YT22Q7NY7SOVN4BSK6",
+   "label": "E10F - Cargo approach",
+   "path": "/Game/IslandGraybox/Maps/Lvl_GrayBox.Lvl_GrayBox:PersistentLevel.DynamicMeshActor_UAID_A0AD9F8A1221411F03_1910627990",
+   "folder": "None",
+   "collision": "NO_COLLISION",
+   "actor_collision": false,
+   "overlap": false,
+   "always_loaded": true,
+   "xyz_cm": [
+    -21200.0,
+    51000.0,
+    2400.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "pyr": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "materials": [
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Spruce.M_SW10_Spruce",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Pine.M_SW10_Pine",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Juniper.M_SW10_Juniper",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Moss.M_SW10_Moss",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Bark.M_SW10_Bark",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Shale.M_SW10_Shale",
+    "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Granite.M_SW10_Granite"
+   ]
+  }
+ },
+ "verified_disk_count": 462
+}

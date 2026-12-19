@@ -1,0 +1,207 @@
+run,index,shot,subject,samples,in_90,in_70,lost,clear_70,cover,solid,clear_width_px,clear_height_px,blockers
+Pier,1,FirstDeck,Pier,16,12,12,0,12,0,0,626.69,5.72,
+Pier,1,0001_PierEdge,Pier,16,12,12,0,12,0,0,661.69,6.61,
+Pier,1,PierFoam,Pier,16,12,12,0,12,0,0,661.69,6.61,
+Pier,3,JoinOut,Pier,16,8,2,6,2,0,0,1.96,39.62,
+Pier,3,0003_PierJoint,Pier,16,6,6,0,6,0,0,94.75,394.68,
+Pier,4,HeadStart,Pier,16,0,0,0,0,0,0,0,0,
+Pier,4,0004_NearSea,Pier,16,2,0,2,0,0,0,0,0,
+Pier,4,SeaLine,Pier,16,2,0,2,0,0,0,0,0,
+Pier,5,OuterTip,Pier,16,4,4,0,4,0,0,660.64,42.03,
+Pier,5,0005_DeepSea,Pier,16,4,4,0,4,0,0,782.84,80.64,
+Pier,5,SeaDepth,Pier,16,4,4,0,4,0,0,782.84,80.64,
+Pier,6,JoinBack,Pier,16,8,6,2,6,0,0,845.76,63.17,
+Pier,6,JoinBack,Village,24,0,0,0,0,0,0,0,0,
+Pier,6,0006_PierBack,Pier,16,10,6,4,5,0,1,60.17,258.27,I006=1
+Pier,6,0006_PierBack,Village,24,24,24,0,1,7,16,0,0,10.H.Village=7 A015=5 A016=1 I006=10
+Pier,9,DeckToBeach,Village,24,24,24,0,0,0,24,0,0,I006=24
+Pier,9,DeckToBeach,Cove,24,24,24,0,4,4,16,117.0,7.31,10.H.Village=4 I006=16
+Pier,9,DeckToBeach,Market,24,0,0,0,0,0,0,0,0,
+Pier,9,0009_BackShore,Village,24,0,0,0,0,0,0,0,0,
+Pier,9,0009_BackShore,Cove,24,0,0,0,0,0,0,0,0,
+Pier,9,0009_BackShore,Market,24,0,0,0,0,0,0,0,0,
+West,0,Landfall,Village,24,24,24,0,0,0,24,0,0,I006=24
+West,0,Landfall,Clock,24,24,24,0,5,0,19,73.78,33.44,A017=4 A018=1 I006=11 K120=1 K185=1 K187=1
+West,59,LowWoodOn,Wreck,24,0,0,0,0,0,0,0,0,
+West,73,ForkEye,Wreck,24,24,24,0,11,0,13,167.71,13.45,11.WingGrove=1 I006=12
+West,76,ForkRunning,Wreck,24,24,24,0,13,0,11,202.66,18.4,11.WingGrove=4 I006=7
+West,80,WestSpur,Wreck,24,24,24,0,14,0,10,233.03,24.97,11.WingGrove=9 I006=1
+West,90,TailGladeOn,Wreck,24,0,0,0,0,0,0,0,0,
+West,91,0091_TailGladeOut,Wreck,24,0,0,0,0,0,0,0,0,
+West,96,0096_TailGladeBack,Wreck,24,0,0,0,0,0,0,0,0,
+West,103,WingGroveOn,Wreck,24,0,0,0,0,0,0,0,0,
+West,104,0104_WingGroveOut,Wreck,24,0,0,0,0,0,0,0,0,
+West,111,0111_WingGroveBack,Wreck,24,0,0,0,0,0,0,0,0,
+West,112,0112_Shoreapproach78,Wreck,24,22,21,1,20,0,1,950.84,192.67,D004=1
+West,113,0113_Apronwest01,Wreck,24,0,0,0,0,0,0,0,0,
+West,114,0114_Apronwest02,Wreck,24,0,0,0,0,0,0,0,0,
+West,115,0115_Apronwest03,Wreck,24,22,20,2,20,0,0,1040.47,185.06,
+West,124,0124_Coastdown09,Wreck,24,0,0,0,0,0,0,0,0,
+West,146,0146_Climbdown05,Wreck,24,24,24,0,0,0,24,0,0,I006=24
+West,146,Uphill,Wreck,24,4,0,4,0,0,0,0,0,
+Campus,0,Landfall,Admissions,24,24,24,0,9,5,10,55.6,38.99,10.H.Village=5 I006=9 K141=1
+Campus,0,Landfall,Clock,24,24,24,0,5,0,19,73.78,33.44,A017=4 A018=1 I006=11 K120=1 K185=1 K187=1
+Campus,6,0006_Village,Village,24,0,0,0,0,0,0,0,0,
+Campus,6,0006_Village,Clock,24,0,0,0,0,0,0,0,0,
+Campus,6,0006_Village,Cove,24,0,0,0,0,0,0,0,0,
+Campus,6,0006_Village,Market,24,24,24,0,0,0,24,0,0,A014=24
+Campus,17,HomeSweepOn,Village,24,24,24,0,8,0,16,103.14,21.91,A016=12 I006=4
+Campus,17,HomeSweepOn,Market,24,0,0,0,0,0,0,0,0,
+Campus,24,0024_Homes,Village,24,0,0,0,0,0,0,0,0,
+Campus,24,0024_Homes,Market,24,16,7,9,4,0,3,188.92,47.16,I006=3
+Campus,35,0035_HomeLane,Village,24,24,24,0,0,14,10,0,0,10.H.LowerEast=9 10.H.Village=5 A003=10
+Campus,35,0035_HomeLane,Plant,24,0,0,0,0,0,0,0,0,
+Campus,35,0035_HomeLane,Market,24,0,0,0,0,0,0,0,0,
+Campus,49,0049_Lakeside,Bridge,24,24,24,0,0,22,2,0,0,10.H.LowerEast=22 11.LakeFork=1 I006=1
+Campus,49,0049_Lakeside,Plant,24,0,0,0,0,0,0,0,0,
+Campus,49,0049_Lakeside,Clock,24,24,16,8,3,11,2,28.51,52.53,10.H.EastLanding=11 K185=1 K188=1
+Campus,49,0049_Lakeside,Admissions,24,15,0,15,0,0,0,0,0,
+Campus,56,EastStandOn,Dam,24,0,0,0,0,0,0,0,0,
+Campus,81,BridgeIn,Bridge,24,24,23,1,20,0,3,235.14,82.42,I006=3
+Campus,81,BridgeIn,Dam,24,10,6,4,2,0,4,44.49,1.21,J001=4
+Campus,83,0083_BridgeEWest,Bridge,24,23,22,1,22,0,0,205.39,362.51,
+Campus,83,0083_BridgeEWest,Clock,24,0,0,0,0,0,0,0,0,
+Campus,83,0083_BridgeEWest,Dam,24,3,0,3,0,0,0,0,0,
+Campus,84,0084_EastApproachWest,Bridge,24,21,21,0,21,0,0,161.3,179.5,
+Campus,84,0084_EastApproachWest,Dam,24,1,0,1,0,0,0,0,0,
+Campus,85,0085_ArmWest,Clock,24,15,0,15,0,0,0,0,0,
+Campus,85,0085_ArmWest,Dam,24,16,13,3,5,0,8,518.71,12.06,I006=2 J001=6
+Campus,86,0086_SkylineWest,Clock,24,0,0,0,0,0,0,0,0,
+Campus,86,0086_SkylineWest,Admissions,24,0,0,0,0,0,0,0,0,
+Campus,86,0086_SkylineWest,Dam,24,0,0,0,0,0,0,0,0,
+Campus,86,BridgeForwardW,Clock,24,0,0,0,0,0,0,0,0,
+Campus,86,BridgeForwardW,Admissions,24,0,0,0,0,0,0,0,0,
+Campus,86,BridgeForwardW,Dam,24,0,0,0,0,0,0,0,0,
+Campus,87,0087_DamRevealWest,Falls,24,24,24,0,13,0,11,421.72,2.65,G009=3 J001=8
+Campus,87,0087_DamRevealWest,Dam,24,24,24,0,9,0,15,802.28,21.93,I006=1 J001=14
+Campus,87,0087_DamRevealWest,Admissions,24,24,24,0,12,0,12,130.87,62.13,G006=2 G009=2 G010=1 K062=1 K073=1 K089=1 K090=1 K145=2 K146=1
+Campus,88,0088_InletWest,Dam,24,15,12,3,5,0,7,457.37,14.53,J001=7
+Campus,89,0089_BridgeWWest,Bridge,24,1,0,1,0,0,0,0,0,
+Campus,139,0139_BridgeW,Bridge,24,23,22,1,22,0,0,228.14,387.75,
+Campus,140,0140_SpitEast,Dam,24,2,0,2,0,0,0,0,0,
+Campus,141,0141_DamReveal,Dam,24,0,0,0,0,0,0,0,0,
+Campus,142,0142_Skyline,Clock,24,24,24,0,6,0,18,51.65,96.85,11.ClockRock=1 G005=1 G006=2 G007=1 G009=1 G010=1 I006=4 K186=1 K187=1 K188=4 K190=1
+Campus,142,0142_Skyline,Dam,24,24,24,0,9,0,15,812.43,19.96,I006=1 J001=14
+Campus,142,BridgeForwardE,Clock,24,0,0,0,0,0,0,0,0,
+Campus,142,BridgeForwardE,Dam,24,0,0,0,0,0,0,0,0,
+Campus,143,0143_PointEast,Plant,24,0,0,0,0,0,0,0,0,
+Campus,145,0145_BridgeE,Plant,24,24,24,0,0,24,0,0,0,10.F.EastBank=7 10.H.EastLanding=17
+Campus,169,0169_Lakeside,Plant,24,0,0,0,0,0,0,0,0,
+Campus,188,0188_Freight,Plant,24,24,9,15,2,0,7,2.64,19.67,E015=1 I006=6
+Campus,235,0235_EastTie,Plant,24,0,0,0,0,0,0,0,0,
+Campus,235,0235_EastTie,Dam,24,22,22,0,6,0,16,461.88,99.5,I006=16
+Campus,248,0248_DamFork,Clock,24,24,13,11,1,0,12,0,0,G007=12
+Campus,248,0248_DamFork,Dam,24,19,19,0,9,0,10,1000.6,189.09,I006=10
+Campus,249,0249_EastEntry,Clock,24,24,13,11,0,0,13,0,0,G007=13
+Campus,249,0249_EastEntry,Dam,24,19,18,1,18,0,0,542.69,416.71,
+Campus,250,0250_UpperEast,Clock,24,24,24,0,4,0,20,62.7,94.29,11.UpperEast=1 I006=6 K054=2 K061=2 K062=1 K082=1 K089=1 K090=1 K123=1 K141=1 K144=1 K187=1 K188=1
+Campus,250,0250_UpperEast,Admissions,24,24,24,0,10,0,14,226.3,120.89,11.EastParterre=2 11.UpperEast=1 I006=8 K141=1 K143=1 K148=1
+Campus,251,0251_LowerLake,Clock,24,0,0,0,0,0,0,0,0,
+Campus,251,0251_LowerLake,Admissions,24,0,0,0,0,0,0,0,0,
+Campus,251,EastBowl,Clock,24,0,0,0,0,0,0,0,0,
+Campus,251,EastBowl,Admissions,24,24,14,10,7,0,7,263.03,160.02,I006=2 K054=1 K061=1 K062=3
+Campus,252,0252_UpperWest,Clock,24,24,24,0,6,0,18,106.18,190.09,11.UpperWest=3 I006=8 K118=1 K187=1 K188=4 K190=1
+Campus,253,0253_Foot,Clock,24,0,0,0,0,0,0,0,0,
+Campus,254,0254_WestSeat,Clock,24,0,0,0,0,0,0,0,0,
+Campus,254,WestBowl,Clock,24,24,20,4,4,4,12,149.0,177.17,10.G.AnnexWoods=4 11.ClockRock=7 I006=1 K121=1 K186=2 K190=1
+Campus,256,E181AnnexSouth,Clock,24,0,0,0,0,0,0,0,0,
+Campus,265,E190AnnexFront,Clock,24,0,0,0,0,0,0,0,0,
+Campus,281,0281_AnnexWest,Clock,24,0,0,0,0,0,0,0,0,
+Campus,281,AnnexTurn,Clock,24,24,23,1,7,3,13,379.97,99.62,10.G.AnnexWoods=3 I006=9 K161=4
+Campus,288,E213TerraceApproach,Clock,24,0,0,0,0,0,0,0,0,
+Campus,300,E225TerraceRise,Clock,24,23,12,11,1,0,11,0,0,I006=11
+Campus,312,TerraceSkyline,Clock,24,6,3,3,2,0,1,68.98,211.21,I006=1
+Campus,312,TerraceSkyline,Door,8,8,4,4,0,0,4,0,0,I006=4
+Campus,318,E243Arrival,Clock,24,8,3,5,2,0,1,262.0,0.66,I006=1
+Campus,318,E243Arrival,Door,8,8,8,0,0,0,8,0,0,K031=4 K039=4
+Campus,321,E246AlongClock,Clock,24,0,0,0,0,0,0,0,0,
+Campus,321,E246AlongClock,Door,8,0,0,0,0,0,0,0,0,
+Campus,327,E252WestLink,Admissions,24,3,0,3,0,0,0,0,0,
+Campus,327,E252WestLink,Clock,24,0,0,0,0,0,0,0,0,
+Campus,331,E256SouthFromWest,Admissions,24,3,0,3,0,0,0,0,0,
+Campus,334,E259SouthEastbound,Admissions,24,0,0,0,0,0,0,0,0,
+Campus,350,E275EastEnd,Admissions,24,0,0,0,0,0,0,0,0,
+Campus,425,E572SouthFromEast,Admissions,24,3,0,3,0,0,0,0,0,
+Campus,430,E577RingSouth,Admissions,24,14,10,4,3,0,7,385.27,147.4,I006=3 K145=3 K146=1
+Campus,430,E577RingSouth,Entry,22,22,22,0,18,0,4,130.74,97.26,K005=4
+Campus,454,E601RingNorth,Admissions,24,2,1,1,0,0,1,0,0,K146=1
+Campus,454,E601RingNorth,Entry,22,0,0,0,0,0,0,0,0,
+Campus,455,E602Apron,Admissions,24,9,4,5,4,0,0,916.92,4.21,
+Campus,455,E602Apron,Entry,22,18,16,2,12,0,4,1073.19,427.16,K005=4
+Campus,456,EntryFront,Admissions,24,9,6,3,6,0,0,913.62,279.42,
+Campus,456,EntryFront,Entry,22,20,14,6,10,0,4,843.65,521.17,K005=4
+Campus,456,EntryReverse,Admissions,24,0,0,0,0,0,0,0,0,
+Campus,456,EntryReverse,Entry,22,1,0,1,0,0,0,0,0,
+Campus,456,EntryRecovered,Admissions,24,9,7,2,7,0,0,1206.99,290.27,
+Campus,456,EntryRecovered,Entry,22,20,14,6,10,0,4,842.44,530.42,K005=4
+Campus,469,E616Circle12,Admissions,24,0,0,0,0,0,0,0,0,
+Campus,469,E616Circle12,Entry,22,0,0,0,0,0,0,0,0,
+Station,0,Landfall,Dish,24,0,0,0,0,0,0,0,0,
+Station,57,0057_Freight,Plant,24,24,9,15,2,0,7,2.64,19.67,E015=1 I006=6
+Station,57,0057_Freight,Dish,24,24,0,24,0,0,0,0,0,
+Station,104,0104_EastTie,Plant,24,0,0,0,0,0,0,0,0,
+Station,117,0117_DamFork,Plant,24,0,0,0,0,0,0,0,0,
+Station,117,0117_DamFork,Dish,24,0,0,0,0,0,0,0,0,
+Station,141,0141_PlantTop,Plant,24,1,0,1,0,0,0,0,0,
+Station,141,0141_PlantTop,Dish,24,24,24,0,11,6,7,113.7,51.76,10.G.High=2 10.G.Ravine=4 H010=1 I006=6
+Station,154,0154_UpperTie,Plant,24,0,0,0,0,0,0,0,0,
+Station,154,0154_UpperTie,Dish,24,0,0,0,0,0,0,0,0,
+Station,154,0154_UpperTie,Fork,24,21,12,9,8,0,4,96.92,16.57,I006=4
+Station,154,DishLow,Plant,24,0,0,0,0,0,0,0,0,
+Station,154,DishLow,Dish,24,24,24,0,6,4,14,91.84,43.28,10.G.Lower=3 10.G.Ravine=1 I006=14
+Station,154,DishLow,Fork,24,12,12,0,8,0,4,110.05,22.87,I006=4
+Station,165,0165_Spur,Dish,24,0,0,0,0,0,0,0,0,
+Station,165,0165_Spur,Fork,24,0,0,0,0,0,0,0,0,
+Station,232,0232_LowerBend,Dish,24,24,23,1,1,2,20,0,0,10.G.Lower=2 I006=20
+Station,232,LowerRibs,Dish,24,21,0,21,0,0,0,0,0,
+Station,244,0244_Climb,Dish,24,23,1,22,0,0,1,0,0,I006=1
+Station,264,0264_CutOne,Dish,24,11,0,11,0,0,0,0,0,
+Station,282,0282_TurnOne,Dish,24,0,0,0,0,0,0,0,0,
+Station,282,0282_TurnOne,Mast,24,0,0,0,0,0,0,0,0,
+Station,282,DishOne,Dish,24,24,24,0,8,4,12,157.69,96.97,10.G.Lower=2 10.G.Ravine=2 I006=12
+Station,282,DishOne,Mast,24,24,24,0,3,12,9,8.53,51.81,10.G.Lower=5 10.G.Ravine=7 I006=9
+Station,290,Up1137,Dish,24,0,0,0,0,0,0,0,0,
+Station,327,0327_Ridge,Dish,24,24,24,0,2,1,21,40.55,21.18,10.G.Ravine=1 I006=21
+Station,347,0347_TurnThree,Dish,24,0,0,0,0,0,0,0,0,
+Station,347,0347_TurnThree,Mast,24,0,0,0,0,0,0,0,0,
+Station,347,DishThree,Dish,24,24,24,0,0,0,24,0,0,I006=24
+Station,347,DishThree,Mast,24,24,22,2,8,0,14,61.57,32.59,I006=14
+Station,354,Up1073,Dish,24,0,0,0,0,0,0,0,0,
+Station,354,Up1073,HighLip,24,24,24,0,0,0,24,0,0,I006=24
+Station,360,0360_CutFour,HighLip,24,24,24,0,0,0,24,0,0,I006=24
+Station,366,Up1061,HighLip,24,22,20,2,1,0,19,0,0,I006=19
+Station,368,Up1059,HighLip,24,15,13,2,2,0,11,205.5,52.55,I006=11
+Station,370,Up1057,HighLip,24,7,5,2,0,0,5,0,0,I006=5
+Station,372,Up1055,HighLip,24,1,0,1,0,0,0,0,0,
+Station,374,Up1053,HighLip,24,0,0,0,0,0,0,0,0,
+Station,379,Up1048,Dish,24,24,13,11,0,0,13,0,0,H010=7 I006=6
+Station,386,0386_TopCut,Station,24,23,20,3,8,1,11,855.54,247.83,10.G.High=1 I006=11
+Station,386,0386_TopCut,Dish,24,24,24,0,6,0,18,177.37,98.7,H009=1 H010=13 I006=4
+Station,400,0400_Arrival,Dish,24,24,24,0,0,0,24,0,0,H010=22 H012=2
+Station,400,0400_Arrival,Station,24,15,12,3,8,0,4,972.11,396.88,H017=1 I006=3
+Station,404,0404_Turn,Dish,24,24,24,0,8,0,16,250.73,255.21,H007=3 H009=3 H010=6 H011=4
+Station,404,0404_Turn,Mast,24,11,9,2,5,0,4,330.3,94.93,H010=1 H011=3
+Station,404,0404_Turn,Station,24,14,11,3,9,0,2,1251.91,397.95,I006=2
+Station,404,RoadBackView,Dish,24,0,0,0,0,0,0,0,0,
+Station,404,RoadBackView,Mast,24,0,0,0,0,0,0,0,0,
+Station,404,RoadBackView,Station,24,2,1,1,1,0,0,0,0,
+Station,406,Station1000WestBase,Station,24,6,4,2,2,0,2,57.02,101.37,H011=1 I006=1
+Station,406,Station1000WestBase,Mast,24,3,3,0,0,0,3,0,0,H011=1 H016=2
+Station,408,Station1002MastTop,Station,24,5,3,2,3,0,0,268.54,131.17,
+Station,408,Station1002MastTop,Mast,24,3,2,1,0,0,2,0,0,H011=2
+Station,411,Station1005EastDown,Dish,24,8,4,4,1,0,3,0,0,H011=3
+Station,414,Station1008DishUp,Dish,24,5,4,1,0,0,4,0,0,H014=4
+Station,414,Station1008DishUp,Station,24,0,0,0,0,0,0,0,0,
+Station,415,Station1009DishTop,Dish,24,4,3,1,2,0,1,512.64,1.8,H011=1
+Station,417,Station1011DishLeg,Dish,24,1,0,1,0,0,0,0,0,
+Station,420,Station1014DishDown,Dish,24,0,0,0,0,0,0,0,0,
+Station,427,Station1021WestDown,Station,24,6,3,3,2,0,1,329.56,74.93,I006=1
+Station,429,Station1023BendBack,Station,24,2,1,1,0,0,1,0,0,I006=1
+Station,443,0443_RidgeDown,HighLip,24,24,24,0,1,7,16,0,0,10.G.High=7 11.Scree=1 I006=15
+Station,454,Down1048,HighLip,24,10,5,5,0,0,5,0,0,I006=5
+Station,457,Down1051,HighLip,24,19,12,7,0,0,12,0,0,11.Crown=1 I006=11
+Station,459,Down1053,HighLip,24,24,21,3,0,0,21,0,0,11.Crown=1 I006=20
+Station,461,Down1055,HighLip,24,22,21,1,1,0,20,0,0,I006=20
+Station,463,Down1057,HighLip,24,17,14,3,3,0,11,346.54,69.77,11.Scree=2 I006=9
+Station,465,Down1059,HighLip,24,8,5,3,1,0,4,0,0,I006=4
+Station,467,Down1061,HighLip,24,0,0,0,0,0,0,0,0,

@@ -1,0 +1,9 @@
+﻿group,vertices,faces,open_edges,bad_winding,degenerate,z_min,z_max,peak_plateau_vertices,components,used_vertices
+Beacon,1040,2076,0,0,0,-47.57,47.99,1,1,1040
+WestShelf,780,1556,0,0,0,-51.68,28.16,1,1,780
+SouthGate,832,1660,0,0,0,-52.33,41.9,1,1,832
+EastSand,378,752,0,0,0,-34.61,6.53,1,1,378
+WestSand,414,824,0,0,0,-35.05,6.9,1,1,414
+FreightBluff,1092,2180,0,0,0,-52.87,33.36,1,1,1092
+QuayMouth,676,1348,0,0,0,-50.11,22.66,1,1,676
+WreckCape,910,1816,0,0,0,-42.55,53.06,1,1,910

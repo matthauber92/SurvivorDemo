@@ -1,0 +1,5 @@
+route,rows,game_gt50ms,wall_gt50ms,wall_gt100ms,callback_gt5ms,max_game_s,max_wall_s,worst_wall_frame,speed_m_s,step_m,median_callback_ms,peak_callback_ms,max_step_excess_m,samples_above_6m_s,travel_above_6m_s_m
+West,47017,37,37,0,6,0.4,0.094,11780,6.0,0.050001,0.2964,49.9397,5.999999999992123e-06,252,23.211867
+Campus,92970,76,75,2,90,0.4,0.109,23643,0.0,0.0,0.2981,29.2543,6.0993250000085375e-06,3754,355.713303000007
+Station,86180,68,66,4,87,0.4,0.11,66851,5.303283,0.044194,0.2997,29.9253,6.25002500000138e-06,3779,359.8730190000083
+Fresh,554,3,2,0,1,0.4,0.079,73,0.0,0.0,0.2874,28.9933,0,0,0

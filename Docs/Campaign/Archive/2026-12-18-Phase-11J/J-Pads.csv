@@ -1,0 +1,51 @@
+test,target,East,tag,samples,tight_line,game_s,min_arm,short_count,exit_arm,max_gap,issues,floors
+08.12,999,999,Lead,615,258893,2166.00964,4.0,0,4.0,0.020602,0,Station access - Walk
+08.12,1000,1000,WestBase,360,259508,2171.141133,4.0,0,4.0,0.020602,0,Station access - Walk
+08.12,1001,1001,WestUp,161,260021,2175.504252,4.0,0,4.0,0.188166,0,Station access - Walk / Station access - Mast west
+08.12,1002,1002,MastTop,215,260071,2175.926899,4.0,0,4.0,0.188165,0,Station access - Mast west / Station - equipment bases
+08.12,1003,1003,MastLane,509,260244,2177.374524,4.0,0,4.0,0.021498,0,Station - equipment bases
+08.12,1004,1004,Across,787,260753,2181.704095,4.0,0,4.0,0.021498,0,Station - equipment bases
+08.12,1005,1005,EastDown,212,261540,2188.277732,4.0,0,4.0,0.189101,0,Station - equipment bases / Station access - Mast east
+08.12,1006,1006,Court,165,261791,2190.45729,2.981197,72,4.0,0.188167,0,Station access - Mast east / Station access - Walk
+08.12,1007,1007,DishBase,227,261917,2191.51327,4.0,0,4.0,0.021525,0,Station access - Walk
+08.12,1008,1008,DishUp,172,262285,2194.586353,4.0,0,4.0,0.188162,0,Station access - Walk / Station access - Dish west
+08.12,1009,1009,DishTop,202,262320,2194.961617,4.0,0,4.0,0.188073,0,Station access - Dish west / Station - equipment bases
+08.12,1010,1010,DishTurn,228,262518,2196.645752,4.0,0,4.0,0.021033,0,Station - equipment bases
+08.12,1011,1011,DishLeg,361,262746,2198.628081,4.0,0,4.0,0.021033,0,Station - equipment bases
+08.12,1012,1012,ToWest,358,263107,2201.643038,4.0,0,4.0,0.021033,0,Station - equipment bases
+08.12,1013,1013,Reverse,237,263465,2204.709944,4.0,0,4.0,0.021033,0,Station - equipment bases
+08.12,1014,1014,DishDown,212,263702,2206.692431,4.0,0,4.0,0.19018,0,Station - equipment bases / Station access - Dish west
+08.12,1015,1015,CourtBack,165,263946,2208.812891,2.982324,72,4.0,0.189121,0,Station access - Dish west / Station access - Walk
+08.12,1016,1016,EastBase,227,264079,2209.926822,4.0,0,4.0,0.022215,0,Station access - Walk
+08.12,1017,1017,EastUp,171,264440,2212.942096,4.0,0,4.0,0.188076,0,Station access - Walk / Station access - Mast east
+08.12,1018,1018,BackTop,205,264522,2213.71825,4.0,0,4.0,0.188035,0,Station access - Mast east / Station - equipment bases
+08.12,1019,1019,,787,264682,2215.057628,4.0,0,4.0,0.020971,0,Station - equipment bases
+08.12,1020,1020,WestTop,519,265469,2221.622548,4.0,0,4.0,0.020971,0,Station - equipment bases
+08.12,1021,1021,WestDown,212,265988,2225.953917,4.0,0,4.0,0.188385,0,Station - equipment bases / Station access - Mast west
+08.12,1022,1022,WestExit,166,266260,2228.302646,2.980073,72,4.0,0.188167,0,Station access - Mast west / Station access - Walk
+08.12,1023,1023,BendBack,963,266366,2229.193898,4.0,0,4.0,0.022411,0,Station access - Walk
+11.J,405,999,Lead,620,81291,685.02273,4.0,0,4.0,0.019854,0,Station access - Walk
+11.J,406,1000,WestBase,467,81911,690.195322,4.0,0,4.0,0.019854,0,Station access - Walk
+11.J,407,1001,WestUp,185,82532,695.530974,4.0,0,4.0,0.188124,0,Station access - Walk / Station access - Mast west
+11.J,408,1002,MastTop,323,82576,695.899355,4.0,0,4.0,0.188143,0,Station access - Mast west / Station - equipment bases
+11.J,409,1003,MastLane,529,82886,698.639089,4.0,0,4.0,0.0215,0,Station - equipment bases
+11.J,410,1004,Across,787,83415,703.082371,4.0,0,4.0,0.0215,0,Station - equipment bases
+11.J,411,1005,EastDown,319,84202,709.648812,4.0,0,4.0,0.188167,0,Station - equipment bases / Station access - Mast east
+11.J,412,1006,Court,188,84590,713.039507,2.980214,74,4.0,0.188167,0,Station access - Mast east / Station access - Walk
+11.J,413,1007,DishBase,226,84709,714.034643,4.0,0,4.0,0.021233,0,Station access - Walk
+11.J,414,1008,DishUp,280,85069,717.036896,4.0,0,4.0,0.188123,0,Station access - Walk / Station access - Dish west
+11.J,415,1009,DishTop,337,85284,718.978421,4.0,0,4.0,0.188164,0,Station access - Dish west / Station - equipment bases
+11.J,416,1010,DishTurn,250,85552,721.355385,4.0,0,4.0,0.021258,0,Station - equipment bases
+11.J,417,1011,DishLeg,468,85802,723.441192,4.0,0,4.0,0.021258,0,Station - equipment bases
+11.J,418,1012,ToWest,364,86270,727.493992,4.0,0,4.0,0.021258,0,Station - equipment bases
+11.J,419,1013,Reverse,237,86634,730.532332,4.0,0,4.0,0.021258,0,Station - equipment bases
+11.J,420,1014,DishDown,318,86871,732.509377,4.0,0,4.0,0.188167,0,Station - equipment bases / Station access - Dish west
+11.J,421,1015,CourtBack,188,87258,735.89451,2.980193,74,4.0,0.188167,0,Station access - Dish west / Station access - Walk
+11.J,422,1016,EastBase,226,87377,736.888082,4.0,0,4.0,0.021204,0,Station access - Walk
+11.J,423,1017,EastUp,277,87737,739.890864,4.0,0,4.0,0.188131,0,Station access - Walk / Station access - Mast east
+11.J,424,1018,BackTop,228,87949,741.82495,4.0,0,4.0,0.188162,0,Station access - Mast east / Station - equipment bases
+11.J,425,1019,,788,88108,743.152195,4.0,0,4.0,0.021161,0,Station - equipment bases
+11.J,426,1020,WestTop,519,88896,749.721879,4.0,0,4.0,0.021161,0,Station - equipment bases
+11.J,427,1021,WestDown,320,89415,754.053572,4.0,0,4.0,0.188167,0,Station - equipment bases / Station access - Mast west
+11.J,428,1022,WestExit,188,89804,757.441421,2.98062,74,4.0,0.188167,0,Station access - Mast west / Station access - Walk
+11.J,429,1023,BendBack,1069,89923,758.438252,4.0,0,4.0,0.021175,0,Station access - Walk

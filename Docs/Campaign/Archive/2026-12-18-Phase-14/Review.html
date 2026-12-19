@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From wreck to lantern · Lazarus 14</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#101c20;color:#f2f2e6;font:16px/1.5 system-ui;max-width:1320px;padding:22px clamp(15px,4vw,52px) 70px}a{color:#a6ddd0;text-underline-offset:.26em}nav,header,.bar,footer{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header,footer{justify-content:space-between;border-bottom:1px solid #496364;padding-bottom:13px}small,summary{color:#f0bc7c;letter-spacing:.13em;font-size:12px;text-transform:uppercase;font-weight:600}h1{letter-spacing:-.04em;font:normal clamp(38px,5vw,68px)/1.1 Georgia;margin:26px 0 8px}p{color:#c8d6d4;margin:6px 0 18px;max-width:85ch}button,select{font:inherit;cursor:pointer;border:1px solid #587778;border-radius:6px;background:#203437;color:inherit;padding:7px 13px;max-width:100%}button[aria-pressed=true],button:hover{background:#dce9da;color:#122326}select{flex:1;min-width:min(100%,245px)}.stage{position:relative;background:#000;margin:12px 0 0}.stage img{display:block;width:100%;max-height:71vh;object-fit:contain}.bar{margin:10px 0}.bar a{margin-left:auto}#info{font-size:15px;min-height:2em}article{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:24px;margin:26px 0;border-top:1px solid #496364;padding-top:22px}strong{font-size:1.4em;display:block;font-weight:500;margin:5px 0}summary{cursor:pointer}.plan{display:flex;flex-wrap:wrap;gap:15px}.plan a{flex:1;min-width:225px}.plan img{width:100%;background:#faf7ee;border-radius:4px}footer{margin-top:24px}button:disabled{opacity:.45;cursor:auto}#count{font-variant-numeric:tabular-nums}
+</style>
+<header><small>Lazarus &nbsp; / &nbsp; 14 &nbsp; · &nbsp; Field review</small><nav><a href="index.html#nature">Phase log</a><a href="Change-log.md">Field notes</a><a href="SHA256.txt">Checksums</a></nav></header>
+<h1>From wreck to lantern</h1>
+<p>Follow the trail through the trees, cross the low ground and climb to the gallery. Switch between passes from the same vantage point where a comparison is available.</p>
+<nav><button id="prev" aria-label="Previous stop">←</button><span id="count"></span><button id="next" aria-label="Next stop">→</button><select id="stops" aria-label="View"></select></nav>
+<div class="stage"><img id="photo" alt=""></div>
+<div class="bar"><span id="versions"></span><button id="light" aria-pressed="false">Lift shadows</button><a id="full">Open original</a></div><p id="info"></p>
+<article>
+<section><small>Trail and return</small><strong>3.23 km · 784 targets</strong><p>Walked from the shore, climbed to the lantern and came back past both wings of the plane. The keeper-road camera retest passed. Review the dark stair turns and short bare trail join.</p></section>
+<section><small>Permanent lighthouse</small><strong>15 m base · 12 m upper</strong><p>Follow the 1.7 m stairs around an open work area to a 14 m gallery. Check how the camera recovers after each turn, especially on descent.</p></section>
+<section><small>Shore benchmark</small><strong>94 targets · 15 stops</strong><p>Moving frame time in PIE was 9.11 ms at the 95th percentile, previously 9.28 ms. No moving frame exceeded 50 ms outside capture and warm-up windows.</p></section>
+</article>
+<details open><summary>Measured plans and optional basement</summary>
+<p>The basement walk used a temporary copy. The saved tower has a continuous ground floor. Confirm water and bedrock depth before deciding on excavation.</p>
+<div class="plan"><a href="Entry15.svg"><img src="Entry15.svg" alt="Lower plan">Entrance</a><a href="CrownF.svg"><img src="CrownF.svg" alt="Upper stair and gallery">Gallery</a><a href="Section.svg"><img src="Section.svg" alt="Section study">Section study</a></div></details>
+<footer><nav><a href="Manifest.csv">Package inventory</a><a href="Delta.csv">Phase changes</a><a href="FabSHA.csv">Source files</a></nav><small>Lvl_GrayBox · 2026-12-18</small></footer>
+<script>
+const photos=[["Crash clearing", "The approach from the east. Compare the original view with the new ridge and firs.", [["Final PIE", "Views/Clearing.png"], ["Baseline PIE", "Views/00-1.png"]]], ["The wreck and ridge", "The new granite shoulder and trees frame the distant tower.", [["Final", "Views/01-0.png"], ["Baseline", "Views/01-1.png"]]], ["Overhead route", "Trace the winding trail northwest to the lighthouse. The coastline and roads have stayed in place.", [["Final", "Views/02-0.png"], ["Baseline", "Views/02-1.png"]]], ["Tower at the shoreline", "Compare the width and the fit of the base in the coastal rock.", [["Final", "Views/03-0.png"], ["Baseline", "Views/03-1.png"]]], ["A distant beacon", "From the aircraft the tower sits beyond the shoulder of granite.", [["Approach", "Views/04-0.png"], ["Facing the tower", "Views/04-1.png"]]], ["A break in the trees", "The water appears first. The tower returns around the next bend.", [["56 m", "Views/05-0.png"], ["70 m", "Views/05-1.png"]]], ["Uphill bend", "Low cover breaks up the shoulder of the path. The tower disappears here.", [["PIE", "Views/06-0.png"], ["Fixed after", "Views/06-1.png"], ["Fixed before", "Views/06-2.png"]]], ["Upper shelf", "The lighthouse returns as the trail crests the slope.", [["Approach", "Views/07-0.png"], ["Above the crossing", "Views/07-1.png"]]], ["The headland", "The keeper buildings, service road and mast remain separate from the tower.", [["Coastal pass", "Views/08-0.png"], ["Earlier shelf", "Views/08-1.png"], ["From offshore", "Views/08-2.png"]]], ["Wider shaft", "The selected shell keeps the height and increases space around the stair. Compare the same view from the design study.", [["15 m shaft", "Views/09-0.png"], ["Earlier shaft", "Views/09-1.png"]]], ["Level threshold", "Check the doorway and the space beside the first flight.", [["Door", "Views/10-0.png"], ["Ground floor", "Views/10-1.png"], ["Stairs", "Views/10-2.png"]]], ["Lantern and gallery", "The final stair curves around the lantern. The wall of the lantern room is still a blockout.", [["Stair", "Views/11-0.png"], ["Gallery", "Views/11-1.png"], ["Inland", "Views/11-2.png"], ["Lantern", "Views/11-3.png"]]], ["Returning downstairs", "Look for the white tread edge on the first step. Review the dark turn and the head crop on the straight stair.", [["First step", "Views/12-0.png"], ["Curve", "Views/12-1.png"], ["Half landing", "Views/12-2.png"], ["Exit", "Views/12-3.png"]]], ["Basement study only", "Temporary PIE copy, 4 m below the entrance. These stairs and the lower room are absent from the saved level.", [["B1 trial", "Views/13-0.png"], ["Lower turn", "Views/13-1.png"]]], ["The keeper road", "The road rejoins the trail at grade. The retest confirms the turnaround view after an unexplained camera swing on the first attempt.", [["Beacon", "Views/14-0.png"], ["Rejoin", "Views/14-1.png"], ["Retest", "Views/14-2.png"]]], ["Homeward trail", "The pointed material end remains visible. The trail continues uphill directly ahead.", [["118 m", "Views/15-0.png"], ["115 m", "Views/15-1.png"], ["110 m", "Views/15-2.png"]]], ["Eastern exit", "Follow the other side of the aircraft and leave the grove.", [["Wing", "Views/16-0.png"], ["Tail", "Views/16-1.png"], ["Exit", "Views/16-2.png"]]], ["Offshore check", "Steep cliff clusters gave way to wider ledges. Their surface still contrasts with the gray rock.", [["Revised", "Views/17-0.png"], ["First attempt", "Views/17-1.png"], ["Original", "Views/17-2.png"]]]], $=id=>document.getElementById(id)
+let i=0,j=0
+photos.forEach(([title],k)=>$('stops').add(new Option(title,k)))
+function paint(){
+ const [title,note,choices]=photos[i], file=choices[j][1]
+ $('count').textContent=(i+1)+' / '+photos.length
+ $('photo').src=$('full').href=file
+ $('photo').alt=title+' · '+choices[j][0]
+ $('info').textContent=note
+ $('stops').value=i
+ $('versions').replaceChildren()
+ choices.forEach(([label],k)=>{const b=document.createElement('button')
+ b.textContent=label;b.setAttribute('aria-pressed',k===j);b.onclick=()=>{j=k;paint()};$('versions').append(b)})
+}
+function go(n){i=(n+photos.length)%photos.length;j=0;paint()}
+$('prev').onclick=()=>go(i-1)
+$('next').onclick=()=>go(i+1)
+$('stops').onchange=e=>go(Number(e.target.value))
+$('light').onclick=()=>{const on=$('light').getAttribute('aria-pressed')!=='true'
+ $('photo').style.filter=on?'brightness(1.85)':'none';$('light').setAttribute('aria-pressed',on)}
+paint()
+</script></html>

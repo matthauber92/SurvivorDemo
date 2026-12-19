@@ -1,0 +1,14 @@
+{
+ "archive": {
+  "name": "Lvl_GrayBox-Phase13-2026-12-18.zip",
+  "sha256": "e194e9651baf343229d09be2bf91173c3704eeb36a0f9500bd66d384f816e320",
+  "verified": 560
+ },
+ "restore": "Content/IslandGraybox/Maps/Lvl_GrayBox.umap",
+ "before": "f7d32ba5ea214dfb846b4d1c5c34948bdb5db1edb431f75fc21182c06048256e",
+ "after": "f1bd00a0e82541840b434ee9bed972d86910f0a6341121b1db24497f1e35ef94",
+ "owned": [
+  "Content/IslandGraybox/Camera135/BP_GrayboxShoulder.uasset",
+  "Content/IslandGraybox/Camera135/BP_GrayboxMode.uasset"
+ ]
+}

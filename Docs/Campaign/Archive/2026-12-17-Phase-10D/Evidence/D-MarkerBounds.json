@@ -1,0 +1,20 @@
+{
+  "bounds_cm": [
+    -49000.0,
+    -111500.0,
+    300.0,
+    100.0,
+    100.0,
+    300.0
+  ],
+  "location": [
+    385.0,
+    1490.0,
+    3.0
+  ],
+  "top_m": 6.0,
+  "mesh": "/Engine/BasicShapes/Cylinder.Cylinder",
+  "material": "/Game/IslandGraybox/Materials/M_Graybox_Wall.M_Graybox_Wall",
+  "collision": false,
+  "shadow": false
+}

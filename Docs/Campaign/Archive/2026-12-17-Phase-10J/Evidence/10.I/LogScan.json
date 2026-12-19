@@ -1,0 +1,26 @@
+{
+  "read_at": "2026-12-17T20:49:25.050251-05:00",
+  "log": "Saved/Logs/SurvivorDemo.log",
+  "first_byte": 936911,
+  "bytes": 34831,
+  "lines": 303,
+  "segment_sha256": "16bab161202eeb1c34c0f207cc57a7a2ebd341850bba11936c6b9cc6f7ad6013",
+  "first": "[2026.12.18-01.24.00:586][ 44]Cmd: py \"D:/Unreal Engine/GitHub/SurvivorDemo/Saved/island-graybox/Review/10.I/r1/Begin.py\"",
+  "last_timestamp": "[2026.12.18-01.48.56:952",
+  "matches": {
+    "warning_or_error": 40,
+    "load_issue": 0,
+    "shadow": 0,
+    "check": 4,
+    "pie": 13,
+    "unreal": 15
+  },
+  "patterns": {
+    "warning_or_error": "Warning:|Error:|Fatal error|Traceback|Exception:|Script stack|Ensure condition failed",
+    "load_issue": "not found|no such file|failed to|can.t find|couldn.t find|could not find|missing[ _]|does not exist|unable to load|skipping package|failed import|LogLinker:|LogStreaming: Error|LogStreaming: Warning",
+    "shadow": "shadow|VSM |overflow",
+    "check": "MapCheck:|Cmd: MAP CHECK",
+    "pie": "PIE: |LogPlayLevel:|Bringing World .*Lvl_GrayBox|TearDown for /Game/IslandGraybox|UWorld::CleanupWorld for .*Lvl_GrayBox|PIE session|Destroying online subsystem",
+    "unreal": "Cmd: py |Cmd: MAP LOAD|LogWorldPartition: .*Initialize|LogWorldPartition: .*Streaming"
+  }
+}

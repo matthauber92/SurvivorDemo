@@ -1,0 +1,69 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crash clearing · Field review</title>
+<style>
+*{box-sizing:border-box}body{background:#101a1b;color:#e1eae4;font:16px/1.55 system-ui,sans-serif;margin:auto;padding:3vw;max-width:1440px}a{color:#9bd1be}nav,header,.row,footer{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;justify-content:space-between}nav,small{color:#a6bbb8;font:600 .83rem/1.6 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}header{padding:2rem 0}h1{margin:0;font:normal clamp(2rem,4vw,3.6rem)/1.13 Georgia,serif}header div{max-width:39rem}button,select{background:#203233;color:#e9f2ed;border:1px solid #476260;padding:.7rem;border-radius:5px;font:inherit;cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffce88}button[aria-pressed=true]{background:#bbd9c9;color:#122c25}.modes{display:flex;gap:.4rem;flex-wrap:wrap}figure{margin:1rem 0 0}#compare{position:relative;overflow:hidden;background:#080d0c;isolation:isolate}img{display:block;width:100%;max-height:72vh;object-fit:contain}#before{position:absolute;inset:0;height:100%;clip-path:inset(0 calc(100% - var(--cut)) 0 0)}#bar{position:absolute;top:0;left:var(--cut);width:2px;height:100%;background:#fff2cd;pointer-events:none}input{flex:1;accent-color:#fac376;min-width:120px;cursor:ew-resize}figcaption{margin:1rem 0;max-width:80ch}footer{border-top:1px solid #425554;margin-top:2rem;padding:1rem 0;color:#a7c1b7}.row{gap:.65rem}#slider{padding-top:.6rem}strong{color:#ffce88}select{max-width:95%}[hidden]{display:none!important}#compare img[hidden]{display:none}#error{color:#ffbb84}
+</style>
+<nav><a href="../index.html#nature">Campaign tracker</a><span>Lvl_GrayBox &nbsp; / &nbsp; 14.3</span><a href="Lighthouse.html">Tower floor study</a></nav>
+<header><h1>Crash clearing</h1><div>Follow the approach from the grove to the wreck. At the bend, compare what a player sees walking forward with the view when they turn toward the lighthouse.</div></header>
+<main><div class="row"><div class="modes" id="modes"></div><select aria-label="View" id="view"></select></div>
+<figure>
+<div id="compare" style="--cut:42%"><img id="after" alt=""><img id="before" alt=""><div id="bar"></div></div>
+<div class="row" id="slider"><small>14.2 original</small><input type="range" id="split" min="0" max="100" value="42" aria-label="Amount of original view"><small>14.3 terrain</small></div>
+<p id="error" hidden>Image unavailable. Keep this review alongside its source captures.</p>
+<figcaption aria-live="polite"><strong id="title"></strong> &nbsp; <span id="note"></span></figcaption>
+</figure>
+<div class="row"><div class="modes"><button id="prev">← Previous</button><button id="next">Next →</button></div><a id="full" href="#">Open full image</a></div>
+</main><footer>Wreck to lighthouse · 615 m in a straight line · Pilot covers the first bend.<a href="Rocky-Approach.md">Terrain plan</a></footer>
+<script>
+const el=id=>document.getElementById(id)
+const root='../../../Saved/island-graybox/Review/'
+const data=[
+ ['Compare',[
+  ['Overlook','Fixed camera','Same position and field of view. The fixed capture is darker than play. Drag to reveal the granite ridge and the curved track.','Raw/Fixed','Cold/Raw/Fixed'],
+  ['Grove','PIE · Grove','Check the aircraft silhouette across the gap in the trees. PIE framing can shift slightly between walks.','Play','RunG/Play'],
+  ['Apron','PIE · Apron','Compare the terrain beyond the aircraft and the width of the approach.','Play','RunG/Play'],
+  ['Tail','PIE · Tail','The wreck remains the same size and position. Look along the wing toward the rocks.','Play','RunG/Play']]],
+ ['Outbound',[
+  ['P01Lantern','West approach','Turn toward the lighthouse at the first junction.'],
+  ['CoastLantern','Coast turn','Check the bearing from the open coastal side.'],
+  ['Out20','20 m · Ahead','Look for the change from open ground to earth.'],
+  ['Out40','40 m · Ahead','Read the next bend and check how the firs frame the track.'],
+  ['Out56','56 m · Ahead','Can you follow the path when you lose the beacon?'],
+  ['Out56Lantern','56 m · Toward the tower','This view faces the granite shoulder.'],
+  ['Out70','70 m · Ahead','Check the rise as the path leaves the dip.'],
+  ['Out70Lantern','70 m · Toward the tower','Look for the beacon above the ridge.'],
+  ['Out84','84 m · Ahead','The wider approach beyond this pilot still needs terrain work.'],
+  ['Out115','115 m · Join','Check the transition back to existing ground.']]],
+ ['Return',[
+  ['In115','115 m · Returning','Follow the trail back into the hollow.'],
+  ['In70','70 m · Returning','Look downhill for the aircraft beyond the boulder.'],
+  ['In56','56 m · Returning','Look for a clear turn between the rocks.'],
+  ['In40','40 m · Returning','Watch for the aircraft as the next return cue.'],
+  ['ReturnRupture','Wreck bypass','The return uses the other side of the wreck.'],
+  ['EastGate','East gate','Check the exit between the stands.'],
+  ['Escape','Eastern exit','The open exit meets the road below the distant campus.']]],
+ ['Reference',[['V4','Approved concept','Art direction for the broken ridge, wooded dip and distant tower. This is concept art. The level uses the measured aircraft and ground positions.']]]]
+let mode=0
+function change(){
+ const [id,title,note,left,right]=data[mode][1][el('view').selectedIndex]
+ el('error').hidden=true
+ el('title').textContent=title
+ el('note').textContent=note
+ for(const k of ['slider','bar','before'])el(k).hidden=!left
+ if(left){el('before').src=root+'14.2/r2/'+left+'/'+id+'.png';el('before').alt=title+' before'}
+ const path=id==='V4'?'../Concepts/Lazarus-Crash-Site-v4-Rocky-Approach.png':root+'14.3/r1/'+(right||'NotchWalk/Play')+'/'+id+'.png'
+ el('after').src=path;el('after').alt=title;el('full').href=path
+}
+function select(i){
+ mode=i
+ Array.from(el('modes').children).forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+ el('view').replaceChildren(...data[i][1].map(a=>new Option(a[1],a[0])))
+ el('view').selectedIndex=0;change()
+}
+function step(n){const v=el('view');v.selectedIndex=(v.selectedIndex+n+v.length)%v.length;change()}
+data.forEach(([name],i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>select(i);el('modes').append(b)})
+el('after').onerror=el('before').onerror=()=>el('error').hidden=false
+el('view').onchange=change;el('prev').onclick=()=>step(-1);el('next').onclick=()=>step(1)
+el('split').oninput=e=>el('compare').style.setProperty('--cut',e.target.value+'%')
+select(0)
+</script></html>

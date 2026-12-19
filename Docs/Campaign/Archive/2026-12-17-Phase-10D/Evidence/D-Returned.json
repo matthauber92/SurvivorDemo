@@ -1,0 +1,37 @@
+{
+ "time": "2026-12-17T00:35:00.090-05:00",
+ "pid": 19460,
+ "project": "D:\\Unreal Engine\\GitHub\\SurvivorDemo",
+ "world": "/Game/IslandGraybox/Maps/Lvl_GrayBox.Lvl_GrayBox",
+ "dirty": [],
+ "pie": false,
+ "actors": 412,
+ "original_410_match": true,
+ "player_starts": [
+  {
+   "path": "/Game/IslandGraybox/Maps/Lvl_GrayBox.Lvl_GrayBox:PersistentLevel.PlayerStart_UAID_A0AD9F8A12217E1E03_2092171001",
+   "label": "South pier - inland start",
+   "xyz_cm": [
+    -66016.00000000001,
+    18311.419921874993,
+    319.0
+   ],
+   "ESZ": [
+    1683.11419921875,
+    1660.1600000000003,
+    3.19
+   ],
+   "pyr": [
+    0.0,
+    -13.999999999999998,
+    0.0
+   ]
+  }
+ ],
+ "selection": [],
+ "viewport": "(<Struct 'Vector' (0x000002980827E590) {x: -133990.171008, y: -15749.516357, z: 160286.514538}>, <Struct 'Rotator' (0x00000296AD82CCE0) {pitch: -47.450000, yaw: 1.275000, roll: 0.000000}>)",
+ "cover_match": true,
+ "disk_match": true,
+ "recorder_off": true,
+ "completed": true
+}

@@ -1,0 +1,76 @@
+{
+ "Common": {
+  "vertex_error_cm": 0,
+  "vertices": 25461,
+  "triangles": 48866,
+  "package": "/Game/__ExternalActors__/IslandGraybox/Maps/Lvl_GrayBox/D/5L/6QEKR1RK6NS9LX2ELMJIWQ",
+  "label": "SW10 - Common forest edge",
+  "path": "/Game/IslandGraybox/Maps/Lvl_GrayBox.Lvl_GrayBox:PersistentLevel.DynamicMeshActor_UAID_A0AD9F8A1221021F03_1301576894",
+  "folder": "10 - Southwest forest pilot",
+  "collision": "NO_COLLISION",
+  "actor_collision": false,
+  "overlap": false,
+  "always_loaded": true,
+  "xyz_cm": [
+   -48000.0,
+   -83000.0,
+   2400.0
+  ],
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "pyr": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "materials": [
+   "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Spruce.M_SW10_Spruce",
+   "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Pine.M_SW10_Pine",
+   "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Juniper.M_SW10_Juniper",
+   "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Moss.M_SW10_Moss",
+   "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Bark.M_SW10_Bark",
+   "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Shale.M_SW10_Shale",
+   "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Granite.M_SW10_Granite"
+  ]
+ },
+ "Guide": {
+  "vertex_error_cm": 0,
+  "vertices": 7588,
+  "triangles": 14540,
+  "package": "/Game/__ExternalActors__/IslandGraybox/Maps/Lvl_GrayBox/C/SE/NMI5Q5SXKM7INLD42J45LJ",
+  "label": "SW10 - Guidance and return pair",
+  "path": "/Game/IslandGraybox/Maps/Lvl_GrayBox.Lvl_GrayBox:PersistentLevel.DynamicMeshActor_UAID_A0AD9F8A1221021F03_1301588895",
+  "folder": "10 - Southwest forest pilot",
+  "collision": "NO_COLLISION",
+  "actor_collision": false,
+  "overlap": false,
+  "always_loaded": true,
+  "xyz_cm": [
+   -48000.0,
+   -83000.0,
+   2400.0
+  ],
+  "scale": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "pyr": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "materials": [
+   "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Spruce.M_SW10_Spruce",
+   "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Pine.M_SW10_Pine",
+   "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Juniper.M_SW10_Juniper",
+   "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Moss.M_SW10_Moss",
+   "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Bark.M_SW10_Bark",
+   "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Shale.M_SW10_Shale",
+   "/Game/IslandGraybox/Materials/SouthwestPilot/M_SW10_Granite.M_SW10_Granite"
+  ]
+ }
+}

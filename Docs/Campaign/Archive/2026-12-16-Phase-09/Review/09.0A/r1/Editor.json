@@ -1,0 +1,32 @@
+{
+  "time": "2026-12-16T23:28:38.044340-05:00",
+  "root": "D:\\Unreal Engine\\GitHub\\SurvivorDemo",
+  "pid": 19460,
+  "world": "/Game/IslandGraybox/Maps/Lvl_GrayBox.Lvl_GrayBox",
+  "pie": false,
+  "dirty": [],
+  "loadedActors": 410,
+  "unmatched": [],
+  "registry_scanning": false,
+  "world_assets": {
+    "/Game/IslandGraybox/Maps/Lvl_GrayBox": [
+      "World"
+    ],
+    "/Game/Survivor/Maps/Lvl_BlackpineParish": [
+      "World"
+    ]
+  },
+  "gray_to_parish": {
+    "dependencies": 430,
+    "referencers": 427,
+    "matching_deps": [],
+    "matching_refs": []
+  },
+  "parish_to_gray": {
+    "dependencies": 88,
+    "referencers": 0,
+    "matching_deps": [],
+    "matching_refs": []
+  },
+  "dirty_after": []
+}
