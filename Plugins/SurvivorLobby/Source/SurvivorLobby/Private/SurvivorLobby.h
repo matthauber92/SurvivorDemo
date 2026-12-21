@@ -101,8 +101,9 @@ public:
     void EndPlay(const EEndPlayReason::Type Reason) override;
     void ToggleFriends();
     bool IsBrowsing() const;
+    bool IsEditing() const;
 private:
     TWeakObjectPtr<class ULightComponent> Practical;
-    TSharedPtr<SWidget> Picker;
+
     TSharedPtr<class SSquadFriends> Friends;
 };
