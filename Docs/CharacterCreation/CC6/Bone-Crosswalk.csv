@@ -1,0 +1,94 @@
+﻿UEFN bone,UEFN parent,Female,Female parent,Male,Male parent,UEFN X cm,UEFN Y cm,UEFN Z cm,Female X cm,Female Y cm,Female Z cm,Male X cm,Male Y cm,Male Z cm
+root,None,Same parent,None,Same parent,None,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+attach,root,Missing,,Missing,,0.0,0.0,0.0,,,,,,
+pelvis,root,Same parent,root,Same parent,root,0.0,-0.70713,93.11913,-0.0,2.33858,97.20048,-0.0,2.38736,102.48769
+spine_01,pelvis,Same parent,pelvis,Same parent,pelvis,0.0,-1.10372,99.88705,0.0,2.30809,100.7423,-0.0,2.3732,106.34115
+spine_02,spine_01,Same parent,spine_01,Same parent,spine_01,0.0,-1.37253,107.13391,-0.0,3.72919,106.8963,-0.0,3.9205,113.04165
+spine_03,spine_02,Same parent,spine_02,Same parent,spine_02,0.0,-1.85149,113.12522,-0.0,4.43406,113.98044,-0.0,4.65974,120.47125
+spine_04,spine_03,Same parent,spine_03,Same parent,spine_03,0.0,-2.73713,121.17903,0.0,3.77655,123.81745,-0.0,4.13292,128.35293
+spine_05,spine_04,Same parent,spine_04,Same parent,spine_04,-0.0,-3.56948,131.159,0.0,1.11227,135.97915,-0.0,0.77632,143.67459
+clavicle_l,spine_05,Same parent,spine_05,Same parent,spine_05,2.32232,-4.06477,135.4907,0.97514,-1.44206,145.18557,1.48187,-2.52626,154.58094
+upperarm_l,clavicle_l,Same parent,clavicle_l,Same parent,clavicle_l,17.77882,-4.84438,134.45013,15.0985,-1.76087,143.22635,18.40682,-2.90831,152.19048
+lowerarm_l,upperarm_l,Same parent,upperarm_l,Same parent,upperarm_l,37.68484,-5.79287,116.7542,32.36498,-0.99317,120.60363,36.34848,-2.1106,128.68307
+hand_l,lowerarm_l,Same parent,lowerarm_l,Same parent,lowerarm_l,51.97274,4.08831,102.69353,44.97244,14.44583,105.49779,50.36427,15.05312,111.88992
+index_metacarpal_l,hand_l,Same parent,hand_l,Same parent,hand_l,51.8282,7.4013,101.98689,45.68524,18.05811,104.49874,51.06682,18.84339,110.99837
+index_01_l,index_metacarpal_l,Same parent,index_metacarpal_l,Same parent,index_metacarpal_l,56.22038,10.63277,95.72798,48.15277,21.74354,101.60537,53.58728,22.60798,108.04279
+index_02_l,index_01_l,Same parent,index_01_l,Same parent,index_01_l,57.36422,11.37486,92.64345,48.9659,24.51964,98.36712,54.40454,25.39787,104.78854
+index_03_l,index_02_l,Same parent,index_02_l,Same parent,index_02_l,56.7502,11.49981,90.16044,48.9824,25.87328,96.40343,54.4213,26.77264,102.79418
+middle_metacarpal_l,hand_l,Same parent,hand_l,Same parent,hand_l,52.74868,5.38454,100.99576,46.21589,16.57635,103.86155,51.58847,17.24787,110.34088
+middle_01_l,middle_metacarpal_l,Same parent,middle_metacarpal_l,Same parent,middle_metacarpal_l,56.76106,7.77917,95.34606,49.452,19.91853,100.73337,54.91427,20.68272,107.12601
+middle_02_l,middle_01_l,Same parent,middle_01_l,Same parent,middle_01_l,58.6669,8.88754,91.98878,50.52319,22.70283,97.02764,56.0503,23.63549,103.19603
+middle_03_l,middle_02_l,Same parent,middle_02_l,Same parent,middle_02_l,58.17135,8.98224,89.42611,50.21948,24.20338,94.43404,55.75362,25.10121,100.66266
+pinky_metacarpal_l,hand_l,Same parent,hand_l,Same parent,hand_l,53.2456,1.43844,100.077,46.60573,14.71449,102.5837,52.0838,15.02075,108.93324
+pinky_01_l,pinky_metacarpal_l,Same parent,pinky_metacarpal_l,Same parent,pinky_metacarpal_l,57.59406,3.05485,94.58648,48.55196,16.13905,98.67672,54.12631,16.51577,104.83309
+pinky_02_l,pinky_01_l,Same parent,pinky_01_l,Same parent,pinky_01_l,58.42859,3.73981,91.96968,49.22285,17.09519,95.95616,54.84251,17.53647,101.92872
+pinky_03_l,pinky_02_l,Same parent,pinky_02_l,Same parent,pinky_02_l,57.79254,4.10272,89.88999,48.99456,17.69122,94.15997,54.60288,18.16209,100.04336
+ring_metacarpal_l,hand_l,Same parent,hand_l,Same parent,hand_l,53.27416,3.5548,100.4832,46.47409,15.68512,103.25441,51.90347,16.20854,109.70618
+ring_01_l,ring_metacarpal_l,Same parent,ring_metacarpal_l,Same parent,ring_metacarpal_l,57.14266,5.25021,94.8282,49.2745,17.87538,99.78136,54.83692,18.50286,106.06819
+ring_02_l,ring_01_l,Same parent,ring_01_l,Same parent,ring_01_l,58.59264,6.27854,91.64197,50.45431,19.70424,96.31163,56.11221,20.47964,102.31779
+ring_03_l,ring_02_l,Same parent,ring_02_l,Same parent,ring_02_l,58.04872,6.67954,89.32034,50.02329,20.92765,93.39021,55.69366,21.66764,99.48097
+thumb_01_l,hand_l,Same parent,hand_l,Same parent,hand_l,51.55684,6.76325,101.95789,44.03788,17.44949,104.76604,49.22736,17.7978,111.40557
+thumb_02_l,thumb_01_l,Same parent,thumb_01_l,Same parent,thumb_01_l,49.88585,9.87704,97.19094,43.81279,21.7667,103.08977,48.97728,22.59339,109.54342
+thumb_03_l,thumb_02_l,Same parent,thumb_02_l,Same parent,thumb_02_l,49.69999,10.29752,94.98388,43.88702,23.93691,101.21875,49.05552,24.88127,107.57091
+weapon_l,hand_l,Missing,,Missing,,49.30435,3.1023,100.76299,,,,,,
+lowerarm_twist_01_l,lowerarm_l,Same parent,lowerarm_l,Same parent,lowerarm_l,49.09953,2.10127,105.52105,40.81197,9.35095,110.48273,45.73906,9.38909,117.43165
+lowerarm_twist_02_l,lowerarm_l,Same parent,lowerarm_l,Same parent,lowerarm_l,43.83486,-1.53965,110.70198,36.52544,4.10169,115.61871,40.9737,3.55342,123.14134
+upperarm_twist_01_l,upperarm_l,Same parent,upperarm_l,Same parent,upperarm_l,17.78188,-4.84452,134.44741,20.79643,-1.50753,135.76085,24.32756,-2.64507,144.43302
+upperarm_twist_02_l,upperarm_l,Same parent,upperarm_l,Same parent,upperarm_l,28.0817,-5.3353,125.29114,26.66704,-1.24651,128.06914,30.42772,-2.37384,136.4405
+clavicle_r,spine_05,Same parent,spine_05,Same parent,spine_05,-2.32233,-4.06476,135.49079,-0.97514,-1.44206,145.18587,-1.48187,-2.52626,154.58091
+upperarm_r,clavicle_r,Same parent,clavicle_r,Same parent,clavicle_r,-17.77882,-4.84436,134.45023,-15.0985,-1.76087,143.22664,-18.40682,-2.90832,152.1905
+lowerarm_r,upperarm_r,Same parent,upperarm_r,Same parent,upperarm_r,-37.6849,-5.79286,116.75424,-32.365,-0.99317,120.60392,-36.24822,-2.11506,128.81448
+hand_r,lowerarm_r,Same parent,lowerarm_r,Same parent,lowerarm_r,-51.97286,4.08836,102.6935,-44.97245,14.4459,105.49834,-50.50248,15.34067,111.73556
+index_metacarpal_r,hand_r,Same parent,hand_r,Same parent,hand_r,-51.82809,7.40131,101.98683,-45.68527,18.05821,104.49931,-51.19804,19.17303,110.88407
+index_01_r,index_metacarpal_r,Same parent,index_metacarpal_r,Same parent,index_metacarpal_r,-56.22025,10.63278,95.72793,-48.15276,21.74363,101.60594,-53.59374,22.75125,108.07481
+index_02_r,index_01_r,Same parent,index_01_r,Same parent,index_01_r,-57.36418,11.37485,92.6433,-48.9659,24.51978,98.36764,-54.36455,25.38266,105.00538
+index_03_r,index_02_r,Same parent,index_02_r,Same parent,index_02_r,-56.75012,11.4997,90.16027,-48.98239,25.87339,96.40395,-54.38126,26.75385,103.01619
+middle_metacarpal_r,hand_r,Same parent,hand_r,Same parent,hand_r,-52.74873,5.38458,100.99564,-46.21591,16.5764,103.86216,-51.69598,17.565,110.27446
+middle_01_r,middle_metacarpal_r,Same parent,middle_metacarpal_r,Same parent,middle_metacarpal_r,-56.76103,7.77917,95.3461,-49.45201,19.91861,100.73397,-54.88684,20.86051,107.19007
+middle_02_r,middle_01_r,Same parent,middle_01_r,Same parent,middle_01_r,-58.65461,8.93293,91.99621,-50.52321,22.70287,97.02812,-55.98593,23.7173,103.38774
+middle_03_r,middle_02_r,Same parent,middle_02_r,Same parent,middle_02_r,-58.15779,9.03298,89.4346,-50.21949,24.20343,94.43453,-55.67948,25.23143,100.77067
+pinky_metacarpal_r,hand_r,Same parent,hand_r,Same parent,hand_r,-53.24579,1.43851,100.07687,-46.60567,14.71457,102.58441,-52.45333,15.12226,108.87676
+pinky_01_r,pinky_metacarpal_r,Same parent,pinky_metacarpal_r,Same parent,pinky_metacarpal_r,-57.59399,3.05489,94.58641,-48.5519,16.1391,98.67752,-54.37836,16.5313,105.01246
+pinky_02_r,pinky_01_r,Same parent,pinky_01_r,Same parent,pinky_01_r,-58.42844,3.73985,91.96958,-49.22279,17.09524,95.95694,-55.06562,17.51074,102.22546
+pinky_03_r,pinky_02_r,Same parent,pinky_02_r,Same parent,pinky_02_r,-57.7927,4.10274,89.88993,-48.9945,17.69128,94.16075,-54.8269,18.13399,100.34718
+ring_metacarpal_r,hand_r,Same parent,hand_r,Same parent,hand_r,-53.27409,3.55481,100.48316,-46.47411,15.68519,103.25496,-52.09421,16.48338,109.62304
+ring_01_r,ring_metacarpal_r,Same parent,ring_metacarpal_r,Same parent,ring_metacarpal_r,-57.14268,5.25027,94.828,-49.27453,17.87545,99.78193,-54.91013,18.68577,106.13081
+ring_02_r,ring_01_r,Same parent,ring_01_r,Same parent,ring_01_r,-58.59268,6.27854,91.64202,-50.45435,19.70427,96.31219,-56.18677,20.66461,102.37649
+ring_03_r,ring_02_r,Same parent,ring_02_r,Same parent,ring_02_r,-58.04883,6.67957,89.32033,-50.02335,20.92768,93.39078,-55.76114,21.87269,99.49169
+thumb_01_r,hand_r,Same parent,hand_r,Same parent,hand_r,-51.5569,6.76326,101.95772,-44.0379,17.44965,104.76651,-49.15391,17.84558,111.49618
+thumb_02_r,thumb_01_r,Same parent,thumb_01_r,Same parent,thumb_01_r,-49.88586,9.87705,97.1909,-43.81278,21.76683,103.09025,-48.91164,22.49178,109.69203
+thumb_03_r,thumb_02_r,Same parent,thumb_02_r,Same parent,thumb_02_r,-49.7,10.29752,94.98383,-43.88702,23.93704,101.21922,-48.98978,24.77655,107.7222
+weapon_r,hand_r,Missing,,Missing,,-49.30435,3.10232,100.76296,,,,,,
+lowerarm_twist_01_r,lowerarm_r,Same parent,lowerarm_r,Same parent,lowerarm_r,-49.09965,2.10132,105.52103,-40.81199,9.35101,110.48319,-45.79858,9.58028,117.3716
+lowerarm_twist_02_r,lowerarm_r,Same parent,lowerarm_r,Same parent,lowerarm_r,-43.83496,-1.53962,110.702,-36.52545,4.10172,115.61908,-40.95213,3.64533,123.17844
+upperarm_twist_01_r,upperarm_r,Same parent,upperarm_r,Same parent,upperarm_r,-17.78188,-4.84451,134.44751,-20.79645,-1.50753,135.76114,-24.2945,-2.64654,144.47641
+upperarm_twist_02_r,upperarm_r,Same parent,upperarm_r,Same parent,upperarm_r,-28.08173,-5.33528,125.29121,-26.66705,-1.24651,128.06942,-30.36056,-2.37684,136.52856
+neck_01,spine_05,Same parent,spine_05,Same parent,spine_05,0.0,-4.32375,142.44869,0.0,-1.24387,150.97715,0.0,-2.06522,162.4246
+neck_02,neck_01,Same parent,neck_01,Same parent,neck_01,0.0,-2.87524,146.77534,0.0,-0.03465,156.50897,0.0,-0.97341,167.41954
+head,neck_02,Same parent,neck_02,Same parent,neck_02,0.0,-1.68734,152.03422,0.0,1.1187,162.23527,0.0,0.07366,172.61824
+thigh_l,pelvis,Same parent,pelvis,Same parent,pelvis,7.75007,-0.81003,90.55184,10.05414,2.51416,96.10927,9.44868,2.60324,101.66841
+calf_l,thigh_l,Same parent,thigh_l,Same parent,thigh_l,12.20785,-0.99987,51.75915,12.17477,1.57812,50.7863,11.6818,1.61802,53.94303
+calf_twist_01_l,calf_l,Same parent,calf_l,Same parent,calf_l,15.09533,-4.06335,16.19425,13.42148,0.48974,22.54184,13.01011,0.45839,23.8496
+calf_twist_02_l,calf_l,Same parent,calf_l,Same parent,calf_l,13.70491,-2.6543,33.08531,12.78882,1.04206,36.87485,12.33604,1.04686,39.12089
+foot_l,calf_l,Same parent,calf_l,Same parent,calf_l,15.26085,-4.41758,9.44325,14.03553,-0.04632,8.63038,13.66436,-0.11278,9.02746
+ball_l,foot_l,Same parent,foot_l,Same parent,foot_l,15.79905,9.35063,3.14061,16.56265,14.04059,1.07025,16.33612,14.46387,0.89357
+thigh_twist_01_l,thigh_l,Same parent,thigh_l,Same parent,thigh_l,10.21939,-0.91519,69.06322,10.75395,2.20527,81.15269,10.18561,2.27812,85.91903
+thigh_r,pelvis,Same parent,pelvis,Same parent,pelvis,-7.75006,-0.81003,90.55203,-10.05414,2.51416,96.10927,-9.44868,2.60323,101.66841
+calf_r,thigh_r,Same parent,thigh_r,Same parent,thigh_r,-12.20787,-0.99987,51.75913,-12.17477,1.57811,50.7863,-11.67224,1.62219,54.14712
+calf_twist_01_r,calf_r,Same parent,calf_r,Same parent,calf_r,-15.09536,-4.06335,16.19409,-13.42148,0.48973,22.54183,-12.99835,0.46448,24.10358
+calf_twist_02_r,calf_r,Same parent,calf_r,Same parent,calf_r,-13.70493,-2.6543,33.08522,-12.78882,1.04205,36.87485,-12.3254,1.05197,39.34956
+foot_r,calf_r,Same parent,calf_r,Same parent,calf_r,-15.26086,-4.4176,9.44309,-14.03553,-0.04633,8.63037,-13.65151,-0.10574,9.30602
+ball_r,foot_r,Same parent,foot_r,Same parent,foot_r,-15.79907,9.35062,3.14046,-16.56266,14.04059,1.07024,-16.33864,14.57006,0.94254
+thigh_twist_01_r,thigh_r,Same parent,thigh_r,Same parent,thigh_r,-10.21938,-0.91519,69.06341,-10.75395,2.20526,81.1527,-10.18246,2.27949,85.9864
+ik_foot_root,root,Missing,,Missing,,0.0,0.0,0.0,,,,,,
+ik_foot_l,ik_foot_root,Missing,,Missing,,15.26085,-4.41758,9.44325,,,,,,
+ik_foot_r,ik_foot_root,Missing,,Missing,,-15.26086,-4.4176,9.44309,,,,,,
+ik_hand_root,root,Missing,,Missing,,0.0,0.0,0.0,,,,,,
+ik_hand_gun,ik_hand_root,Missing,,Missing,,-51.97286,4.08836,102.6935,,,,,,
+ik_hand_l,ik_hand_gun,Missing,,Missing,,51.97273,4.08831,102.69353,,,,,,
+ik_hand_r,ik_hand_gun,Missing,,Missing,,-51.97286,4.08836,102.6935,,,,,,
+props_root,root,Missing,,Missing,,0.0,0.0,0.0,,,,,,
+prop_01,props_root,Missing,,Missing,,0.0,0.0,0.0,,,,,,
+poi,root,Missing,,Missing,,0.0,150.0,152.05023,,,,,,
+VB hand_l_prop_01,hand_l,Missing,,Missing,,-0.0,0.0,-0.0,,,,,,
+VB hand_r_prop_01,hand_r,Missing,,Missing,,0.0,0.0,-0.0,,,,,,
