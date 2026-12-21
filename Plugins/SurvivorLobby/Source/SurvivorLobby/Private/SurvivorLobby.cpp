@@ -25,6 +25,8 @@
 #include "Engine/NetDriver.h"
 #include "Engine/StaticMeshActor.h"
 #include "Engine/PointLight.h"
+#include "Engine/ExponentialHeightFog.h"
+#include "Components/ExponentialHeightFogComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Engine/World.h"
 #include "Engine/GameInstance.h"
@@ -48,6 +50,12 @@ IMPLEMENT_MODULE(FDefaultModuleImpl, SurvivorLobby)
 
 namespace
 {
+    struct FDestination { const TCHAR* Label; const TCHAR* Map; };
+    constexpr FDestination Routes[] = {
+        { TEXT("ARMORY"), TEXT("/Game/Survivor/Maps/Lvl_Armory") },
+        { TEXT("BLACKPINE PARISH"), TEXT("/Game/Survivor/Maps/Lvl_BlackpineParish") },
+        { TEXT("GREY ISLAND"), TEXT("/Game/IslandGraybox/Maps/Lvl_GrayBox") }
+    };
     constexpr int32 Capacity = 3;
     const char* RoomTag = "SurvivorDemo.Squad.1";
     bool LocalTest() { return FParse::Param(FCommandLine::Get(), TEXT("SquadLoopback")); }
@@ -306,6 +314,7 @@ ASquadMode::ASquadMode()
 {
     bUseSeamlessTravel = true;
     DefaultPawnClass = ASquadStandIn::StaticClass();
+    GameStateClass = ASquadState::StaticClass();
     PlayerStateClass = ASquadPlayer::StaticClass();
     PlayerControllerClass = ASquadController::StaticClass();
     HUDClass = ASquadHUD::StaticClass();
@@ -387,7 +396,9 @@ void ASquadMode::TryStart(APlayerController* PC)
     for (const auto& Pair : Seats)
         if (!Pair.Key.IsValid() || !Pair.Key->GetPawn()) return;
 
-    const FString URL = TEXT("/Game/IslandGraybox/Maps/Lvl_GrayBox?listen?game=/Game/Survivor/Interior/GameModes/BP_InteriorTestGameMode.BP_InteriorTestGameMode_C");
+    const auto* State = Cast<ASquadState>(GameState);
+    if (!State || uint8(State->Ballot) >= UE_ARRAY_COUNT(Routes)) return;
+    const FString URL = FString(Routes[uint8(State->Ballot)].Map) + TEXT("?listen?game=/Game/Survivor/Interior/GameModes/BP_InteriorTestGameMode.BP_InteriorTestGameMode_C");
     if (GetWorld()->ServerTravel(URL, false))
     {
         App->LockSquad();
@@ -403,11 +414,34 @@ void ASquadPlayer::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
     DOREPLIFETIME(ASquadPlayer, Ready);
 }
 
-void ASquadController::SetSquadReady_Implementation(bool Value)
+void ASquadState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+    Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+    DOREPLIFETIME(ASquadState, Ballot);
+}
+
+void ASquadController::SelectDestination_Implementation(uint8 Index)
+{
+    auto* State = GetWorld()->GetGameState<ASquadState>();
+    auto* App = GetGameInstance()->GetSubsystem<USurvivorLobby>();
+    if (!State || !App || App->Locked || !IsLocalController() || GetNetMode()!=NM_ListenServer ||
+        Index >= UE_ARRAY_COUNT(Routes) || Index == uint8(State->Ballot)) return;
+    State->Ballot = ((State->Ballot + 256u) & ~255u) | Index;
+    for (APlayerState* Member : State->PlayerArray)
+        if (auto* PS = Cast<ASquadPlayer>(Member))
+        {
+            PS->Ready = false;
+            PS->ForceNetUpdate();
+        }
+    State->ForceNetUpdate();
+}
+
+void ASquadController::SetSquadReady_Implementation(bool Value, uint32 Ballot)
 {
     auto* PS = GetPlayerState<ASquadPlayer>();
     auto* App = GetGameInstance()->GetSubsystem<USurvivorLobby>();
-    if (PS && App && !App->Locked && GetPawn())
+    auto* State = GetWorld()->GetGameState<ASquadState>();
+    if (PS && State && State->Ballot == Ballot && App && !App->Locked && GetPawn())
     {
         PS->Ready = Value;
         PS->ForceNetUpdate();
@@ -434,7 +468,9 @@ void ASquadController::PlayerTick(float Delta)
         if (LobbyHUD->IsBrowsing()) return;
     }
     if (GetNetMode() == NM_Standalone) return;
-    if (WasInputKeyJustPressed(EKeys::R)) SetSquadReady(!PS->Ready);
+    auto* State = GetWorld()->GetGameState<ASquadState>();
+    if (!State) return;
+    if (WasInputKeyJustPressed(EKeys::R)) SetSquadReady(!PS->Ready, State->Ballot);
     if (HasAuthority() && WasInputKeyJustPressed(EKeys::Enter)) StartSquad();
 }
 
@@ -464,9 +500,16 @@ void ASquadStandIn::CalcCamera(float, FMinimalViewInfo& View)
     View.Location = FVector(-430,0,125);
     View.Rotation = FRotator(-4,0,0);
     View.FOV = 65;
+    View.PostProcessBlendWeight = 1.f;
+    auto& Post = View.PostProcessSettings;
+    Post.bOverride_AutoExposureBias = true;
+    Post.AutoExposureBias = -2.45f;
+    Post.bOverride_VignetteIntensity = true;
+    Post.VignetteIntensity = .66f;
 }
 
 // Only immediate friends from the running Steam client. IDs never leave memory.
+
 
 class SSquadFriends final : public SCompoundWidget
 {
@@ -491,6 +534,13 @@ public:
                     return FReply::Handled();
                 })
                 [ SNew(STextBlock).Text(FText::FromString(Title)).ColorAndOpacity(FLinearColor::White) ];
+        };
+        auto GroupButton = [this](bool Offline)
+        {
+            return SNew(SButton).HAlign(HAlign_Center)
+                .ButtonColorAndOpacity_Lambda([this,Offline](){ return OfflineTab == Offline ? FLinearColor(.04f,.38f,.32f) : FLinearColor(.025f,.05f,.07f); })
+                .OnClicked_Lambda([this,Offline](){ OfflineTab = Offline; Refresh(); return FReply::Handled(); })
+                [ SNew(STextBlock).Text(FText::FromString(Offline ? TEXT("OFFLINE") : TEXT("ONLINE"))).ColorAndOpacity(FLinearColor::White) ];
         };
         ChildSlot
         [
@@ -536,6 +586,10 @@ public:
                                 })
                             ]
                             + SVerticalBox::Slot().AutoHeight().Padding(0,10)
+                            [ SNew(SHorizontalBox)
+                              + SHorizontalBox::Slot()[ GroupButton(false) ]
+                              + SHorizontalBox::Slot()[ GroupButton(true) ] ]
+                            + SVerticalBox::Slot().AutoHeight().Padding(0,0,0,8)
                             [ SAssignNew(Notice,STextBlock).AutoWrapText(true).ColorAndOpacity(Tint) ]
                             + SVerticalBox::Slot().FillHeight(1)
                             [ SNew(SBox).HeightOverride(290)[ SAssignNew(Rows,SScrollBox) ] ]
@@ -579,6 +633,7 @@ private:
     TSharedPtr<SBorder> Panel;
     TSharedPtr<SScrollBox> Rows;
     TSharedPtr<STextBlock> Notice;
+    bool OfflineTab = false;
     FString Filter;
     const FLinearColor Tint{.34f,.91f,.84f};
 
@@ -617,10 +672,12 @@ private:
         const FString Status = App->StatusLine(CanInvite);
         FString Hint = CanInvite ? TEXT("Choose an online friend to invite.") :
             IsHost() ? Status : TEXT("Only the host can invite friends.");
-        if (Groups[0].IsEmpty() && Groups[1].IsEmpty()) Hint = TEXT("No matching friends.");
+        if (OfflineTab) Hint = TEXT("Offline friends cannot be invited.");
+        if (Groups[OfflineTab ? 1 : 0].IsEmpty()) Hint = !Filter.IsEmpty() ? TEXT("No matching friends.") :
+            OfflineTab ? TEXT("No offline friends.") : TEXT("No friends online right now.");
         if (Loading) Hint = TEXT("Loading Steam names. Refresh shortly.");
         Notice->SetText(FText::FromString(Hint));
-        for (int32 Group : {0,1})
+        const int32 Group = OfflineTab ? 1 : 0;
         {
             auto& Items = Groups[Group];
             Items.Sort([](const FRow& A, const FRow& B){ return A.Name.Compare(B.Name, ESearchCase::IgnoreCase) < 0; });
@@ -656,6 +713,11 @@ void ASquadHUD::ToggleFriends() { if (Friends) Friends->Toggle(); }
 
 void ASquadHUD::EndPlay(const EEndPlayReason::Type Reason)
 {
+    if (Picker)
+    {
+        if (auto* View = GetWorld()->GetGameViewport()) View->RemoveViewportWidgetContent(Picker.ToSharedRef());
+        Picker.Reset();
+    }
     if (Friends)
     {
         if (auto* View = GetWorld()->GetGameViewport()) View->RemoveViewportWidgetContent(Friends.ToSharedRef());
@@ -676,13 +738,43 @@ void ASquadHUD::BeginPlay()
     {
         Friends = SNew(SSquadFriends, GetGameInstance()->GetSubsystem<USurvivorLobby>());
         View->AddViewportWidgetContent(Friends.ToSharedRef(), 200);
+        auto Strip = SNew(SHorizontalBox);
+        const bool Host = IsHost() && GetNetMode() == NM_ListenServer;
+        Strip->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(12,0)
+        [ SNew(STextBlock).Text(FText::FromString(Host ? TEXT("SELECT MAP") : TEXT("HOST'S MAP"))) ];
+        for (uint8 I = 0; I < UE_ARRAY_COUNT(Routes); ++I)
+        {
+            Strip->AddSlot().AutoWidth().Padding(3,0)
+            [
+                SNew(SButton).ContentPadding(FMargin(18,10)).IsFocusable(false)
+                .Visibility(Host ? EVisibility::Visible : EVisibility::HitTestInvisible)
+                .ButtonColorAndOpacity_Lambda([this,I]()
+                {
+                    auto* State = GetWorld()->GetGameState<ASquadState>();
+                    return State && uint8(State->Ballot)==I ? FLinearColor(.05f,.53f,.43f) : FLinearColor(.026f,.05f,.07f);
+                })
+                .OnClicked_Lambda([this,I]()
+                {
+                    if (auto* PC = Cast<ASquadController>(PlayerOwner)) PC->SelectDestination(I);
+                    return FReply::Handled();
+                })
+                [ SNew(STextBlock).Text(FText::FromString(Routes[I].Label)).ColorAndOpacity(FLinearColor::White) ]
+            ];
+        }
+        Picker = SNew(SBox).HAlign(HAlign_Center).VAlign(VAlign_Bottom)
+            .Padding(FMargin(0,0,0,108)).Visibility_Lambda([this]()
+            {
+                return IsBrowsing() ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible;
+            })
+            [ SNew(SDPIScaler).DPIScale(1.6f)[ Strip ] ];
+        View->AddViewportWidgetContent(Picker.ToSharedRef(), 201);
         PlayerOwner->SetShowMouseCursor(true);
         PlayerOwner->SetInputMode(FInputModeGameAndUI().SetHideCursorDuringCapture(false));
     }
     auto* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
     auto* Slate = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Survivor/Maps/ArmoryMaterials/MI_ArmorySlate.MI_ArmorySlate"));
     auto* Stone = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Survivor/Maps/BlackpineMaterials/M_ParishChurchMasonry.M_ParishChurchMasonry"));
-    auto* Paint = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Survivor/Maps/BlackpineMaterials/MI_ParishPaintOxblood.MI_ParishPaintOxblood"));
+
     auto Block = [this, Cube, Slate](FVector Pos, FVector Scale, UMaterialInterface* Material = nullptr)
     {
         auto* Wall = GetWorld()->SpawnActor<AStaticMeshActor>(Pos, FRotator::ZeroRotator);
@@ -693,22 +785,26 @@ void ASquadHUD::BeginPlay()
         Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         Mesh->SetWorldScale3D(Scale);
     };
-    Block({0,0,-10},{12,12,.2});
-    Block({310,0,210},{.2,12,4.2}, Paint);
-    Block({297,0,44},{.06,12,.88});
-    Block({296,0,90},{.04,12,.06}, Paint);
-    for (int I = -4; I <= 4; ++I)
-        Block({295.,I*80.,170},{.07,.055,3.4});
-    for (int I = 0; I < 5; ++I)
-        Block({293.,0.,103.+I*43},{.09,9,.038});
-    for (double Side : {-1.,1.})
-        Block({280,Side*128,210},{.52,.34,4.2}, Stone);
-
+    Block({300,0,-10},{28,30,.2});
+    // Low graveyard wall, iron railings and two distant stone crosses.
+    for (double Sign : {-1.,1.})
+    {
+        Block({535,Sign*395,23},{.35,6.15,.46}, Stone);
+        for (int I = 0; I < 5; ++I)
+            Block({535,Sign*(98+I*145),65},{.47,.4,1.3}, Stone);
+        Block({535,Sign*395,100},{.05,6.15,.045});
+        for (int I = 0; I < 35; ++I)
+            Block({535,Sign*(103+I*17),80},{.027,.027,.66});
+        Block({412,Sign*337,58},{.21,.19,1.16},Stone);
+        Block({412,Sign*337,89},{.2,.68,.16},Stone);
+    }
     // Dress only the local staging view. Use visual bounds so offset pivots
     // on the original street props don't put them through the floor.
     auto StreetProp = [this, Slate](const FString& Name, FVector Base, float Height, float Yaw)
     {
-        const FString Path = TEXT("/Game/Fab/ResidentHorrorV1/Demo/Meshes/") + Name + TEXT(".") + Name;
+        const FString Path = (Name.StartsWith(TEXT("SM_pine")) ?
+            TEXT("/Game/Coast_Dunes_Environment_Set/Foliage/Meshes/") :
+            TEXT("/Game/Fab/ResidentHorrorV1/Demo/Meshes/")) + Name + TEXT(".") + Name;
         auto* Asset = LoadObject<UStaticMesh>(nullptr, *Path);
         if (!Asset) return;
         const auto Bounds = Asset->GetBounds();
@@ -725,22 +821,41 @@ void ASquadHUD::BeginPlay()
                 if (GetNameSafe(Mesh->GetMaterial(I)).Contains(TEXT("Grid"))) Mesh->SetMaterial(I, Slate);
         Mesh->SetWorldScale3D(FVector(Scale));
     };
-    StreetProp(TEXT("SM_abandoned_junk_car"), {168,-213,0}, 126, 76);
+    FRandomStream Forest(318);
+    for (int I=0; I<24; ++I)
+        StreetProp(I%2 ? TEXT("SM_pine_beach_01_A") : TEXT("SM_pine_beach_03_A"),
+            {Forest.FRandRange(710,1480), (I%12-5.5)*193 + Forest.FRandRange(-60,60),-22},
+            Forest.FRandRange(540,1070), Forest.FRandRange(0,360));
     StreetProp(TEXT("SM_Street_Light_A_01"), {155,251,0}, 256, 180);
-    StreetProp(TEXT("SM_metal_street_trash_bin"), {96,219,0}, 92, -15);
-    for (int Y : {-210,210})
+    auto* Fog = GetWorld()->SpawnActor<AExponentialHeightFog>()->GetComponent();
+    Fog->SetMobility(EComponentMobility::Movable);
+    Fog->SetFogDensity(.41f);
+    Fog->SetStartDistance(530.f);
+    Fog->SetFogInscatteringColor(FLinearColor(.028f,.065f,.091f));
+    auto Lamp = [this](FVector Pos, FLinearColor Color, float Intensity)
     {
-        Block({105.,double(Y)*1.62,210},{4,.25,4.2}, Stone);
-        auto* Lamp = GetWorld()->SpawnActor<APointLight>(FVector(Y < 0 ? -170 : 75,Y,225), FRotator::ZeroRotator);
-        auto* Light = Lamp->GetLightComponent();
+        auto* Light = GetWorld()->SpawnActor<APointLight>(Pos, FRotator::ZeroRotator)->GetLightComponent();
         Light->SetMobility(EComponentMobility::Movable);
-        Light->SetIntensity(Y < 0 ? 760 : 470);
-        Light->SetLightColor(Y < 0 ? FLinearColor(1,.76f,.51f) : FLinearColor(.25f,.62f,1));
-    }
+        Light->SetLightColor(Color);
+        Light->SetIntensity(Intensity);
+        return Light;
+    };
+    Lamp({-175,-215,224},{.36f,.62f,.9f},1150);
+    Lamp({352,-125,140},{.43f,.64f,.78f},850);
+    Practical = Lamp({149,164,225},{1,.39f,.125f},950);
+    if (auto* Glow = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Survivor/Items/Throwables/Molotov/M_WickGlow.M_WickGlow")))
+        Block({155,164,236},{.095,.16,.028},Glow);
 }
 
 void ASquadHUD::DrawHUD()
 {
+    if (Practical.IsValid())
+    {
+        // Local sodium lamp sputter. The moonlight and exposure stay steady.
+        const float T = GetWorld()->GetTimeSeconds();
+        const float Pulse = FMath::Max(0.f, FMath::PerlinNoise1D(T*1.35f));
+        Practical->SetIntensity(950.f * (1.f - Pulse*(.42f+.22f*FMath::Sin(T*32.f))));
+    }
     Super::DrawHUD();
     const auto* App = GetGameInstance()->GetSubsystem<USurvivorLobby>();
     auto* State = GetWorld()->GetGameState();
@@ -768,15 +883,19 @@ void ASquadHUD::DrawHUD()
         for (APlayerState* PS : State->PlayerArray)
             if (auto* Member = Cast<ASquadPlayer>(PS); Member && Member->Seat == Seat) Occupant = Member;
         const float X = W * (Seat == 0 ? .5f : Seat == 1 ? .299f : .701f);
-        const float Y = H - 146*S;
-        const bool Ready = Occupant && Occupant->Ready;
-        DrawRect(Base,X-120*S,Y,240*S,67*S);
-        DrawRect(Ready ? Cyan : Muted,X-120*S,Y,240*S,2*S);
-        FString Name = Occupant ? Occupant->GetPlayerName().Left(18) : TEXT("Waiting");
-        if (Occupant && Seat == 0) Name += TEXT("  /  HOST");
-        Label(Name,X,Y+21*S,1.15f,FLinearColor::White);
-        Label(Occupant ? (Ready ? TEXT("READY") : TEXT("NOT READY")) :
-            (CanInvite ? TEXT("[F9]  INVITE") : TEXT("OPEN SLOT")),X,Y+47*S,1.1f,Ready ? Cyan : Muted);
+        const float Y = FMath::Max(84*S, H*.5f - W*.102f - 72*S);
+        if (!Occupant)
+        {
+            Label(CanInvite ? TEXT("+  INVITE   [F9]") : TEXT("+  OPEN SLOT"), X,Y+22*S,1.05f,Muted);
+            continue;
+        }
+        const bool Ready = Occupant->Ready;
+        const auto Accent = Ready ? Cyan : FLinearColor(1,.65f,.33f);
+        DrawRect(Base,X-108*S,Y,216*S,54*S);
+        DrawRect(Accent,X-108*S,Y,3*S,54*S);
+        const FString Name = Occupant->GetPlayerName().Left(16) + (Seat == 0 ? TEXT("  /  HOST") : TEXT(""));
+        Label(Name,X,Y+15*S,1.04f,FLinearColor::White);
+        Label(Ready ? TEXT("READY") : TEXT("NOT READY"),X,Y+38*S,1.04f,Accent);
     }
     DrawRect(Base,0,H-62*S,W,62*S);
     if (GetNetMode() == NM_Standalone)
@@ -787,7 +906,7 @@ void ASquadHUD::DrawHUD()
     const auto* Self = PlayerOwner->GetPlayerState<ASquadPlayer>();
     Label(Self && Self->Ready ? TEXT("[R]  UNREADY") : TEXT("[R]  READY"), W*.29f,H-31*S,1.3f,Cyan);
     const bool Start = CanStart(State) && !App->Locked;
-    Label(!IsHost() ? TEXT("Host starts the expedition") : Start ? TEXT("[ENTER]  START ISLAND") :
+    Label(!IsHost() ? TEXT("Host starts the expedition") : Start ? TEXT("[ENTER]  START SQUAD") :
         State->PlayerArray.Num() < 2 ? TEXT("Waiting for a friend") : TEXT("All players must be ready"),
         W*.7f,H-31*S,1.25f,Start ? Cyan : Muted);
 }

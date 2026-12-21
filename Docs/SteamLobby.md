@@ -10,17 +10,25 @@ Use the same SurvivorDemo revision on both PCs, UE 5.8 and the Visual Studio C++
 
 Double-click **Tools/StartSquad.cmd**. Choose **H** for the Steam host or **G** for the Steam guest. Choose **1** or **2** only for loopback host or guest. Those modes deliberately disable Steam. Do not paste the launch arguments individually or change execution policy.
 
-In Steam mode the top line shows the persona of the signed-in Steam client. This is a development identity, independent of backend profiles. Wait for **Invites ready** on the host. The overlay may need a few seconds. If unavailable, enable it in Steam settings and relaunch with Steam already signed in. Both players should use the same revision and run the game at the same privilege level as Steam. Select **Play** for the squad or **Friends** (F9) for your Steam roster. Filter by name or click Refresh. Offline entries are read-only. Escape returns to Play. Only the host can send invites.
+In Steam mode the top line shows the persona of the signed-in Steam client. This is a development identity, independent of backend profiles. Wait for **Invites ready** on the host. The overlay may need a few seconds. If unavailable, enable it in Steam settings and relaunch with Steam already signed in. Both players should use the same revision and run the game at the same privilege level as Steam. Select **Play** for the squad or **Friends** (F9) for your Steam roster. Choose Online or Offline. Filter by name or click Refresh. Offline entries are read-only. Escape returns to Play. Only the host can send invites.
 
 ## Steam friend check
 
 1. Sign in on separate PCs with Steam accounts that are friends. Enable the overlay. Both PCs need Steam's development test app 480 (Spacewar). This shared ID is for testing only.
 2. Matt chooses **H** and Nick chooses **G** in the launcher (PowerShell equivalents are `./Tools/StartSquad.ps1 Host` and `./Tools/StartSquad.ps1 Guest`) **before** accepting the invite. Use `-Engine 'D:/.../UE_5.8/Engine'` to override the installation path.
 3. Once the private squad is available, Matt opens **Friends** and clicks **Invite** beside Nick in Online. Nick accepts in the running game. Verify both screens show the same roster. The third seat is optional. A fourth player should see **Squad full**. Exit the game to leave.
-4. Press **R** on each PC. Unready once to verify Start is unavailable. With two or three players all ready, the host presses **Enter** to travel together to the island. New joins are closed on launch.
+4. On **Play**, the host clicks **Armory**, **Blackpine Parish** or **Grey Island**. Confirm that the same destination is highlighted on both screens. Changing it clears all ready votes. Press **R** on each PC. Unready once to verify Start is unavailable. With two or three players all ready, the host presses **Enter** to travel together to the selected level. New joins are closed on launch.
 
 The lobby uses a private Steamworks lobby, SteamSockets, friend and lobby membership checks, and a three-seat server limit. Invites use the native Steam friends list. Keep the overlay enabled to accept invitations. This is not production authentication. No public listing, backend, port forwarding or firewall change is needed. If the host exits, restart the session. Cold invite launch and host migration are outside this prototype.
 
 ## Local smoke check
 
-Run `./Tools/StartSquad.ps1 LocalHost` and then `./Tools/StartSquad.ps1 LocalGuest` in another shell on the same machine. These use loopback UDP 17777 and no Steam. They test replication and travel only. Use the controls above. The lobby displays the existing Survivor base mannequin and standing idle without loading inventory gameplay. Island travel explicitly selects BP_InteriorTestGameMode with BP_InteriorSurvivor. No map package is edited.
+Run `./Tools/StartSquad.ps1 LocalHost` and then `./Tools/StartSquad.ps1 LocalGuest` in another shell on the same machine. These use loopback UDP 17777 and no Steam. They test replication and travel only. Use the controls above. The lobby displays the existing Survivor base mannequin and standing idle without loading inventory gameplay. Travel to all three destinations explicitly selects BP_InteriorTestGameMode with BP_InteriorSurvivor. No map package is edited.
+
+## Development packaging
+
+These launchers run uncooked. For a packaged development test, include /Engine/Maps/Entry and all three maps in the cook list and keep the scoped Survivor GameMode and the lobby cosmetics available. Soft paths loaded from C++ are not guaranteed to cook automatically.
+
+- /Game/Survivor/Maps/Lvl_Armory
+- /Game/Survivor/Maps/Lvl_BlackpineParish
+- /Game/IslandGraybox/Maps/Lvl_GrayBox

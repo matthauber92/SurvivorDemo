@@ -2,6 +2,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/GameModeBase.h"
 #include "GameFramework/HUD.h"
+#include "GameFramework/GameStateBase.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerState.h"
 #include "GameFramework/PlayerController.h"
@@ -29,6 +30,16 @@ private:
     TSet<TWeakObjectPtr<USkeletalMeshComponent>> PresentationMeshes;
     void UpdateGuestPoses(UWorld* World, ELevelTick Tick, float Delta);
     void ReleasePoseClock(USkeletalMeshComponent* Mesh);
+};
+
+UCLASS()
+class ASquadState : public AGameStateBase
+{
+    GENERATED_BODY()
+public:
+    // Low byte is the destination, remaining bits invalidate stale ready votes.
+    UPROPERTY(Replicated) uint32 Ballot = 2;
+    void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const override;
 };
 
 UCLASS()
@@ -65,7 +76,8 @@ class ASquadController : public APlayerController
     GENERATED_BODY()
 public:
     void PlayerTick(float Delta) override;
-    UFUNCTION(Server, Reliable) void SetSquadReady(bool Value);
+    UFUNCTION(Server, Reliable) void SetSquadReady(bool Value, uint32 Ballot);
+    UFUNCTION(Server, Reliable) void SelectDestination(uint8 Index);
     UFUNCTION(Server, Reliable) void StartSquad();
 };
 
@@ -90,5 +102,7 @@ public:
     void ToggleFriends();
     bool IsBrowsing() const;
 private:
+    TWeakObjectPtr<class ULightComponent> Practical;
+    TSharedPtr<SWidget> Picker;
     TSharedPtr<class SSquadFriends> Friends;
 };
