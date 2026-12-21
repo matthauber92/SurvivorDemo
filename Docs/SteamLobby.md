@@ -6,14 +6,20 @@ Use the same SurvivorDemo revision on both PCs, UE 5.8 and the Visual Studio C++
 & "$HOME/Epic Games/UE_5.8/Engine/Build/BatchFiles/Build.bat" UnrealEditor Win64 Development "-Project=$pwd/SurvivorDemo.uproject" -WaitMutex
 ```
 
+## Launch without PowerShell
+
+Double-click **Tools/StartSquad.cmd**. Choose **H** for the Steam host or **G** for the Steam guest. Choose **1** or **2** only for loopback host or guest. Those modes deliberately disable Steam. Do not paste the launch arguments individually or change execution policy.
+
+In Steam mode the top line shows the persona of the signed-in Steam client. This is a development identity, independent of backend profiles. Wait for **Invites ready** on the host. The overlay may need a few seconds. If unavailable, enable it in Steam settings and relaunch with Steam already signed in. Both players should use the same revision and run the game at the same privilege level as Steam. Select **Play** for the squad or **Friends** (F9) for your Steam roster. Filter by name or click Refresh. Offline entries are read-only. Escape returns to Play. Only the host can send invites.
+
 ## Steam friend check
 
 1. Sign in on separate PCs with Steam accounts that are friends. Enable the overlay. Both PCs need Steam's development test app 480 (Spacewar). This shared ID is for testing only.
-2. Matt runs `./Tools/StartSquad.ps1 Host`. Nick runs `./Tools/StartSquad.ps1 Guest` **before** accepting the invite. Use `-Engine 'D:/.../UE_5.8/Engine'` to override the installation path.
-3. Once the private squad is available, Matt presses **F9** and selects Nick in Steam. Nick accepts in the running game. Verify both screens show the same roster. The third seat is optional. A fourth player should see **Squad full**. Exit the game to leave.
+2. Matt chooses **H** and Nick chooses **G** in the launcher (PowerShell equivalents are `./Tools/StartSquad.ps1 Host` and `./Tools/StartSquad.ps1 Guest`) **before** accepting the invite. Use `-Engine 'D:/.../UE_5.8/Engine'` to override the installation path.
+3. Once the private squad is available, Matt opens **Friends** and clicks **Invite** beside Nick in Online. Nick accepts in the running game. Verify both screens show the same roster. The third seat is optional. A fourth player should see **Squad full**. Exit the game to leave.
 4. Press **R** on each PC. Unready once to verify Start is unavailable. With two or three players all ready, the host presses **Enter** to travel together to the island. New joins are closed on launch.
 
-The lobby uses a private Steamworks lobby, SteamSockets, friend and lobby membership checks, and a three-seat server limit. The Steam overlay must work in both game processes. This is not production authentication. No public listing, backend, port forwarding or firewall change is needed. If the host exits, restart the session. Cold invite launch and host migration are outside this prototype.
+The lobby uses a private Steamworks lobby, SteamSockets, friend and lobby membership checks, and a three-seat server limit. Invites use the native Steam friends list. Keep the overlay enabled to accept invitations. This is not production authentication. No public listing, backend, port forwarding or firewall change is needed. If the host exits, restart the session. Cold invite launch and host migration are outside this prototype.
 
 ## Local smoke check
 

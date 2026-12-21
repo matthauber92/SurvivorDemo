@@ -18,13 +18,17 @@ public:
     bool ShouldCreateSubsystem(UObject* Outer) const override;
     void Initialize(FSubsystemCollectionBase& Collection) override;
     void Deinitialize() override;
-    void Invite();
+    friend class SSquadFriends;
+    FString StatusLine(bool& CanInvite) const;
     void LockSquad();
     bool Locked = false;
     bool Admits(const FUniqueNetIdRepl& Id) const;
     FString Message;
 private:
     TSharedPtr<FPrivateRoom> Room;
+    TSet<TWeakObjectPtr<USkeletalMeshComponent>> PresentationMeshes;
+    void UpdateGuestPoses(UWorld* World, ELevelTick Tick, float Delta);
+    void ReleasePoseClock(USkeletalMeshComponent* Mesh);
 };
 
 UCLASS()
@@ -82,4 +86,9 @@ class ASquadHUD : public AHUD
 public:
     void BeginPlay() override;
     void DrawHUD() override;
+    void EndPlay(const EEndPlayReason::Type Reason) override;
+    void ToggleFriends();
+    bool IsBrowsing() const;
+private:
+    TSharedPtr<class SSquadFriends> Friends;
 };
