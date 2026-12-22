@@ -5,6 +5,35 @@
 #include "Rendering/SlateRenderer.h"
 #include "Widgets/SLeafWidget.h"
 
+class SInboxGlyph final : public SLeafWidget
+{
+public:
+    SLATE_BEGIN_ARGS(SInboxGlyph) {} SLATE_END_ARGS()
+    void Construct(const FArguments&,bool Envelope) { Mail=Envelope; }
+    FVector2D ComputeDesiredSize(float) const override { return FVector2D(24,24); }
+    int32 OnPaint(const FPaintArgs&,const FGeometry& G,const FSlateRect&,FSlateWindowElementList& List,
+        int32 Z,const FWidgetStyle&,bool) const override
+    {
+        auto Line=[&](TArray<FVector2f> Points){
+            FSlateDrawElement::MakeLines(List,Z,G.ToPaintGeometry(),MoveTemp(Points),ESlateDrawEffect::None,FLinearColor::White,true,1.8f);
+        };
+        if(Mail)
+        {
+            Line({{2,5},{22,5},{22,19},{2,19},{2,5}});
+            Line({{2,6},{12,13},{22,6}});
+        }
+        else
+        {
+            Line({{3,18},{6,13},{6,8},{8,5},{12,4},{16,5},{18,8},{18,13},{21,18},{3,18}});
+            Line({{10,20},{12,22},{14,20}});
+            Line({{12,2},{12,4}});
+        }
+        return Z;
+    }
+private:
+    bool Mail=false;
+};
+
 namespace Outpost
 {
     inline FSlateFontInfo Heading(int32 Size)

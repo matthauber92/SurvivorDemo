@@ -731,23 +731,6 @@ void ASquadStandIn::CalcCamera(float, FMinimalViewInfo& View)
 }
 
 // Only immediate friends from the running Steam client. IDs never leave memory.
-class SOutpostBell final : public SLeafWidget
-{
-public:
-    SLATE_BEGIN_ARGS(SOutpostBell) {} SLATE_END_ARGS()
-    void Construct(const FArguments&) {}
-    FVector2D ComputeDesiredSize(float) const override { return FVector2D(24,24); }
-    int32 OnPaint(const FPaintArgs&,const FGeometry& G,const FSlateRect&,FSlateWindowElementList& List,
-        int32 Z,const FWidgetStyle&,bool) const override
-    {
-        using V=FVector2f;
-        for(TArray<V> Points:{TArray<V>{{3,18},{6,13},{6,8},{8,5},{12,4},{16,5},{18,8},{18,13},{21,18},{3,18}},
-            TArray<V>{{10,20},{12,22},{14,20}},TArray<V>{{12,2},{12,4}}})
-            FSlateDrawElement::MakeLines(List,Z,G.ToPaintGeometry(),MoveTemp(Points),ESlateDrawEffect::None,FLinearColor::White,true,1.8f);
-        return Z;
-    }
-};
-
 class SSquadFriends final : public SCompoundWidget
 {
 public:
@@ -806,24 +789,33 @@ public:
         };
         Tab(241,TEXT("Lobby"),false);
         Tab(352,TEXT("Settings"),true);
-        Place(782,8,170,46,SNew(SButton).ButtonStyle(Flat).HAlign(HAlign_Center).VAlign(VAlign_Center)
-            .IsEnabled_Lambda([ViewingSettings](){return !ViewingSettings();})
-            .OnClicked_Lambda([this](){if(App.IsValid())App->OpenInbox();return FReply::Handled();})
-            [SNew(SHorizontalBox)
-                +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SOutpostBell)]
-                +SHorizontalBox::Slot().AutoWidth().Padding(8,0).VAlign(VAlign_Center)
-                [SNew(STextBlock).Font(Outpost::Heading(14)).Text_Lambda([this](){
-                    const int32 N=App.IsValid()?App->Unread():0;
-                    return FText::FromString(N?FString::Printf(TEXT("Notifications  %d"),N):TEXT("Notifications"));
-                })]]);
-        Place(957,14,1,35,Bar(Rule));
-        Place(966,8,121,46,SNew(SButton).ButtonStyle(Flat).HAlign(HAlign_Center).VAlign(VAlign_Center)
-            .IsEnabled_Lambda([ViewingSettings](){return !ViewingSettings();})
-            .OnClicked_Lambda([this](){if(App.IsValid())App->OpenInbox(true);return FReply::Handled();})
-            [SNew(STextBlock).Font(Outpost::Heading(16)).Text_Lambda([this](){
-                const int32 N=App.IsValid()?App->PendingInvites():0;
-                return FText::FromString(N?FString::Printf(TEXT("Invites  %d"),N):TEXT("Invites"));
-            })]);
+        static const FSlateRoundedBoxBrush Badge(FLinearColor(.57f,.035f,.017f),10.f);
+        auto InboxButton=[&](int X,int Width,bool Invites)
+        {
+            auto Count=[this,Invites](){
+                return App.IsValid()?(Invites?App->PendingInvites():App->Unread()):0;
+            };
+            Place(X,6,Width,50,SNew(SButton).ButtonStyle(Flat).ContentPadding(0).HAlign(HAlign_Center).VAlign(VAlign_Center)
+                .IsEnabled_Lambda([ViewingSettings](){return !ViewingSettings();})
+                .OnClicked_Lambda([this,Invites](){if(App.IsValid())App->OpenInbox(Invites);return FReply::Handled();})
+                [SNew(SHorizontalBox)
+                    +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+                    [SNew(SBox).WidthOverride(48).HeightOverride(44)
+                        [SNew(SOverlay)
+                            +SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Center)
+                                [SNew(SInboxGlyph,Invites)]
+                            +SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(16,0,0,0)
+                                [SNew(SBox).MinDesiredWidth(20).HeightOverride(20)
+                                    .Visibility_Lambda([Count](){return Count()?EVisibility::HitTestInvisible:EVisibility::Collapsed;})
+                                    [SNew(SBorder).BorderImage(&Badge).Padding(FMargin(5,0)).HAlign(HAlign_Center).VAlign(VAlign_Center)
+                                        [SNew(STextBlock).Font(Outpost::Heading(11)).ColorAndOpacity(FLinearColor::White)
+                                            .Text_Lambda([Count](){return FText::AsNumber(Count());})]]]]]
+                    +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+                        [Label(Invites?TEXT("Invites"):TEXT("Notifications"),16,Ivory)]]);
+        };
+        InboxButton(748,190,false);
+        Place(944,14,1,35,Bar(Rule));
+        InboxButton(951,139,true);
         Place(1096,14,1,35,Bar(Rule));
         Place(1111,7,152,48,SNew(SButton).ButtonStyle(Flat).HAlign(HAlign_Center).VAlign(VAlign_Center)
             .IsEnabled_Lambda([ViewingSettings](){return !ViewingSettings();})
