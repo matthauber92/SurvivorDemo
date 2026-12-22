@@ -385,11 +385,11 @@ void ASquadMode::Logout(AController* Exiting)
 
 static bool CanStart(const AGameStateBase* State)
 {
-    if (!State || State->PlayerArray.Num() < 2 || State->PlayerArray.Num() > Capacity) return false;
+    if (!State || State->PlayerArray.IsEmpty() || State->PlayerArray.Num() > Capacity) return false;
     for (APlayerState* PS : State->PlayerArray)
     {
         auto* Member = Cast<ASquadPlayer>(PS);
-        if (!Member || !Member->Ready || Member->Seat == INDEX_NONE) return false;
+        if (!Member || Member->Seat == INDEX_NONE || (State->PlayerArray.Num() > 1 && !Member->Ready)) return false;
     }
     return true;
 }
@@ -476,7 +476,7 @@ void ASquadController::PlayerTick(float Delta)
     if (GetNetMode() == NM_Standalone) return;
     auto* State = GetWorld()->GetGameState<ASquadState>();
     if (!State) return;
-    if (WasInputKeyJustPressed(EKeys::R)) SetSquadReady(!PS->Ready, State->Ballot);
+    if (State->PlayerArray.Num() > 1 && WasInputKeyJustPressed(EKeys::R)) SetSquadReady(!PS->Ready, State->Ballot);
     if (HasAuthority() && WasInputKeyJustPressed(EKeys::Enter)) StartSquad();
 }
 
@@ -635,11 +635,12 @@ public:
                 auto* S=State();
                 if (App.IsValid() && App->Locked) return FText::FromString(TEXT("Deploying..."));
                 if (!S || !PC.IsValid() || PC->GetNetMode()==NM_Standalone) return FText::FromString(TEXT("Waiting for a host"));
-                if (S->PlayerArray.Num()<2) return FText::FromString(TEXT("Waiting for a friend"));
+                if (Host && S->PlayerArray.Num()==1) return FText::FromString(TEXT("Start solo or invite friends"));
                 if (!CanStart(S)) return FText::FromString(TEXT("Every player must be ready"));
                 return FText::FromString(Host ? TEXT("Everyone is ready") : TEXT("Waiting for host to start"));
             }));
         Place(660,640,233,55,SNew(SButton).IsFocusable(false).HAlign(HAlign_Center).VAlign(VAlign_Center)
+            .Visibility_Lambda([this](){ return State() && State()->PlayerArray.Num()>1 ? EVisibility::Visible : EVisibility::Collapsed; })
             .ButtonColorAndOpacity(FLinearColor(.11f,.085f,.063f))
             .IsEnabled_Lambda([this](){return Self() && State() && PC->GetNetMode()!=NM_Standalone && App.IsValid() && !App->Locked;})
             .OnClicked_Lambda([this](){
@@ -706,6 +707,22 @@ public:
                     [ SAssignNew(Notice,STextBlock).AutoWrapText(true).ColorAndOpacity(Tint) ]
                     + SVerticalBox::Slot().FillHeight(1)
                     [ SNew(SBox)[ SAssignNew(Rows,SScrollBox) ] ]
+                    + SVerticalBox::Slot().AutoHeight().Padding(0,8,0,0)
+                    [
+                        SNew(SButton).IsFocusable(false).HAlign(HAlign_Center).ContentPadding(FMargin(8,7))
+                        .ButtonColorAndOpacity(FLinearColor(.29f,.052f,.032f))
+                        .IsEnabled_Lambda([this](){ return CanAddSteamFriend(); })
+                        .ToolTipText(FText::FromString(TEXT("Open Steam to add a friend by friend code. Requires the Steam overlay.")))
+                        .OnClicked_Lambda([this](){
+                            if (CanAddSteamFriend())
+                            {
+                                SteamFriends()->ActivateGameOverlayToWebPage("https://steamcommunity.com/my/friends/add");
+                                Notice->SetText(FText::FromString(TEXT("After your friend accepts on Steam, click Refresh.")));
+                            }
+                            return FReply::Handled();
+                        })
+                        [ Label(TEXT("+  ADD STEAM FRIEND"),11,Ivory) ]
+                    ]
                 ]
             ]);
 
@@ -759,6 +776,12 @@ private:
     const FLinearColor Red{.68f,.036f,.022f}, Gold{.91f,.58f,.28f}, Rule{.18f,.125f,.088f}, Tint{.88f,.74f,.55f};
     ASquadState* State() const { return PC.IsValid() ? PC->GetWorld()->GetGameState<ASquadState>() : nullptr; }
     ASquadPlayer* Self() const { return PC.IsValid() ? PC->GetPlayerState<ASquadPlayer>() : nullptr; }
+
+    bool CanAddSteamFriend() const
+    {
+        return !LocalTest() && App.IsValid() && App->Room && SteamUser() && SteamUser()->BLoggedOn()
+            && SteamFriends() && SteamUtils() && SteamUtils()->IsOverlayEnabled();
+    }
 
     void Refresh()
     {
@@ -977,6 +1000,6 @@ void ASquadHUD::DrawHUD()
         DrawRect(Accent,X-87*S,Y,3*S,54*S);
         const FString Name = Occupant->GetPlayerName().Left(13) + (Seat == 0 ? TEXT("  /  HOST") : TEXT(""));
         Label(Name,X,Y+15*S,.94f,FLinearColor::White);
-        Label(Ready ? TEXT("READY") : TEXT("NOT READY"),X,Y+38*S,1.04f,Accent);
+        Label(Seat == 0 && State->PlayerArray.Num() == 1 ? TEXT("SOLO") : Ready ? TEXT("READY") : TEXT("NOT READY"),X,Y+38*S,1.04f,Accent);
     }
 }
