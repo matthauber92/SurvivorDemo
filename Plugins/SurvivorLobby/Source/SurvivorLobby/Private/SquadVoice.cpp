@@ -352,7 +352,7 @@ public:
             Indicator=SNew(SScaleBox).Stretch(EStretch::ScaleToFit).Visibility(EVisibility::HitTestInvisible)
                 [ SNew(SBox).WidthOverride(1280).HeightOverride(720).Visibility(EVisibility::HitTestInvisible).HAlign(HAlign_Center)
                 .VAlign(Lobby()?VAlign_Bottom:VAlign_Top)
-                .Padding(Lobby()?FMargin(0,0,147,38):FMargin(0,12,0,0))
+                .Padding(Lobby()?FMargin(0,0,220,38):FMargin(0,12,0,0))
                 [
                     SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush"))
                     .BorderBackgroundColor(FLinearColor(.012f,.009f,.009f,.8f)).Padding(FMargin(9,4))

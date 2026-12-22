@@ -11,6 +11,7 @@
 #include "Engine/GameViewportClient.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Widgets/Input/SButton.h"
+#include "OutpostChrome.h"
 #include "Widgets/Input/SSearchBox.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SScaleBox.h"
@@ -194,7 +195,8 @@ public:
         bool CanInvite = false;
         Status(CanInvite);
         if (!CanInvite || App.Locked) return TEXT("Invites unavailable. Check the squad status.");
-        if (!Friend(FriendId) || SteamFriends()->GetFriendPersonaState(FriendId) == k_EPersonaStateOffline)
+        if (!Friend(FriendId) || SteamFriends()->GetFriendPersonaState(FriendId) == k_EPersonaStateOffline ||
+            SteamFriends()->GetFriendPersonaState(FriendId)==k_EPersonaStateInvisible)
             return TEXT("Friend offline or unavailable. Refresh the list.");
         if (AlreadyHere(FriendId)) return TEXT("Already in your squad.");
         return SteamMatchmaking()->InviteUserToLobby(Lobby, FriendId)
@@ -611,29 +613,27 @@ public:
         auto Label = [](const TCHAR* Name,int Size,FLinearColor Color)
         {
             return SNew(STextBlock).Text(FText::FromString(Name)).ColorAndOpacity(Color)
-                .Font(FCoreStyle::GetDefaultFontStyle("Bold",Size));
+                .Font(Outpost::Heading(Size));
         };
         Place(0,0,1280,63,Bar(Ink));
         Place(0,62,1280,1,Bar(Rule));
         Place(164,66,952,34,Bar(Ink));
 
-        Place(37,1,222,42,Label(TEXT("L A Z A R U S"),24,Ivory));
+        Place(37,1,222,42,Label(TEXT("L A Z A R U S"),26,Ivory));
         Place(39,41,221,20,Label(TEXT("P A R I S H    O U T P O S T"),9,Muted));
-        Place(330,7,122,47,SNew(SBorder).BorderImage(White).BorderBackgroundColor(FLinearColor(.13f,.023f,.019f))
-            .HAlign(HAlign_Center).VAlign(VAlign_Center)[Label(TEXT("LOBBY"),13,Ivory)]);
-        Place(330,52,122,2,Bar(Red));
+        Place(330,7,122,47,SNew(Outpost::SEmber, true, Outpost::EFace::Tab).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).HAlign(HAlign_Center).VAlign(VAlign_Center).IsFocusable(false).Visibility(EVisibility::HitTestInvisible)
+            [Label(TEXT("LOBBY"),16,Ivory)]);
         int X = 456;
         for (const TCHAR* Name : { TEXT("LOADOUT"), TEXT("CHARACTER") })
         {
             Place(X,11,131,39,SNew(SButton).IsEnabled(false).IsFocusable(false)
                 .ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder"))
-                .HAlign(HAlign_Center).VAlign(VAlign_Center)[ Label(Name,12,Muted) ]);
+                .HAlign(HAlign_Center).VAlign(VAlign_Center)[ Label(Name,14,Muted) ]);
             X += 142;
         }
-        Place(X,11,131,39,SNew(SButton).IsFocusable(false).HAlign(HAlign_Center)
-            .ButtonColorAndOpacity(FLinearColor(.11f,.062f,.043f))
+        Place(X,11,131,39,SNew(Outpost::SEmber, false, Outpost::EFace::Tab).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).HAlign(HAlign_Center).VAlign(VAlign_Center)
             .OnClicked_Lambda([this](){if(App.IsValid()) App->OpenSettings(); return FReply::Handled();})
-            [Label(TEXT("SETTINGS"),12,Gold)]);
+            [Label(TEXT("SETTINGS"),14,Ivory)]);
         Place(184,72,912,24,SNew(STextBlock).Justification(ETextJustify::Center).ColorAndOpacity(Muted).OverflowPolicy(ETextOverflowPolicy::Ellipsis)
             .Font(FCoreStyle::GetDefaultFontStyle("Regular",11))
             .Text_Lambda([this](){
@@ -642,7 +642,7 @@ public:
                 return FText::FromString(App->StatusLine(CanInvite));
             }));
         Place(920,22,328,32,SNew(STextBlock).Justification(ETextJustify::Right).ColorAndOpacity(Gold)
-            .Font(FCoreStyle::GetDefaultFontStyle("Bold",14)).OverflowPolicy(ETextOverflowPolicy::Ellipsis)
+            .Font(Outpost::Heading(14)).OverflowPolicy(ETextOverflowPolicy::Ellipsis)
             .Text_Lambda([this](){
                 const auto* Member = Self();
                 if (!LocalTest() && App.IsValid() && App->Room && SteamUser() && SteamUser()->BLoggedOn() && SteamFriends())
@@ -696,13 +696,13 @@ public:
 
         Place(0,624,1280,96,Bar(Ink));
         Place(0,624,1280,1,Bar(Rule));
-        Place(43,648,309,26,SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold",15)).ColorAndOpacity(Ivory)
+        Place(83,647,265,26,SNew(STextBlock).Font(Outpost::Heading(15)).ColorAndOpacity(Ivory)
             .Text_Lambda([this](){
                 auto* S=State();
                 const TCHAR* Kind=LocalTest()?TEXT("LOCAL SQUAD"):TEXT("PRIVATE SQUAD");
                 return FText::FromString(FString::Printf(TEXT("%s    %d / 3"), Kind, S ? S->PlayerArray.Num() : 0));
             }));
-        Place(44,674,310,21,SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Regular",12)).ColorAndOpacity(Gold)
+        Place(83,674,265,21,SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Regular",11)).ColorAndOpacity(Gold)
             .Text_Lambda([this,Host](){
                 auto* S=State();
                 if (App.IsValid() && App->Locked) return FText::FromString(TEXT("Deploying..."));
@@ -711,29 +711,35 @@ public:
                 if (!CanStart(S)) return FText::FromString(TEXT("Every player must be ready"));
                 return FText::FromString(Host ? TEXT("Everyone is ready") : TEXT("Waiting for host to start"));
             }));
-        Place(615,643,280,54,SNew(SButton).IsFocusable(false).HAlign(HAlign_Center).VAlign(VAlign_Center)
-            .Visibility_Lambda([this](){ return State() && State()->PlayerArray.Num()>1 ? EVisibility::Visible : EVisibility::Collapsed; })
-            .ButtonColorAndOpacity(FLinearColor(.49f,.022f,.014f))
-            .IsEnabled_Lambda([this](){return Self() && State() && PC->GetNetMode()!=NM_Standalone && App.IsValid() && !App->Locked;})
-            .OnClicked_Lambda([this](){
-                if (Self() && State()) PC->SetSquadReady(!Self()->Ready,State()->Ballot);
-                return FReply::Handled();
-            })
-            [ SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold",14)).ColorAndOpacity(Ivory)
-              .Text_Lambda([this](){return FText::FromString(Self() && Self()->Ready ? TEXT("[R]   UNREADY") : TEXT("[R]   READY"));}) ]);
-        Place(938,643,318,54,SNew(SButton).HAlign(HAlign_Center).VAlign(VAlign_Center).IsFocusable(false)
-            .ButtonColorAndOpacity(FLinearColor(.89f,.045f,.032f))
-            .IsEnabled_Lambda([this,Host](){return App.IsValid() && App->CanDeploy(PC.Get());})
+        for (bool Ready : {false,true})
+        {
+            auto Selected=TAttribute<bool>::CreateLambda([this,Ready](){ return Self() && Self()->Ready==Ready; });
+            Place(Ready?720:534,643,172,54,
+                SNew(Outpost::SEmber, Selected, Outpost::EFace::Action).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).HAlign(HAlign_Center).VAlign(VAlign_Center)
+                .Visibility_Lambda([this](){ return State() && State()->PlayerArray.Num()>1 ? EVisibility::Visible : EVisibility::Collapsed; })
+                .IsEnabled_Lambda([this](){return Self() && PC->GetNetMode()!=NM_Standalone && App.IsValid() && !App->Locked;})
+                .OnClicked_Lambda([this,Ready](){
+                    if(Self() && State() && Self()->Ready!=Ready) PC->SetSquadReady(Ready,State()->Ballot);
+                    return FReply::Handled();
+                })
+                [Label(Ready?TEXT("READY"):TEXT("NOT READY"),16,Ivory)]);
+        }
+        Place(938,643,318,54,SNew(Outpost::SEmber, true, Outpost::EFace::Launch).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).HAlign(HAlign_Center).VAlign(VAlign_Center)
+            .IsEnabled_Lambda([this](){return App.IsValid() && App->CanDeploy(PC.Get());})
             .OnClicked_Lambda([this,Host](){
                 if (Host && PC.IsValid()) PC->StartSquad();
                 return FReply::Handled();
-            })[ Label(TEXT("START MISSION"),17,Ivory) ]);
+            })[ Label(TEXT("START MISSION"),20,Ivory) ]);
         auto GroupButton = [this](bool Offline)
         {
-            return SNew(SButton).ContentPadding(FMargin(8,7)).HAlign(HAlign_Center)
-                .ButtonColorAndOpacity_Lambda([this,Offline](){ return OfflineTab == Offline ? FLinearColor(.53f,.029f,.021f) : FLinearColor(.049f,.043f,.042f); })
+            auto Selected=TAttribute<bool>::CreateLambda([this,Offline](){return OfflineTab==Offline;});
+            return SNew(Outpost::SEmber, Selected, Outpost::EFace::Tab).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).HAlign(HAlign_Center).VAlign(VAlign_Center).ContentPadding(FMargin(1,8))
                 .OnClicked_Lambda([this,Offline](){ OfflineTab = Offline; Refresh(); return FReply::Handled(); })
-                [ SNew(STextBlock).Text(FText::FromString(Offline ? TEXT("OFFLINE") : TEXT("ONLINE"))).ColorAndOpacity(FLinearColor::White) ];
+                [ SNew(STextBlock).Font(Outpost::Heading(12)).Text_Lambda([this,Offline](){
+                    const int N=Totals[Offline?1:0];
+                    const FString Title=Offline?TEXT("OFFLINE"):TEXT("ONLINE");
+                    return FText::FromString(N<0?Title:Title+FString::Printf(TEXT(" (%d)"),N));
+                }) ];
         };
 
         Place(1004,123,258,442,SNew(SBox)
@@ -754,13 +760,13 @@ public:
                     [
                         SNew(SHorizontalBox)
                         + SHorizontalBox::Slot().VAlign(VAlign_Center)
-                        [ SNew(STextBlock).Text(FText::FromString(TEXT("STEAM FRIENDS"))).Font(FCoreStyle::GetDefaultFontStyle("Bold",10)).ColorAndOpacity(Tint) ]
+                        [ SNew(STextBlock).Text(FText::FromString(TEXT("STEAM FRIENDS"))).Font(Outpost::Heading(13)).ColorAndOpacity(Tint) ]
                         + SHorizontalBox::Slot().AutoWidth()
-                        [ SNew(SButton).ContentPadding(FMargin(1,4)).IsFocusable(false).Text(FText::FromString(TEXT("Refresh")))
-                          .OnClicked_Lambda([this](){ Refresh(); return FReply::Handled(); }) ]
+                        [ SNew(Outpost::SEmber, false, Outpost::EFace::Action).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).HAlign(HAlign_Center).VAlign(VAlign_Center).ContentPadding(FMargin(6,4))
+                          .OnClicked_Lambda([this](){ Refresh(); return FReply::Handled(); }) [Label(TEXT("REFRESH"),10,Ivory)] ]
                         + SHorizontalBox::Slot().AutoWidth().Padding(6,0,0,0)
-                        [ SNew(SButton).ContentPadding(FMargin(5,3)).IsFocusable(false).Text(FText::FromString(TEXT("X")))
-                          .OnClicked_Lambda([this](){ Toggle(); return FReply::Handled(); }) ]
+                        [ SNew(Outpost::SEmber, false, Outpost::EFace::Action).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).HAlign(HAlign_Center).VAlign(VAlign_Center).ContentPadding(FMargin(7,4))
+                          .OnClicked_Lambda([this](){ Toggle(); return FReply::Handled(); }) [Label(TEXT("X"),10,Ivory)] ]
                     ]
                     + SVerticalBox::Slot().AutoHeight()
                     [
@@ -781,8 +787,7 @@ public:
                     [ SNew(SBox)[ SAssignNew(Rows,SScrollBox) ] ]
                     + SVerticalBox::Slot().AutoHeight().Padding(0,8,0,0)
                     [
-                        SNew(SButton).IsFocusable(false).HAlign(HAlign_Center).ContentPadding(FMargin(8,7))
-                        .ButtonColorAndOpacity(FLinearColor(.29f,.052f,.032f))
+                        SNew(Outpost::SEmber, false, Outpost::EFace::Action).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).HAlign(HAlign_Center).VAlign(VAlign_Center).ContentPadding(FMargin(8,7))
                         .IsEnabled_Lambda([this](){ return CanAddSteamFriend(); })
                         .ToolTipText(FText::FromString(TEXT("Open Steam to add a friend by friend code. Requires the Steam overlay.")))
                         .OnClicked_Lambda([this](){
@@ -840,6 +845,7 @@ private:
     TSharedPtr<SScrollBox> Rows;
     TSharedPtr<STextBlock> Notice;
     bool OfflineTab = false;
+    int32 Totals[2]={-1,-1};
     FString Filter;
     TWeakObjectPtr<ASquadController> PC;
     TSharedPtr<SSearchBox> Search;
@@ -858,6 +864,7 @@ private:
     void Refresh()
     {
         Rows->ClearChildren();
+        Totals[0]=Totals[1]=-1;
         if (!App.IsValid() || !App->Room || !SteamUser() || !SteamUser()->BLoggedOn() || !SteamFriends())
         {
             Notice->SetText(FText::FromString(LocalTest() ? TEXT("Steam disabled. Use Steam Host or Guest to see friends.")
@@ -866,25 +873,38 @@ private:
         }
         auto* Friends = SteamFriends();
         const int32 Count = Friends->GetFriendCount(k_EFriendFlagImmediate);
+        if(Count>=0) Totals[0]=Totals[1]=0;
         if (Count <= 0)
         {
             Notice->SetText(FText::FromString(Count < 0 ? TEXT("Steam is connecting. Refresh shortly.")
-                : TEXT("No Steam friends returned. Check Steam Friends and refresh.")));
+                : TEXT("No Steam friends yet.")));
             return;
         }
 
-        struct FRow { CSteamID Id; FString Name; };
+        struct FRow { CSteamID Id; FString Name, Status; FLinearColor Color; bool Here; };
         TArray<FRow> Groups[2];
         int32 Loading = 0;
         for (int32 I = 0; I < Count; ++I)
         {
             const CSteamID Id = Friends->GetFriendByIndex(I, k_EFriendFlagImmediate);
             if (!Id.IsValid() || !Friends->HasFriend(Id, k_EFriendFlagImmediate)) continue;
+            const auto StateCode=Friends->GetFriendPersonaState(Id);
+            const bool Offline=StateCode==k_EPersonaStateOffline || StateCode==k_EPersonaStateInvisible;
+            ++Totals[Offline ? 1 : 0];
             if (Friends->RequestUserInformation(Id, true)) { ++Loading; continue; }
             const FString Name = UTF8_TO_TCHAR(Friends->GetFriendPersonaName(Id));
             if (!Filter.IsEmpty() && !Name.Contains(Filter, ESearchCase::IgnoreCase)) continue;
-            const bool Offline = Friends->GetFriendPersonaState(Id) == k_EPersonaStateOffline;
-            Groups[Offline ? 1 : 0].Add(FRow{Id, Name});
+            const bool Here=App->Room->AlreadyHere(Id);
+            FriendGameInfo_t Game{};
+            const bool InGame=!Offline && Friends->GetFriendGamePlayed(Id,&Game) && Game.m_gameID.IsValid();
+            const bool Away=StateCode==k_EPersonaStateAway || StateCode==k_EPersonaStateSnooze;
+            const bool Busy=StateCode==k_EPersonaStateBusy;
+            const TCHAR* StatusText=Here?TEXT("In squad"):Offline?TEXT("Offline"):
+                InGame && Game.m_steamIDLobby.IsValid()?TEXT("In lobby"):InGame?TEXT("In game"):
+                Away?TEXT("Away"):Busy?TEXT("Busy"):TEXT("Online");
+            const auto Dot=Offline?FLinearColor(.36f,.35f,.34f):
+                (Away || Busy) && !InGame && !Here ? Gold : FLinearColor(.25f,.83f,.13f);
+            Groups[Offline ? 1 : 0].Add({Id,Name,StatusText,Dot,Here});
         }
         bool CanInvite = false;
         const FString Status = App->StatusLine(CanInvite);
@@ -899,26 +919,39 @@ private:
         {
             auto& Items = Groups[Group];
             Items.Sort([](const FRow& A, const FRow& B){ return A.Name.Compare(B.Name, ESearchCase::IgnoreCase) < 0; });
-            const auto Heading = FString::Printf(TEXT("%s   %d"), Group ? TEXT("OFFLINE") : TEXT("ONLINE"), Items.Num());
-            Rows->AddSlot().Padding(0,10,0,6)[ SNew(STextBlock).Text(FText::FromString(Heading)).ColorAndOpacity(Tint) ];
-            for (const FRow& Row : Items)
+            for(const FRow& Row:Items)
             {
-                const bool Here = App->Room->AlreadyHere(Row.Id);
                 Rows->AddSlot().Padding(0,3)
                 [
                     SNew(SHorizontalBox)
-                    + SHorizontalBox::Slot().VAlign(VAlign_Center)
-                    [ SNew(STextBlock).Text(FText::FromString(Row.Name)).OverflowPolicy(ETextOverflowPolicy::Ellipsis) ]
-                    + SHorizontalBox::Slot().AutoWidth()
+                    + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(Outpost::SAvatar,Row.Color)]
+                    + SHorizontalBox::Slot().Padding(6,0).VAlign(VAlign_Center)
+                    [ SNew(SVerticalBox)
+                        + SVerticalBox::Slot().AutoHeight()
+                        [ SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold",11))
+                            .Text(FText::FromString(Row.Name)).OverflowPolicy(ETextOverflowPolicy::Ellipsis) ]
+                        + SVerticalBox::Slot().AutoHeight()
+                        [ SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Regular",10))
+                            .ColorAndOpacity(Row.Color).Text(FText::FromString(Row.Status)) ] ]
+                    + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
                     [
-                        SNew(SButton).IsEnabled(CanInvite && !Group && !Here)
-                        .Text(FText::FromString(Here ? TEXT("In squad") : Group ? TEXT("Offline") : IsHost() ? TEXT("Invite") : TEXT("Online")))
+                        SNew(Outpost::SEmber, true, Outpost::EFace::Action).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).HAlign(HAlign_Center).VAlign(VAlign_Center)
+                        .ContentPadding(FMargin(10,5))
+                        .Visibility(Group || Row.Here || !IsHost()?EVisibility::Collapsed:EVisibility::Visible)
+                        .IsEnabled_Lambda([this,Id=Row.Id](){
+                            if(!App.IsValid() || !App->Room || !SteamFriends() || App->Locked) return false;
+                            bool Available=false;
+                            App->StatusLine(Available);
+                            const auto Code=SteamFriends()->GetFriendPersonaState(Id);
+                            return Available && !App->Room->AlreadyHere(Id) && Code!=k_EPersonaStateOffline && Code!=k_EPersonaStateInvisible;
+                        })
                         .OnClicked_Lambda([this, Id = Row.Id]()
                         {
                             if (App.IsValid() && App->Room)
                                 Notice->SetText(FText::FromString(App->Room->SendInvite(Id)));
                             return FReply::Handled();
                         })
+                        [ SNew(STextBlock).Font(Outpost::Heading(11)).Text(FText::FromString(TEXT("INVITE"))) ]
                     ]
                 ];
             }

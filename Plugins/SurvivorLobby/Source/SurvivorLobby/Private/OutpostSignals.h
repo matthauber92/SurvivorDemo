@@ -102,7 +102,6 @@ public:
         }
 
         Stroke({{264,0},{232,60}},Red,3);
-        Stroke({{330,54},{452,54}},Red,2);
         Frame(18,161,258,369,Line,9);
         Stroke({{42,178},{49,185},{42,192},{35,185},{42,178}},Red,2);
         if (auto* HUD=Cast<ASquadHUD>(PC->GetHUD()); HUD && HUD->IsBrowsing())
@@ -110,11 +109,19 @@ public:
             Frame(1004,123,258,442,Line,9);
             Stroke({{1017,170},{1249,170}},Red,1.5f);
         }
-        Frame(24,643,347,54,Line,7);
+        Frame(24,643,290,54,Line,7);
         const bool Start=App->CanDeploy(PC.Get());
         const auto Edge=Start?Red:Line;
-        Frame(938,643,318,54,Edge,16);
-        for(float X:{1204.f,1214.f}) Stroke({{X,662},{X+6,670},{X,678}},Edge,3);
+        for(float D:{-1.f,1.f,0.f})
+        {
+            const float X=54+12*D,Y=668+FMath::Abs(D)*4;
+            const C Tone=D==0?White:Line;
+            Strip({{X-3,Y-10},{X+3,Y-10},{X-5,Y-7},{X+5,Y-7},{X-4,Y-2},{X+4,Y-2},{X-2,Y},{X+2,Y}},Tone);
+            Strip({{X-4,Y+2},{X+4,Y+2},{X-9,Y+6},{X+9,Y+6},{X-10,Y+11},{X+10,Y+11}},Tone);
+        }
+        if(auto* Me=PC->GetPlayerState<ASquadPlayer>(); Me && State->PlayerArray.Num()>1 && Me->Ready)
+            Stroke({{847,670},{853,676},{865,663}},White,3);
+        for(float X:{1203.f,1213.f}) Stroke({{X,662},{X+6,670},{X,678}},Edge,3);
         int W=0,H=0;
         PC->GetViewportSize(W,H);
         if (!W || !H) return Layer+3;
