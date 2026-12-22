@@ -1,0 +1,2457 @@
+{
+  "map": "/Game/Survivor/WorkshopAssets/Maps/Lvl_Wrokshop_Assets",
+  "mapCheck": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "approvedTransformsAndMeshPathsUnchanged": 23,
+  "originalHashes": {
+    "unchanged": 678,
+    "changed": [
+      "D:\\Unreal Engine\\GitHub\\SurvivorDemo\\Content\\Survivor\\WorkshopAssets\\Maps\\Lvl_Wrokshop_Assets.umap"
+    ]
+  },
+  "verified": [
+    {
+      "station": "E01",
+      "id": "TR14_WestQuay",
+      "title": "West Quay",
+      "xyz": [
+        1850.0,
+        -1030.0,
+        32
+      ],
+      "top": 32,
+      "plinth": [
+        132,
+        248
+      ],
+      "origin": [
+        1850,
+        -1030
+      ],
+      "tri": 2220,
+      "uv": 1,
+      "lod": 3,
+      "simple": 3,
+      "collision": "CTF_USE_DEFAULT",
+      "profile": "BlockAll",
+      "error_mm": 0.0001,
+      "bottom": 32.0,
+      "maps": 3,
+      "two_sided": false,
+      "worldCenter": [
+        1850.0,
+        -1030.0,
+        157.10000610351562
+      ],
+      "lods": [
+        2220,
+        1510,
+        910
+      ],
+      "normalsImported": true,
+      "fullUV": true,
+      "lm": true,
+      "colors": true
+    },
+    {
+      "station": "E02",
+      "id": "TR15_LastService",
+      "title": "Last service",
+      "xyz": [
+        1855.2799999713898,
+        -690.0,
+        145
+      ],
+      "top": 32,
+      "plinth": [
+        132,
+        248
+      ],
+      "origin": [
+        1850,
+        -690
+      ],
+      "tri": 1760,
+      "uv": 1,
+      "lod": 3,
+      "simple": 2,
+      "collision": "CTF_USE_DEFAULT",
+      "profile": "BlockAll",
+      "error_mm": 0.0,
+      "bottom": 107.7,
+      "maps": 3,
+      "two_sided": false,
+      "worldCenter": [
+        1849.7799999713898,
+        -690.0,
+        145.82500076293945
+      ],
+      "lods": [
+        1760,
+        1196,
+        722
+      ],
+      "normalsImported": true,
+      "fullUV": true,
+      "lm": true,
+      "colors": true
+    },
+    {
+      "station": "E03",
+      "id": "TR16_TheBeacon",
+      "title": "The Beacon",
+      "xyz": [
+        1855.3999997675419,
+        -350.0,
+        32
+      ],
+      "top": 32,
+      "plinth": [
+        132,
+        248
+      ],
+      "origin": [
+        1850,
+        -350
+      ],
+      "tri": 2756,
+      "uv": 1,
+      "lod": 3,
+      "simple": 2,
+      "collision": "CTF_USE_DEFAULT",
+      "profile": "BlockAll",
+      "error_mm": 0.0001,
+      "bottom": 32.0,
+      "maps": 3,
+      "two_sided": false,
+      "worldCenter": [
+        1850.0000001490116,
+        -350.0,
+        94.05000305175781
+      ],
+      "lods": [
+        2756,
+        1874,
+        1130
+      ],
+      "normalsImported": true,
+      "fullUV": true,
+      "lm": true,
+      "colors": true
+    },
+    {
+      "station": "E04",
+      "id": "MK17_GullCart",
+      "title": "Gull Market cart",
+      "xyz": [
+        1850.0000029802322,
+        352.5133639574051,
+        32
+      ],
+      "top": 32,
+      "plinth": [
+        132,
+        248
+      ],
+      "origin": [
+        1850,
+        350
+      ],
+      "tri": 8228,
+      "uv": 1,
+      "lod": 3,
+      "simple": 11,
+      "collision": "CTF_USE_DEFAULT",
+      "profile": "BlockAll",
+      "error_mm": 0.0002,
+      "bottom": 32.0,
+      "maps": 3,
+      "two_sided": false,
+      "worldCenter": [
+        1850.0000001192093,
+        350.0000010728836,
+        83.79999923706055
+      ],
+      "lods": [
+        8228,
+        5596,
+        3374
+      ],
+      "normalsImported": true,
+      "fullUV": true,
+      "lm": true,
+      "colors": true
+    },
+    {
+      "station": "E05",
+      "id": "PT20_PublicPhone",
+      "title": "Public phone",
+      "xyz": [
+        1865.4559998512268,
+        690.0,
+        132
+      ],
+      "top": 32,
+      "plinth": [
+        132,
+        248
+      ],
+      "origin": [
+        1850,
+        690
+      ],
+      "tri": 7022,
+      "uv": 1,
+      "lod": 3,
+      "simple": 4,
+      "collision": "CTF_USE_DEFAULT",
+      "profile": "BlockAll",
+      "error_mm": 0.0004,
+      "bottom": 75.65,
+      "maps": 3,
+      "two_sided": false,
+      "worldCenter": [
+        1849.355999469757,
+        690.0,
+        124.97617149353027
+      ],
+      "lods": [
+        7022,
+        4002,
+        1966
+      ],
+      "normalsImported": true,
+      "fullUV": true,
+      "lm": true,
+      "colors": true
+    },
+    {
+      "station": "E06",
+      "id": "SF35_TornAwning",
+      "title": "Torn shop awning",
+      "xyz": [
+        1909.135513305664,
+        1030.0,
+        310
+      ],
+      "top": 32,
+      "plinth": [
+        178,
+        326
+      ],
+      "origin": [
+        1850,
+        1030
+      ],
+      "tri": 5366,
+      "uv": 1,
+      "lod": 3,
+      "simple": 11,
+      "collision": "CTF_USE_DEFAULT",
+      "profile": "BlockAll",
+      "error_mm": 0.0001,
+      "bottom": 229.0,
+      "maps": 3,
+      "two_sided": true,
+      "worldCenter": [
+        1847.536018371582,
+        1030.0,
+        272.7999999523163
+      ],
+      "lods": [
+        5366,
+        3649,
+        2200
+      ],
+      "normalsImported": true,
+      "fullUV": true,
+      "lm": true,
+      "colors": true
+    },
+    {
+      "station": "F01",
+      "id": "AC23_Condenser",
+      "title": "Northwind condenser",
+      "xyz": [
+        2593.2080001831055,
+        -1035.8750003576279,
+        143
+      ],
+      "top": 32,
+      "plinth": [
+        132,
+        248
+      ],
+      "origin": [
+        2570,
+        -1030
+      ],
+      "tri": 8048,
+      "uv": 1,
+      "lod": 3,
+      "simple": 5,
+      "collision": "CTF_USE_DEFAULT",
+      "profile": "BlockAll",
+      "error_mm": 0.0,
+      "bottom": 96.0,
+      "maps": 3,
+      "two_sided": false,
+      "worldCenter": [
+        2569.033001039177,
+        -1029.9999984502792,
+        135.49999809265137
+      ],
+      "lods": [
+        8048,
+        4588,
+        2254
+      ],
+      "normalsImported": true,
+      "fullUV": true,
+      "lm": true,
+      "colors": true
+    },
+    {
+      "station": "F02",
+      "id": "QY26_DockPallet",
+      "title": "pallet",
+      "xyz": [
+        2570.0,
+        -690.0,
+        78
+      ],
+      "top": 78,
+      "plinth": [
+        132,
+        248
+      ],
+      "origin": [
+        2570,
+        -690
+      ],
+      "tri": 2496,
+      "uv": 1,
+      "lod": 3,
+      "simple": 13,
+      "collision": "CTF_USE_DEFAULT",
+      "profile": "BlockAll",
+      "error_mm": 0.0,
+      "bottom": 78.0,
+      "maps": 3,
+      "two_sided": false,
+      "worldCenter": [
+        2570.0,
+        -690.0,
+        85.2350001335144
+      ],
+      "lods": [
+        2496,
+        1422,
+        698
+      ],
+      "normalsImported": true,
+      "fullUV": true,
+      "lm": true,
+      "colors": true
+    },
+    {
+      "station": "F03",
+      "id": "SD33_StormInlet",
+      "title": "storm inlet",
+      "xyz": [
+        2595.975000858307,
+        -350.0,
+        78
+      ],
+      "top": 78,
+      "plinth": [
+        132,
+        248
+      ],
+      "origin": [
+        2570,
+        -350
+      ],
+      "tri": 3056,
+      "uv": 1,
+      "lod": 3,
+      "simple": 2,
+      "collision": "CTF_USE_DEFAULT",
+      "profile": "BlockAll",
+      "error_mm": 0.0,
+      "bottom": 78.0,
+      "maps": 3,
+      "two_sided": false,
+      "worldCenter": [
+        2570.000000476837,
+        -350.0,
+        87.17500019073486
+      ],
+      "lods": [
+        3056,
+        1742,
+        856
+      ],
+      "normalsImported": true,
+      "fullUV": true,
+      "lm": true,
+      "colors": true
+    },
+    {
+      "station": "F04",
+      "id": "PR31_ParkRailing",
+      "title": "Quayside park railing",
+      "xyz": [
+        2571.71811953187,
+        349.99999701976776,
+        32
+      ],
+      "top": 32,
+      "plinth": [
+        132,
+        248
+      ],
+      "origin": [
+        2570,
+        350
+      ],
+      "tri": 5148,
+      "uv": 1,
+      "lod": 3,
+      "simple": 18,
+      "collision": "CTF_USE_DEFAULT",
+      "profile": "BlockAll",
+      "error_mm": 0.0004,
+      "bottom": 32.0,
+      "maps": 3,
+      "two_sided": false,
+      "worldCenter": [
+        2569.999999910593,
+        349.99999701976776,
+        92.9000015258789
+      ],
+      "lods": [
+        5148,
+        3500,
+        2110
+      ],
+      "normalsImported": true,
+      "fullUV": true,
+      "lm": true,
+      "colors": true
+    },
+    {
+      "station": "F05",
+      "id": "HL28_HarbourLight",
+      "title": "harbour light",
+      "xyz": [
+        2570.0,
+        631.8749965727329,
+        32
+      ],
+      "top": 32,
+      "plinth": [
+        132,
+        248
+      ],
+      "origin": [
+        2570,
+        690
+      ],
+      "tri": 6720,
+      "uv": 1,
+      "lod": 3,
+      "simple": 4,
+      "collision": "CTF_USE_DEFAULT",
+      "profile": "BlockAll",
+      "error_mm": 0.0003,
+      "bottom": 25.5,
+      "maps": 3,
+      "two_sided": false,
+      "worldCenter": [
+        2570.0,
+        690.000002771616,
+        216.6964569091797
+      ],
+      "lods": [
+        6720,
+        4570,
+        2756
+      ],
+      "normalsImported": true,
+      "fullUV": true,
+      "lm": true,
+      "colors": true
+    },
+    {
+      "station": "F06",
+      "id": "BW27_PostBindweed",
+      "title": "Post bindweed",
+      "xyz": [
+        2570,
+        1030,
+        32
+      ],
+      "top": 32,
+      "plinth": [
+        132,
+        248
+      ],
+      "origin": [
+        2570,
+        1030
+      ],
+      "tri": 8440,
+      "uv": 1,
+      "lod": 3,
+      "simple": 0,
+      "collision": "CTF_USE_DEFAULT",
+      "profile": "NoCollision",
+      "error_mm": 0.0003,
+      "bottom": 28.55,
+      "maps": 3,
+      "two_sided": true,
+      "worldCenter": [
+        2572.0528087615967,
+        1029.0219240188599,
+        94.82401263713837
+      ],
+      "lods": [
+        8440,
+        6583,
+        4642
+      ],
+      "normalsImported": true,
+      "fullUV": true,
+      "lm": true,
+      "colors": true
+    },
+    {
+      "station": "G01",
+      "id": "DG16_StormSnag",
+      "title": "Storm-broken alder",
+      "xyz": [
+        3279.0865057706833,
+        -1024.7497636079788,
+        32
+      ],
+      "top": 32,
+      "plinth": [
+        178,
+        248
+      ],
+      "origin": [
+        3290,
+        -1030
+      ],
+      "tri": 7774,
+      "uv": 1,
+      "lod": 3,
+      "simple": 5,
+      "collision": "CTF_USE_DEFAULT",
+      "profile": "BlockAll",
+      "error_mm": 0.0005,
+      "bottom": 26.6,
+      "maps": 3,
+      "two_sided": false,
+      "worldCenter": [
+        3289.9999998807907,
+        -1030.0000001192093,
+        158.94126534461975
+      ],
+      "lods": [
+        7774,
+        4432,
+        2176
+      ],
+      "normalsImported": true,
+      "fullUV": true,
+      "lm": true,
+      "colors": true
+    },
+    {
+      "station": "G02",
+      "id": "DW24_NurseLog",
+      "title": "Mossy nurse log",
+      "xyz": [
+        3291.2817054986954,
+        -680.7634139060974,
+        32
+      ],
+      "top": 32,
+      "plinth": [
+        132,
+        306
+      ],
+      "origin": [
+        3290,
+        -690
+      ],
+      "tri": 5264,
+      "uv": 1,
+      "lod": 3,
+      "simple": 2,
+      "collision": "CTF_USE_DEFAULT",
+      "profile": "BlockAll",
+      "error_mm": 0.0005,
+      "bottom": 30.3,
+      "maps": 3,
+      "two_sided": false,
+      "worldCenter": [
+        3290.0000005960464,
+        -689.9999976158142,
+        61.24332654476166
+      ],
+      "lods": [
+        5264,
+        3000,
+        1474
+      ],
+      "normalsImported": true,
+      "fullUV": true,
+      "lm": true,
+      "colors": true
+    },
+    {
+      "station": "G03",
+      "id": "FN15_BacklotFern",
+      "title": "Backlot fern",
+      "xyz": [
+        3290.494822859764,
+        -354.55864667892456,
+        78
+      ],
+      "top": 78,
+      "plinth": [
+        132,
+        248
+      ],
+      "origin": [
+        3290,
+        -350
+      ],
+      "tri": 14712,
+      "uv": 1,
+      "lod": 3,
+      "simple": 0,
+      "collision": "CTF_USE_DEFAULT",
+      "profile": "NoCollision",
+      "error_mm": 0.0004,
+      "bottom": 76.3,
+      "maps": 3,
+      "two_sided": true,
+      "worldCenter": [
+        3290.000001311302,
+        -349.99999952316284,
+        104.85582959651947
+      ],
+      "lods": [
+        14712,
+        11475,
+        8092
+      ],
+      "normalsImported": true,
+      "fullUV": true,
+      "lm": true,
+      "colors": true
+    },
+    {
+      "station": "G04",
+      "id": "WT21_DitchCattails",
+      "title": "Ditch cattails",
+      "xyz": [
+        3285.082449913025,
+        344.3896323442459,
+        32
+      ],
+      "top": 32,
+      "plinth": [
+        178,
+        248
+      ],
+      "origin": [
+        3290,
+        350
+      ],
+      "tri": 7832,
+      "uv": 1,
+      "lod": 3,
+      "simple": 0,
+      "collision": "CTF_USE_DEFAULT",
+      "profile": "NoCollision",
+      "error_mm": 0.0003,
+      "bottom": 28.35,
+      "maps": 3,
+      "two_sided": true,
+      "worldCenter": [
+        3289.9999990463257,
+        349.999999165535,
+        120.33577680587769
+      ],
+      "lods": [
+        7832,
+        6109,
+        4307
+      ],
+      "normalsImported": true,
+      "fullUV": true,
+      "lm": true,
+      "colors": true
+    },
+    {
+      "station": "G05",
+      "id": "RS25_RoadSpruce",
+      "title": "Roadside spruce",
+      "xyz": [
+        3289.232628941536,
+        687.1777707338333,
+        32
+      ],
+      "top": 32,
+      "plinth": [
+        178,
+        248
+      ],
+      "origin": [
+        3290,
+        690
+      ],
+      "tri": 7692,
+      "uv": 1,
+      "lod": 3,
+      "simple": 0,
+      "collision": "CTF_USE_DEFAULT",
+      "profile": "NoCollision",
+      "error_mm": 0.0003,
+      "bottom": 27.4,
+      "maps": 3,
+      "two_sided": true,
+      "worldCenter": [
+        3290.0000010728836,
+        690.0000001192093,
+        115.60830235481262
+      ],
+      "lods": [
+        7692,
+        6000,
+        4231
+      ],
+      "normalsImported": true,
+      "fullUV": true,
+      "lm": true,
+      "colors": true
+    },
+    {
+      "station": "G06",
+      "id": "ER32_ErodedRoots",
+      "title": "Eroded bank roots",
+      "xyz": [
+        3290,
+        1030,
+        170
+      ],
+      "top": 32,
+      "plinth": [
+        178,
+        306
+      ],
+      "origin": [
+        3290,
+        1030
+      ],
+      "tri": 7728,
+      "uv": 1,
+      "lod": 3,
+      "simple": 1,
+      "collision": "CTF_USE_DEFAULT",
+      "profile": "BlockAll",
+      "error_mm": 0.0004,
+      "bottom": 52.19,
+      "maps": 3,
+      "two_sided": false,
+      "worldCenter": [
+        3315.921788215637,
+        1025.020107269287,
+        142.47498893737793
+      ],
+      "lods": [
+        7728,
+        4404,
+        2164
+      ],
+      "normalsImported": true,
+      "fullUV": true,
+      "lm": true,
+      "colors": true
+    },
+    {
+      "station": "H01",
+      "id": "LF19_GutterDrift",
+      "title": "Gutter drift",
+      "xyz": [
+        4032.1126034855843,
+        -1030.0,
+        78
+      ],
+      "top": 78,
+      "plinth": [
+        132,
+        248
+      ],
+      "origin": [
+        4010,
+        -1030
+      ],
+      "tri": 5628,
+      "uv": 1,
+      "lod": 3,
+      "simple": 0,
+      "collision": "CTF_USE_DEFAULT",
+      "profile": "NoCollision",
+      "error_mm": 0.0002,
+      "bottom": 78.0,
+      "maps": 3,
+      "two_sided": true,
+      "worldCenter": [
+        4009.999999344349,
+        -1030.0,
+        79.7827091217041
+      ],
+      "lods": [
+        5628,
+        4390,
+        3096
+      ],
+      "normalsImported": true,
+      "fullUV": true,
+      "lm": true,
+      "colors": true
+    },
+    {
+      "station": "H02",
+      "id": "DL29_SeamDandelion",
+      "title": "Seam dandelions",
+      "xyz": [
+        4009.074576050043,
+        -690.25465041399,
+        78
+      ],
+      "top": 78,
+      "plinth": [
+        132,
+        248
+      ],
+      "origin": [
+        4010,
+        -690
+      ],
+      "tri": 2732,
+      "uv": 1,
+      "lod": 3,
+      "simple": 0,
+      "collision": "CTF_USE_DEFAULT",
+      "profile": "NoCollision",
+      "error_mm": 0.0004,
+      "bottom": 76.6,
+      "maps": 3,
+      "two_sided": true,
+      "worldCenter": [
+        4009.9999996721745,
+        -690.0000002980232,
+        90.95877814292908
+      ],
+      "lods": [
+        2732,
+        2131,
+        1503
+      ],
+      "normalsImported": true,
+      "fullUV": true,
+      "lm": true,
+      "colors": true
+    },
+    {
+      "station": "H03",
+      "id": "HG30_FeralHedge",
+      "title": "Feral privet hedge",
+      "xyz": [
+        4010.250443816185,
+        -348.7280249595642,
+        32
+      ],
+      "top": 32,
+      "plinth": [
+        178,
+        306
+      ],
+      "origin": [
+        4010,
+        -350
+      ],
+      "tri": 6450,
+      "uv": 1,
+      "lod": 3,
+      "simple": 0,
+      "collision": "CTF_USE_DEFAULT",
+      "profile": "NoCollision",
+      "error_mm": 0.0003,
+      "bottom": 27.7,
+      "maps": 3,
+      "two_sided": true,
+      "worldCenter": [
+        4010.000001311302,
+        -350.0000014305115,
+        103.70471334457397
+      ],
+      "lods": [
+        6450,
+        5031,
+        3547
+      ],
+      "normalsImported": true,
+      "fullUV": true,
+      "lm": true,
+      "colors": true
+    },
+    {
+      "station": "H04",
+      "id": "VC18_CreeperSwag",
+      "title": "Autumn creeper span",
+      "xyz": [
+        4010,
+        350,
+        236
+      ],
+      "top": 32,
+      "plinth": [
+        132,
+        306
+      ],
+      "origin": [
+        4010,
+        350
+      ],
+      "tri": 13780,
+      "uv": 1,
+      "lod": 3,
+      "simple": 0,
+      "collision": "CTF_USE_DEFAULT",
+      "profile": "NoCollision",
+      "error_mm": 0.0005,
+      "bottom": 87.45,
+      "maps": 3,
+      "two_sided": true,
+      "worldCenter": [
+        4003.9332876205444,
+        346.1580505371094,
+        169.02529335021973
+      ],
+      "lods": [
+        13780,
+        10749,
+        7576
+      ],
+      "normalsImported": true,
+      "fullUV": true,
+      "lm": true,
+      "colors": true
+    },
+    {
+      "station": "H05",
+      "id": "BG22_WallBuddleia",
+      "title": "Wall buddleia",
+      "xyz": [
+        4043.8823652267456,
+        694.4683396816254,
+        106
+      ],
+      "top": 32,
+      "plinth": [
+        132,
+        248
+      ],
+      "origin": [
+        4010,
+        690
+      ],
+      "tri": 9496,
+      "uv": 1,
+      "lod": 3,
+      "simple": 0,
+      "collision": "CTF_USE_DEFAULT",
+      "profile": "NoCollision",
+      "error_mm": 0.0005,
+      "bottom": 74.38,
+      "maps": 3,
+      "two_sided": true,
+      "worldCenter": [
+        4010.0271586179733,
+        689.9999978542328,
+        142.7750587463379
+      ],
+      "lods": [
+        9496,
+        7406,
+        5223
+      ],
+      "normalsImported": true,
+      "fullUV": true,
+      "lm": true,
+      "colors": true
+    },
+    {
+      "station": "H06",
+      "id": "BI34_FanIvy",
+      "title": "Climbing ivy fan",
+      "xyz": [
+        4016.918756723404,
+        1040.2910816669464,
+        32
+      ],
+      "top": 32,
+      "plinth": [
+        132,
+        306
+      ],
+      "origin": [
+        4010,
+        1030
+      ],
+      "tri": 8850,
+      "uv": 1,
+      "lod": 3,
+      "simple": 0,
+      "collision": "CTF_USE_DEFAULT",
+      "profile": "NoCollision",
+      "error_mm": 0.0004,
+      "bottom": 26.42,
+      "maps": 3,
+      "two_sided": true,
+      "worldCenter": [
+        4009.8989804685116,
+        1029.9999973773956,
+        186.66087746620178
+      ],
+      "lods": [
+        8850,
+        6903,
+        4868
+      ],
+      "normalsImported": true,
+      "fullUV": true,
+      "lm": true,
+      "colors": true
+    }
+  ],
+  "trianglesByLOD": [
+    159198,
+    112262,
+    71875
+  ],
+  "collision": [
+    {
+      "name": "TR14_WestQuay",
+      "hit": [
+        true,
+        true,
+        true
+      ],
+      "openings": [
+        false,
+        false
+      ]
+    },
+    {
+      "name": "TR15_LastService",
+      "hit": [
+        true,
+        true,
+        true
+      ],
+      "openings": []
+    },
+    {
+      "name": "TR16_TheBeacon",
+      "hit": [
+        true,
+        true,
+        true
+      ],
+      "openings": []
+    },
+    {
+      "name": "MK17_GullCart",
+      "hit": [
+        true,
+        true,
+        true
+      ],
+      "openings": [
+        false,
+        false
+      ]
+    },
+    {
+      "name": "PT20_PublicPhone",
+      "hit": [
+        true,
+        true,
+        true
+      ],
+      "openings": [
+        false,
+        false
+      ]
+    },
+    {
+      "name": "SF35_TornAwning",
+      "hit": [
+        true,
+        true,
+        true
+      ],
+      "openings": [
+        false,
+        false
+      ]
+    },
+    {
+      "name": "AC23_Condenser",
+      "hit": [
+        true,
+        true,
+        true
+      ],
+      "openings": []
+    },
+    {
+      "name": "QY26_DockPallet",
+      "hit": [
+        true,
+        true,
+        true
+      ],
+      "openings": [
+        false,
+        false
+      ]
+    },
+    {
+      "name": "SD33_StormInlet",
+      "hit": [
+        true,
+        true,
+        true
+      ],
+      "openings": []
+    },
+    {
+      "name": "PR31_ParkRailing",
+      "hit": [
+        true,
+        true,
+        true
+      ],
+      "openings": [
+        false,
+        false
+      ]
+    },
+    {
+      "name": "HL28_HarbourLight",
+      "hit": [
+        true,
+        true,
+        true
+      ],
+      "openings": [
+        false,
+        false
+      ]
+    },
+    {
+      "name": "BW27_PostBindweed",
+      "hit": [
+        false,
+        false,
+        false
+      ],
+      "openings": []
+    },
+    {
+      "name": "DG16_StormSnag",
+      "hit": [
+        true,
+        true,
+        true
+      ],
+      "openings": []
+    },
+    {
+      "name": "DW24_NurseLog",
+      "hit": [
+        true,
+        true,
+        true
+      ],
+      "openings": []
+    },
+    {
+      "name": "FN15_BacklotFern",
+      "hit": [
+        false,
+        false,
+        false
+      ],
+      "openings": []
+    },
+    {
+      "name": "WT21_DitchCattails",
+      "hit": [
+        false,
+        false,
+        false
+      ],
+      "openings": []
+    },
+    {
+      "name": "RS25_RoadSpruce",
+      "hit": [
+        false,
+        false,
+        false
+      ],
+      "openings": []
+    },
+    {
+      "name": "ER32_ErodedRoots",
+      "hit": [
+        true,
+        true,
+        true
+      ],
+      "openings": []
+    },
+    {
+      "name": "LF19_GutterDrift",
+      "hit": [
+        false,
+        false,
+        false
+      ],
+      "openings": []
+    },
+    {
+      "name": "DL29_SeamDandelion",
+      "hit": [
+        false,
+        false,
+        false
+      ],
+      "openings": []
+    },
+    {
+      "name": "HG30_FeralHedge",
+      "hit": [
+        false,
+        false,
+        false
+      ],
+      "openings": []
+    },
+    {
+      "name": "VC18_CreeperSwag",
+      "hit": [
+        false,
+        false,
+        false
+      ],
+      "openings": []
+    },
+    {
+      "name": "BG22_WallBuddleia",
+      "hit": [
+        false,
+        false,
+        false
+      ],
+      "openings": []
+    },
+    {
+      "name": "BI34_FanIvy",
+      "hit": [
+        false,
+        false,
+        false
+      ],
+      "openings": []
+    }
+  ],
+  "pie": {
+    "route": [
+      [
+        1370,
+        0
+      ],
+      [
+        1490,
+        0
+      ],
+      [
+        1490,
+        -1050
+      ],
+      [
+        1490,
+        1050
+      ],
+      [
+        1490,
+        0
+      ],
+      [
+        2210,
+        0
+      ],
+      [
+        2210,
+        1050
+      ],
+      [
+        2210,
+        -1050
+      ],
+      [
+        2210,
+        0
+      ],
+      [
+        2930,
+        0
+      ],
+      [
+        2930,
+        -1050
+      ],
+      [
+        2930,
+        1050
+      ],
+      [
+        2930,
+        0
+      ],
+      [
+        3650,
+        0
+      ],
+      [
+        3650,
+        1050
+      ],
+      [
+        3650,
+        -1050
+      ],
+      [
+        3650,
+        0
+      ],
+      [
+        4390,
+        0
+      ],
+      [
+        1370,
+        0
+      ],
+      [
+        -1450,
+        0
+      ]
+    ],
+    "reached": [
+      [
+        0,
+        15.7,
+        1364,
+        0
+      ],
+      [
+        1,
+        16.7,
+        1450,
+        0
+      ],
+      [
+        2,
+        23.0,
+        1490,
+        -1042
+      ],
+      [
+        3,
+        35.0,
+        1490,
+        1022
+      ],
+      [
+        4,
+        41.0,
+        1490,
+        38
+      ],
+      [
+        5,
+        45.0,
+        2174,
+        2
+      ],
+      [
+        6,
+        51.3,
+        2210,
+        1043
+      ],
+      [
+        7,
+        63.3,
+        2210,
+        -1021
+      ],
+      [
+        8,
+        69.3,
+        2210,
+        -37
+      ],
+      [
+        9,
+        73.3,
+        2894,
+        -2
+      ],
+      [
+        10,
+        79.7,
+        2930,
+        -1043
+      ],
+      [
+        11,
+        91.7,
+        2930,
+        1021
+      ],
+      [
+        12,
+        97.7,
+        2930,
+        37
+      ],
+      [
+        13,
+        101.7,
+        3614,
+        2
+      ],
+      [
+        14,
+        108.0,
+        3650,
+        1043
+      ],
+      [
+        15,
+        120.0,
+        3650,
+        -1021
+      ],
+      [
+        16,
+        126.0,
+        3650,
+        -37
+      ],
+      [
+        17,
+        130.3,
+        4391,
+        0
+      ],
+      [
+        18,
+        150.7,
+        1395,
+        0
+      ],
+      [
+        19,
+        169.7,
+        -1405,
+        0
+      ]
+    ],
+    "complete": true,
+    "spawn": [
+      -1450.0,
+      0.0,
+      88.15000200271606
+    ],
+    "pawn": "BP_InteriorSurvivor_C",
+    "capsule": 30.0,
+    "z_range": [
+      88.15000200271606,
+      88.15000200271606
+    ],
+    "travel_m": 279.2
+  },
+  "kritaLayers": {
+    "TR14_WestQuay": 13,
+    "TR15_LastService": 14,
+    "TR16_TheBeacon": 13,
+    "FN15_BacklotFern": 15,
+    "DG16_StormSnag": 15,
+    "MK17_GullCart": 16,
+    "VC18_CreeperSwag": 15,
+    "LF19_GutterDrift": 15,
+    "PT20_PublicPhone": 15,
+    "WT21_DitchCattails": 15,
+    "BG22_WallBuddleia": 15,
+    "AC23_Condenser": 15,
+    "DW24_NurseLog": 15,
+    "RS25_RoadSpruce": 15,
+    "QY26_DockPallet": 15,
+    "BW27_PostBindweed": 15,
+    "HL28_HarbourLight": 15,
+    "DL29_SeamDandelion": 15,
+    "HG30_FeralHedge": 15,
+    "PR31_ParkRailing": 15,
+    "ER32_ErodedRoots": 15,
+    "SD33_StormInlet": 15,
+    "BI34_FanIvy": 15,
+    "SF35_TornAwning": 15
+  },
+  "maskCutoff": {
+    "RS25_RoadSpruce": 0.44999998807907104,
+    "DL29_SeamDandelion": 0.44999998807907104,
+    "HG30_FeralHedge": 0.44999998807907104,
+    "BI34_FanIvy": 0.44999998807907104
+  },
+  "topology": {
+    "TR14_WestQuay": {
+      "before": {
+        "tris": 2220,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 0.0,
+        "stretch16": 0.0,
+        "density": 996.25,
+        "uvarea": 1.134,
+        "opposed": []
+      },
+      "after": {
+        "tris": 2220,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 0.0,
+        "stretch16": 0.0,
+        "density": 996.25,
+        "uvarea": 1.134,
+        "opposed": []
+      }
+    },
+    "TR15_LastService": {
+      "before": {
+        "tris": 1760,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 0.0,
+        "stretch16": 0.0,
+        "density": 876.46,
+        "uvarea": 1.179,
+        "opposed": []
+      },
+      "after": {
+        "tris": 1760,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 0.0,
+        "stretch16": 0.0,
+        "density": 876.46,
+        "uvarea": 1.179,
+        "opposed": []
+      }
+    },
+    "TR16_TheBeacon": {
+      "before": {
+        "tris": 2756,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 0.0,
+        "stretch16": 0.0,
+        "density": 896.59,
+        "uvarea": 3.076,
+        "opposed": []
+      },
+      "after": {
+        "tris": 2756,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 0.0,
+        "stretch16": 0.0,
+        "density": 896.59,
+        "uvarea": 3.076,
+        "opposed": []
+      }
+    },
+    "FN15_BacklotFern": {
+      "before": {
+        "tris": 14712,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 6120,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 3.69,
+        "stretch16": 0.27,
+        "density": 12163.83,
+        "uvarea": 46.424,
+        "opposed": []
+      },
+      "after": {
+        "tris": 14712,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 6120,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 1.56,
+        "stretch16": 0.12,
+        "density": 12111.56,
+        "uvarea": 46.016,
+        "opposed": []
+      }
+    },
+    "DG16_StormSnag": {
+      "before": {
+        "tris": 7774,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 12.11,
+        "stretch16": 6.45,
+        "density": 1627.56,
+        "uvarea": 4.873,
+        "opposed": []
+      },
+      "after": {
+        "tris": 7774,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 3.8,
+        "stretch16": 1.68,
+        "density": 1331.31,
+        "uvarea": 3.261,
+        "opposed": []
+      }
+    },
+    "MK17_GullCart": {
+      "before": {
+        "tris": 8228,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 0.0,
+        "stretch16": 0.0,
+        "density": 1128.49,
+        "uvarea": 2.081,
+        "opposed": []
+      },
+      "after": {
+        "tris": 8228,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 0.0,
+        "stretch16": 0.0,
+        "density": 1128.49,
+        "uvarea": 2.081,
+        "opposed": []
+      }
+    },
+    "VC18_CreeperSwag": {
+      "before": {
+        "tris": 13780,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 4620,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 2.34,
+        "stretch16": 1.21,
+        "density": 5644.78,
+        "uvarea": 17.121,
+        "opposed": []
+      },
+      "after": {
+        "tris": 13780,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 4620,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 0.01,
+        "stretch16": 0.0,
+        "density": 5587.83,
+        "uvarea": 16.777,
+        "opposed": []
+      }
+    },
+    "LF19_GutterDrift": {
+      "before": {
+        "tris": 5628,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 3048,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 0.0,
+        "stretch16": 0.0,
+        "density": 3475.52,
+        "uvarea": 3.182,
+        "opposed": []
+      },
+      "after": {
+        "tris": 5628,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 3048,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 0.0,
+        "stretch16": 0.0,
+        "density": 3475.52,
+        "uvarea": 3.182,
+        "opposed": []
+      }
+    },
+    "PT20_PublicPhone": {
+      "before": {
+        "tris": 7022,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 0.17,
+        "stretch16": 0.0,
+        "density": 1198.82,
+        "uvarea": 1.706,
+        "opposed": []
+      },
+      "after": {
+        "tris": 7022,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 0.17,
+        "stretch16": 0.0,
+        "density": 1198.82,
+        "uvarea": 1.706,
+        "opposed": []
+      }
+    },
+    "WT21_DitchCattails": {
+      "before": {
+        "tris": 7832,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 2514,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 1.44,
+        "stretch16": 0.87,
+        "density": 2624.03,
+        "uvarea": 6.83,
+        "opposed": []
+      },
+      "after": {
+        "tris": 7832,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 2514,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 0.36,
+        "stretch16": 0.11,
+        "density": 2324.3,
+        "uvarea": 5.365,
+        "opposed": []
+      }
+    },
+    "BG22_WallBuddleia": {
+      "before": {
+        "tris": 9496,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 2676,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 3.08,
+        "stretch16": 0.12,
+        "density": 6272.42,
+        "uvarea": 24.833,
+        "opposed": []
+      },
+      "after": {
+        "tris": 9496,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 2676,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 0.01,
+        "stretch16": 0.0,
+        "density": 5294.82,
+        "uvarea": 17.726,
+        "opposed": []
+      }
+    },
+    "AC23_Condenser": {
+      "before": {
+        "tris": 8048,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 2.02,
+        "stretch16": 1.46,
+        "density": 1379.5,
+        "uvarea": 2.792,
+        "opposed": []
+      },
+      "after": {
+        "tris": 8048,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 2.02,
+        "stretch16": 1.46,
+        "density": 1379.5,
+        "uvarea": 2.792,
+        "opposed": []
+      }
+    },
+    "DW24_NurseLog": {
+      "before": {
+        "tris": 5264,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 0.07,
+        "stretch16": 0.0,
+        "density": 1704.2,
+        "uvarea": 4.302,
+        "opposed": []
+      },
+      "after": {
+        "tris": 5264,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 0.07,
+        "stretch16": 0.0,
+        "density": 1704.2,
+        "uvarea": 4.302,
+        "opposed": []
+      }
+    },
+    "RS25_RoadSpruce": {
+      "before": {
+        "tris": 7692,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 5096,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 0.2,
+        "stretch16": 0.03,
+        "density": 5512.48,
+        "uvarea": 132.444,
+        "opposed": []
+      },
+      "after": {
+        "tris": 7692,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 5096,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 0.03,
+        "stretch16": 0.0,
+        "density": 5482.48,
+        "uvarea": 131.006,
+        "opposed": []
+      }
+    },
+    "QY26_DockPallet": {
+      "before": {
+        "tris": 2496,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 0.0,
+        "stretch16": 0.0,
+        "density": 1350.18,
+        "uvarea": 1.867,
+        "opposed": []
+      },
+      "after": {
+        "tris": 2496,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 0.0,
+        "stretch16": 0.0,
+        "density": 1350.18,
+        "uvarea": 1.867,
+        "opposed": []
+      }
+    },
+    "BW27_PostBindweed": {
+      "before": {
+        "tris": 8440,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 1180,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 13.72,
+        "stretch16": 10.79,
+        "density": 4787.63,
+        "uvarea": 6.548,
+        "opposed": []
+      },
+      "after": {
+        "tris": 8440,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 1180,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 0.0,
+        "stretch16": 0.0,
+        "density": 4759.72,
+        "uvarea": 6.472,
+        "opposed": []
+      }
+    },
+    "HL28_HarbourLight": {
+      "before": {
+        "tris": 6720,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 9.28,
+        "stretch16": 4.61,
+        "density": 1972.88,
+        "uvarea": 4.583,
+        "opposed": []
+      },
+      "after": {
+        "tris": 6720,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 0.0,
+        "stretch16": 0.0,
+        "density": 1715.01,
+        "uvarea": 3.463,
+        "opposed": []
+      }
+    },
+    "DL29_SeamDandelion": {
+      "before": {
+        "tris": 2732,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 1128,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 2.07,
+        "stretch16": 1.25,
+        "density": 9822.32,
+        "uvarea": 10.844,
+        "opposed": []
+      },
+      "after": {
+        "tris": 2732,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 1128,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 0.0,
+        "stretch16": 0.0,
+        "density": 9609.68,
+        "uvarea": 10.39,
+        "opposed": []
+      }
+    },
+    "HG30_FeralHedge": {
+      "before": {
+        "tris": 6450,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 3464,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 0.24,
+        "stretch16": 0.02,
+        "density": 3420.18,
+        "uvarea": 67.195,
+        "opposed": []
+      },
+      "after": {
+        "tris": 6450,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 3464,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 0.05,
+        "stretch16": 0.0,
+        "density": 3410.24,
+        "uvarea": 66.767,
+        "opposed": []
+      }
+    },
+    "PR31_ParkRailing": {
+      "before": {
+        "tris": 5148,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 0.0,
+        "stretch16": 0.0,
+        "density": 1803.54,
+        "uvarea": 5.083,
+        "opposed": []
+      },
+      "after": {
+        "tris": 5148,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 0.0,
+        "stretch16": 0.0,
+        "density": 1779.66,
+        "uvarea": 4.949,
+        "opposed": []
+      }
+    },
+    "ER32_ErodedRoots": {
+      "before": {
+        "tris": 7728,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 5.74,
+        "stretch16": 0.73,
+        "density": 3449.85,
+        "uvarea": 16.906,
+        "opposed": []
+      },
+      "after": {
+        "tris": 7728,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 1.24,
+        "stretch16": 0.26,
+        "density": 3213.28,
+        "uvarea": 14.667,
+        "opposed": []
+      }
+    },
+    "SD33_StormInlet": {
+      "before": {
+        "tris": 3056,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 0.0,
+        "stretch16": 0.0,
+        "density": 936.55,
+        "uvarea": 1.14,
+        "opposed": []
+      },
+      "after": {
+        "tris": 3056,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 0,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 0.0,
+        "stretch16": 0.0,
+        "density": 936.55,
+        "uvarea": 1.14,
+        "opposed": []
+      }
+    },
+    "BI34_FanIvy": {
+      "before": {
+        "tris": 8850,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 3288,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 1.06,
+        "stretch16": 0.19,
+        "density": 2889.36,
+        "uvarea": 46.278,
+        "opposed": []
+      },
+      "after": {
+        "tris": 8850,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 3288,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 0.03,
+        "stretch16": 0.0,
+        "density": 2884.84,
+        "uvarea": 46.134,
+        "opposed": []
+      }
+    },
+    "SF35_TornAwning": {
+      "before": {
+        "tris": 5366,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 276,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 0.0,
+        "stretch16": 0.0,
+        "density": 506.81,
+        "uvarea": 1.078,
+        "opposed": []
+      },
+      "after": {
+        "tris": 5366,
+        "degenerate": 0,
+        "collapsed": 0,
+        "uv_out": 0,
+        "boundary": 276,
+        "nonmanifold": 0,
+        "winding": 0,
+        "duplicate": 0,
+        "normalOpposed": 0,
+        "badTangents": 0,
+        "verified": 0,
+        "stretch8": 0.0,
+        "stretch16": 0.0,
+        "density": 506.81,
+        "uvarea": 1.078,
+        "opposed": []
+      }
+    }
+  }
+}
