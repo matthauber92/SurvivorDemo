@@ -106,10 +106,6 @@ void FOutpostAudio::ShowPause(bool Confirm)
     }
     else
     {
-        At(66,124,44,55,Text(TEXT("//"),31,C(.43f,.026f,.019f)));
-        auto Title=Heading(40);
-        Title.LetterSpacing=108;
-        At(110,113,460,75,SNew(STextBlock).Font(Title).ColorAndOpacity(Paper).Text(FText::FromString(TEXT("GAME MENU"))));
         auto Row=[&](int Index,const TCHAR* Label,TFunction<void()> Click)
         {
             auto Button=SNew(SEmber,false,EFace::Menu)
