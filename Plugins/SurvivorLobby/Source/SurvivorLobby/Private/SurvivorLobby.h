@@ -20,6 +20,11 @@ public:
     void Initialize(FSubsystemCollectionBase& Collection) override;
     void Deinitialize() override;
     friend class SSquadFriends;
+    friend class ASquadVoice;
+    bool SteamAvailable() const { return Room.IsValid(); }
+    bool SquadConnected() const;
+    bool SettingsVisible() const;
+    void OpenSettings();
     FString StatusLine(bool& CanInvite) const;
     void LockSquad();
     bool Locked = false;
@@ -28,6 +33,14 @@ public:
 private:
     TSharedPtr<FPrivateRoom> Room;
     TSet<TWeakObjectPtr<USkeletalMeshComponent>> PresentationMeshes;
+    TSharedPtr<class FOutpostAudio> Audio;
+    TMap<TWeakObjectPtr<APlayerController>,TWeakObjectPtr<class ASquadVoice>> Endpoints;
+    void InitAudio();
+    void StopAudio();
+    void DisconnectAudio();
+    void VoiceTick(UWorld* World, ELevelTick Tick, float Delta);
+    FDelegateHandle InputRestoreHandle;
+    void RestoreMissionInput(UWorld* World, ELevelTick Tick, float Delta);
     void UpdateGuestPoses(UWorld* World, ELevelTick Tick, float Delta);
     void ReleasePoseClock(USkeletalMeshComponent* Mesh);
 };

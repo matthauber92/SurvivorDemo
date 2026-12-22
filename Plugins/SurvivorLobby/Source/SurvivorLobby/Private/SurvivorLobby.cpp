@@ -1,9 +1,12 @@
 #include "SurvivorLobby.h"
+#include "Modules/ModuleManager.h"
+#include "UObject/Package.h"
 #include "Animation/AnimSequence.h"
 #include "Engine/Canvas.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Animation/AnimInstance.h"
+#include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/GameViewportClient.h"
 #include "Framework/Application/SlateApplication.h"
@@ -142,6 +145,8 @@ public:
         else App.Message = TEXT("Waiting   /   Accept the host's Steam invite");
     }
 
+    bool Connected() const { return Lobby.IsValid(); }
+
     void Lock()
     {
         if (Lobby.IsValid() && IsHost()) SteamMatchmaking()->SetLobbyJoinable(Lobby, false);
@@ -208,6 +213,8 @@ public:
     }
 };
 
+bool USurvivorLobby::SquadConnected() const { return Room && Room->Connected(); }
+
 bool USurvivorLobby::ShouldCreateSubsystem(UObject* Outer) const
 {
     return !UE_BUILD_SHIPPING && FParse::Param(FCommandLine::Get(), TEXT("SurvivorLobby"));
@@ -216,6 +223,7 @@ bool USurvivorLobby::ShouldCreateSubsystem(UObject* Outer) const
 void USurvivorLobby::Initialize(FSubsystemCollectionBase& Collection)
 {
     Super::Initialize(Collection);
+    InputRestoreHandle = FWorldDelegates::OnWorldTickStart.AddUObject(this, &USurvivorLobby::RestoreMissionInput);
     if (IsHost()) FWorldDelegates::OnWorldTickStart.AddUObject(this, &USurvivorLobby::UpdateGuestPoses);
     if (LocalTest())
     {
@@ -233,6 +241,7 @@ void USurvivorLobby::Initialize(FSubsystemCollectionBase& Collection)
         Room = MakeShared<FPrivateRoom>(*this);
     else Message = TEXT("Steam unavailable   /   Check Steam login and restart");
 
+    InitAudio();
     FGameModeEvents::OnGameModePreLoginEvent().AddWeakLambda(this, [this](AGameModeBase* Mode, const FUniqueNetIdRepl& Id, FString& Error)
     {
         if (!Locked || !Mode || Mode->GetGameInstance() != GetGameInstance()) return;
@@ -241,6 +250,7 @@ void USurvivorLobby::Initialize(FSubsystemCollectionBase& Collection)
     GEngine->OnNetworkFailure().AddWeakLambda(this, [this](UWorld* World, UNetDriver*, ENetworkFailure::Type, const FString& Error)
     {
         if ((World && World != GetWorld()) || IsHost()) return;
+        DisconnectAudio();
         if (Room) Room->Leave();
         Message = Error.Contains(TEXT("Squad full")) ? TEXT("Squad full") : TEXT("Disconnected   /   Ask for another invite");
     });
@@ -254,6 +264,26 @@ void USurvivorLobby::ReleasePoseClock(USkeletalMeshComponent* Mesh)
     Mesh->EnableExternalTickRateControl(false);
     Mesh->EnableExternalUpdate(false);
     Mesh->bOnlyAllowAutonomousTickPose = true;
+}
+
+// Seamless travel may detach the lobby HUD from its controller before EndPlay.
+// Restore the shared viewport once, on the replacement local controller.
+void USurvivorLobby::RestoreMissionInput(UWorld* World, ELevelTick, float)
+{
+    if (!World || World != GetWorld() || !World->HasBegunPlay()) return;
+    auto* PC = World->GetFirstPlayerController();
+    if (!PC || !PC->IsLocalController() || PC->IsA<ASquadController>() ||
+        !PC->GetPawn() || !PC->GetPawn()->HasActorBegunPlay() || !World->GetGameViewport()) return;
+
+    const FString Package = World->GetOutermost()->GetName();
+    for (const auto& Route : Routes)
+    {
+        if (Package != Route.Map) continue;
+        FWorldDelegates::OnWorldTickStart.Remove(InputRestoreHandle);
+        PC->SetShowMouseCursor(false);
+        PC->SetInputMode(FInputModeGameOnly().SetConsumeCaptureMouseDown(false));
+        return;
+    }
 }
 
 void USurvivorLobby::UpdateGuestPoses(UWorld* World, ELevelTick Tick, float Delta)
@@ -289,6 +319,7 @@ void USurvivorLobby::UpdateGuestPoses(UWorld* World, ELevelTick Tick, float Delt
 
 void USurvivorLobby::Deinitialize()
 {
+    StopAudio();
     FGameModeEvents::OnGameModePreLoginEvent().RemoveAll(this);
     GEngine->OnNetworkFailure().RemoveAll(this);
     FWorldDelegates::OnWorldTickStart.RemoveAll(this);
@@ -466,7 +497,7 @@ void ASquadController::PlayerTick(float Delta)
     if (!IsLocalController()) return;
     auto* App = GetGameInstance()->GetSubsystem<USurvivorLobby>();
     auto* PS = GetPlayerState<ASquadPlayer>();
-    if (!App || App->Locked || !PS) return;
+    if (!App || App->Locked || App->SettingsVisible() || !PS) return;
     if (auto* LobbyHUD = Cast<ASquadHUD>(GetHUD()))
     {
         if (LobbyHUD->IsBrowsing() && WasInputKeyJustPressed(EKeys::Escape)) LobbyHUD->ToggleFriends();
@@ -555,13 +586,17 @@ public:
             .HAlign(HAlign_Center).VAlign(VAlign_Center)[Label(TEXT("LOBBY"),13,Ivory)]);
         Place(324,48,112,3,Bar(Red));
         int X = 456;
-        for (const TCHAR* Name : { TEXT("LOADOUT"), TEXT("CHARACTER"), TEXT("SETTINGS") })
+        for (const TCHAR* Name : { TEXT("LOADOUT"), TEXT("CHARACTER") })
         {
             Place(X,11,131,39,SNew(SButton).IsEnabled(false).IsFocusable(false)
                 .ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder"))
                 .HAlign(HAlign_Center).VAlign(VAlign_Center)[ Label(Name,12,Muted) ]);
             X += 142;
         }
+        Place(X,11,131,39,SNew(SButton).IsFocusable(false).HAlign(HAlign_Center)
+            .ButtonColorAndOpacity(FLinearColor(.11f,.062f,.043f))
+            .OnClicked_Lambda([this](){if(App.IsValid()) App->OpenSettings(); return FReply::Handled();})
+            [Label(TEXT("SETTINGS"),12,Gold)]);
         Place(324,60,910,24,SNew(STextBlock).ColorAndOpacity(Muted).OverflowPolicy(ETextOverflowPolicy::Ellipsis)
             .Font(FCoreStyle::GetDefaultFontStyle("Regular",11))
             .Text_Lambda([this](){
