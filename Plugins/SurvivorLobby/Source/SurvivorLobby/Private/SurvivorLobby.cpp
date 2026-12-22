@@ -1,4 +1,5 @@
 #include "SurvivorLobby.h"
+#include "Widgets/Layout/SBackgroundBlur.h"
 #include "Modules/ModuleManager.h"
 #include "UObject/Package.h"
 #include "Animation/AnimSequence.h"
@@ -11,10 +12,12 @@
 #include "Engine/GameViewportClient.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Widgets/Input/SButton.h"
+#include "OutpostChrome.h"
 #include "Widgets/Input/SSearchBox.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SScaleBox.h"
 #include "Widgets/Layout/SConstraintCanvas.h"
+#include "Widgets/Layout/SWidgetSwitcher.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/Images/SImage.h"
 #include "ImageUtils.h"
@@ -77,14 +80,15 @@ class FPrivateRoom
 {
     USurvivorLobby& App;
     CSteamID Lobby;
-    CSteamID ExpectedOwner;
+    CSteamID ExpectedOwner, Joining;
+    CCallback<FPrivateRoom,LobbyInvite_t> Incoming;
     CCallResult<FPrivateRoom, LobbyCreated_t> Created;
     CCallResult<FPrivateRoom, LobbyEnter_t> Entered;
     CCallback<FPrivateRoom, GameLobbyJoinRequested_t> Invited;
 
     bool Friend(CSteamID Id) const
     {
-        return Id.IsValid() && SteamFriends()->HasFriend(Id, k_EFriendFlagImmediate);
+        return Id.IsValid() && SteamFriends() && SteamFriends()->HasFriend(Id, k_EFriendFlagImmediate);
     }
 
     void CreateDone(LobbyCreated_t* Result, bool Failed)
@@ -104,40 +108,85 @@ class FPrivateRoom
         App.Message = TEXT("Private squad");
     }
 
+    void Receive(LobbyInvite_t* Invite)
+    {
+        if(!SteamUtils() || Invite->m_ulGameID!=SteamUtils()->GetAppID()) return;
+        Queue(CSteamID(Invite->m_ulSteamIDLobby),CSteamID(Invite->m_ulSteamIDUser));
+    }
+    void Queue(CSteamID Id,CSteamID Sender)
+    {
+        if(!Id.IsValid() || !Id.IsLobby() || Id==Lobby || Id==Joining || !Friend(Sender)) return;
+        const FString Name=UTF8_TO_TCHAR(SteamFriends()->GetFriendPersonaName(Sender));
+        App.Notify(TEXT("Steam invitation"),Name.IsEmpty()?FString(TEXT("Steam friend")):Name.Left(40),Id.ConvertToUint64(),Sender.ConvertToUint64());
+    }
     void Accept(GameLobbyJoinRequested_t* Invite)
     {
-        if (IsHost() || Lobby.IsValid() || Entered.IsActive() || !Friend(Invite->m_steamIDFriend)) return;
-        ExpectedOwner = Invite->m_steamIDFriend;
-        App.Message = TEXT("Joining squad...");
-        Entered.Set(SteamMatchmaking()->JoinLobby(Invite->m_steamIDLobby), this, &FPrivateRoom::JoinDone);
+        // An overlay acceptance may arrive in a mission. Only an idle guest may join immediately.
+        const auto Id=Invite->m_steamIDLobby;
+        const auto Sender=Invite->m_steamIDFriend;
+        Queue(Id,Sender);
+        if(!Hosting && App.AcceptAllowed())
+            for(auto& N:App.Notes)
+                if(N.Pending() && N.Lobby==Id.ConvertToUint64() && N.Sender==Sender.ConvertToUint64())
+                {
+                    App.AcceptInvite(N.Key);
+                    return;
+                }
     }
 
     void JoinDone(LobbyEnter_t* Result, bool Failed)
     {
-        if (Failed || Result->m_EChatRoomEnterResponse != k_EChatRoomEnterResponseSuccess)
+        const CSteamID Target=Joining;
+        Joining.Clear();
+        const bool EnteredOK=!Failed && Result && Result->m_EChatRoomEnterResponse==k_EChatRoomEnterResponseSuccess;
+        APlayerController* PC=App.GetGameInstance()->GetFirstLocalPlayerController();
+        const bool Valid=EnteredOK && Target.IsValid() && Result->m_ulSteamIDLobby==Target.ConvertToUint64() &&
+            SteamMatchmaking() && SteamMatchmaking()->GetLobbyOwner(Target)==ExpectedOwner && Friend(ExpectedOwner) &&
+            SteamMatchmaking()->GetLobbyMemberLimit(Target)==Capacity &&
+            FCStringAnsi::Strcmp(SteamMatchmaking()->GetLobbyData(Target,"survivor"),RoomTag)==0 &&
+            PC && PC->IsA<ASquadController>() && !PC->GetWorld()->IsInSeamlessTravel() && !App.Locked;
+        if(!Valid)
         {
-            App.Message = !Failed && Result->m_EChatRoomEnterResponse == k_EChatRoomEnterResponseFull
-                ? TEXT("Squad full") : TEXT("Invite unavailable");
+            if(EnteredOK && SteamMatchmaking()) SteamMatchmaking()->LeaveLobby(CSteamID(Result->m_ulSteamIDLobby));
+            App.Message=(!Failed && Result && Result->m_EChatRoomEnterResponse==k_EChatRoomEnterResponseFull)
+                ?TEXT("Squad full"):TEXT("Invitation unavailable or incompatible");
+            App.Notify(TEXT("Could not join"),App.Message);
             return;
         }
-        Lobby = CSteamID(Result->m_ulSteamIDLobby);
-        const CSteamID Owner = SteamMatchmaking()->GetLobbyOwner(Lobby);
-        APlayerController* PC = App.GetGameInstance()->GetFirstLocalPlayerController();
-        if (!PC || Owner != ExpectedOwner || !Friend(Owner) ||
-            FCStringAnsi::Strcmp(SteamMatchmaking()->GetLobbyData(Lobby, "survivor"), RoomTag) != 0)
+        if(Hosting)
         {
-            Leave();
-            App.Message = TEXT("Invalid squad invite");
-            return;
+            Lock();
+            if(Lobby.IsValid()) SteamMatchmaking()->LeaveLobby(Lobby);
+            Hosting=false;
         }
-        App.Message = TEXT("Joined squad");
-        PC->ClientTravel(FString::Printf(TEXT("steam.%llu:7777"), uint64(Owner.ConvertToUint64())), TRAVEL_Absolute);
+        Lobby=Target;
+        App.Message=TEXT("Connecting to squad...");
+        if(App.SettingsVisible()) App.CloseSettings();
+        PC->ClientTravel(FString::Printf(TEXT("steam.%llu:7777"),uint64(ExpectedOwner.ConvertToUint64())),TRAVEL_Absolute);
     }
 
 public:
-    explicit FPrivateRoom(USurvivorLobby& In) : App(In), Invited(this, &FPrivateRoom::Accept)
+    bool Available()
     {
-        if (IsHost())
+        return !Created.IsActive() && !Entered.IsActive() && !Joining.IsValid() && (Hosting || !Lobby.IsValid()) &&
+            SteamUser() && SteamUser()->BLoggedOn() && SteamFriends() && SteamMatchmaking();
+    }
+    bool Join(uint64 Target,uint64 Sender)
+    {
+        CSteamID Id(Target), Owner(Sender);
+        if(!Available() || !Id.IsValid() || !Id.IsLobby() || Id==Lobby || !Friend(Owner)) return false;
+        const auto Call=SteamMatchmaking()->JoinLobby(Id);
+        if(Call==k_uAPICallInvalid) return false;
+        Joining=Id;
+        ExpectedOwner=Owner;
+        App.Message=TEXT("Joining squad...");
+        Entered.Set(Call,this,&FPrivateRoom::JoinDone);
+        return true;
+    }
+    bool Hosting=IsHost();
+    explicit FPrivateRoom(USurvivorLobby& In) : App(In), Incoming(this,&FPrivateRoom::Receive), Invited(this, &FPrivateRoom::Accept)
+    {
+        if (Hosting)
         {
             App.Message = TEXT("Creating private squad...");
             Created.Set(SteamMatchmaking()->CreateLobby(k_ELobbyTypePrivate, Capacity), this, &FPrivateRoom::CreateDone);
@@ -149,11 +198,12 @@ public:
 
     void Lock()
     {
-        if (Lobby.IsValid() && IsHost()) SteamMatchmaking()->SetLobbyJoinable(Lobby, false);
+        if (Lobby.IsValid() && Hosting && SteamMatchmaking()) SteamMatchmaking()->SetLobbyJoinable(Lobby, false);
     }
 
     void Leave()
     {
+        Entered.Cancel(); Joining.Clear();
         if (Lobby.IsValid() && SteamMatchmaking()) SteamMatchmaking()->LeaveLobby(Lobby);
         Lobby.Clear();
     }
@@ -167,7 +217,7 @@ public:
         const FString Label = FString(TEXT("Steam signed in")) + TEXT("   /   ");
         if (App.Locked) return Label + App.Message;
         const FString Overlay = SteamUtils()->IsOverlayEnabled() ? TEXT("Overlay on") : TEXT("Overlay off");
-        if (!IsHost()) return Label + Overlay + TEXT("   /   ") + App.Message;
+        if (!Hosting) return Label + Overlay + TEXT("   /   ") + App.Message;
         if (!Lobby.IsValid()) return Label + App.Message;
         const auto* Driver = App.GetWorld()->GetNetDriver();
         if (App.GetWorld()->GetNetMode() != NM_ListenServer || !Driver ||
@@ -194,7 +244,8 @@ public:
         bool CanInvite = false;
         Status(CanInvite);
         if (!CanInvite || App.Locked) return TEXT("Invites unavailable. Check the squad status.");
-        if (!Friend(FriendId) || SteamFriends()->GetFriendPersonaState(FriendId) == k_EPersonaStateOffline)
+        if (!Friend(FriendId) || SteamFriends()->GetFriendPersonaState(FriendId) == k_EPersonaStateOffline ||
+            SteamFriends()->GetFriendPersonaState(FriendId)==k_EPersonaStateInvisible)
             return TEXT("Friend offline or unavailable. Refresh the list.");
         if (AlreadyHere(FriendId)) return TEXT("Already in your squad.");
         return SteamMatchmaking()->InviteUserToLobby(Lobby, FriendId)
@@ -203,7 +254,7 @@ public:
 
     bool Member(const FUniqueNetIdRepl& Id) const
     {
-        if (!IsHost() || !Lobby.IsValid() || !Id.IsValid() || Id.GetType() != FName("STEAM")) return false;
+        if (!Hosting || !Lobby.IsValid() || !Id.IsValid() || Id.GetType() != FName("STEAM")) return false;
         for (int32 I = 0; I < SteamMatchmaking()->GetNumLobbyMembers(Lobby); ++I)
         {
             const auto Peer = SteamMatchmaking()->GetLobbyMemberByIndex(Lobby, I);
@@ -212,6 +263,75 @@ public:
         return false;
     }
 };
+
+// Values live only for this game instance. Never replicate or log invite identifiers.
+void USurvivorLobby::Notify(FString Title,FString Detail,uint64 Lobby,uint64 Sender)
+{
+    if(Lobby && Notes.ContainsByPredicate([=](const FOutpostNote& N){return N.Lobby==Lobby;})) return;
+    Notes.Insert(FOutpostNote{NextNote++,MoveTemp(Title),MoveTemp(Detail),FPlatformTime::Seconds(),false,Lobby,Sender},0);
+    if(Notes.Num()>32) Notes.Pop();
+    ++Revision;
+}
+
+int32 USurvivorLobby::PendingInvites() const
+{
+    int32 N=0;
+    for(const auto& Note:Notes) if(Note.Pending()) ++N;
+    return N;
+}
+
+int32 USurvivorLobby::Unread() const
+{
+    int32 N=0;
+    for(const auto& Note:Notes) if(!Note.Pending() && !Note.Read) ++N;
+    return N;
+}
+
+void USurvivorLobby::UpdateInbox(APlayerController* PC)
+{
+    const double Now=FPlatformTime::Seconds();
+    for(auto& N:Notes)
+    {
+        if(!N.Pending() || Now-N.Created<300) continue;
+        N.Sender=N.Lobby=0;
+        N.Detail=TEXT("Invite expired. Ask for a new invitation.");
+        ++Revision;
+    }
+    UWorld* W=PC?PC->GetWorld():nullptr;
+    if(!W || W->IsInSeamlessTravel() || !W->GetGameState() || W==DepartingWorld.Get()) return;
+    const int32 Count=W->GetGameState()->PlayerArray.Num();
+    if(!Count) return;
+    if(Observed.Get()!=W)
+    {
+        Observed=W;
+        if(!PC->IsA<ASquadController>()) Notify(TEXT("Mission started"),MissionLabel());
+        else if(PC->GetNetMode()==NM_Client) Notify(TEXT("Squad joined"),TEXT("You are connected to the host."));
+    }
+    else if(LastCount!=Count && (!Locked || !PC->IsA<ASquadController>()))
+        Notify(Count>LastCount?TEXT("Player joined"):TEXT("Player left"),FString::Printf(TEXT("Squad   %d / 3"),Count));
+    LastCount=Count;
+}
+
+bool USurvivorLobby::AcceptAllowed() const
+{
+    const UWorld* W=GetWorld();
+    return Room && W && W!=DepartingWorld.Get() && !Locked && !W->IsInSeamlessTravel() &&
+        Cast<ASquadController>(W->GetFirstPlayerController()) && W->GetNetMode()!=NM_Client && Room->Available();
+}
+
+void USurvivorLobby::AcceptInvite(int32 Key,bool ConfirmHost)
+{
+    if(!AcceptAllowed() || (!ConfirmHost && GetWorld()->GetNetMode()==NM_ListenServer)) return;
+    for(auto& N:Notes)
+    {
+        if(N.Key!=Key || !N.Pending() || FPlatformTime::Seconds()-N.Created>=300) continue;
+        const bool Joining=Room->Join(N.Lobby,N.Sender);
+        N.Lobby=N.Sender=0;
+        N.Detail=Joining?TEXT("Join requested."):TEXT("Invite no longer available.");
+        ++Revision;
+        return;
+    }
+}
 
 bool USurvivorLobby::SquadConnected() const { return Room && Room->Connected(); }
 
@@ -223,7 +343,7 @@ bool USurvivorLobby::ShouldCreateSubsystem(UObject* Outer) const
 void USurvivorLobby::Initialize(FSubsystemCollectionBase& Collection)
 {
     Super::Initialize(Collection);
-    InputRestoreHandle = FWorldDelegates::OnWorldTickStart.AddUObject(this, &USurvivorLobby::RestoreMissionInput);
+    FWorldDelegates::OnWorldTickStart.AddUObject(this, &USurvivorLobby::RestoreMissionInput);
     if (IsHost()) FWorldDelegates::OnWorldTickStart.AddUObject(this, &USurvivorLobby::UpdateGuestPoses);
     if (LocalTest())
     {
@@ -244,15 +364,19 @@ void USurvivorLobby::Initialize(FSubsystemCollectionBase& Collection)
     InitAudio();
     FGameModeEvents::OnGameModePreLoginEvent().AddWeakLambda(this, [this](AGameModeBase* Mode, const FUniqueNetIdRepl& Id, FString& Error)
     {
-        if (!Locked || !Mode || Mode->GetGameInstance() != GetGameInstance()) return;
+        if(!Mode || Mode->GetGameInstance()!=GetGameInstance()) return;
+        if(!Locked && Mode->GetWorld()!=DepartingWorld.Get()) return;
         Error = TEXT("Squad already deployed");
     });
     GEngine->OnNetworkFailure().AddWeakLambda(this, [this](UWorld* World, UNetDriver*, ENetworkFailure::Type, const FString& Error)
     {
-        if ((World && World != GetWorld()) || IsHost()) return;
+        if ((World && World != GetWorld()) || (Room && Room->Hosting)) return;
         DisconnectAudio();
         if (Room) Room->Leave();
+        if(World && World==DepartingWorld.Get()) return;
+        Locked=false;
         Message = Error.Contains(TEXT("Squad full")) ? TEXT("Squad full") : TEXT("Disconnected   /   Ask for another invite");
+        Notify(TEXT("Squad connection"),Message);
     });
 }
 
@@ -270,7 +394,7 @@ void USurvivorLobby::ReleasePoseClock(USkeletalMeshComponent* Mesh)
 // Restore the shared viewport once, on the replacement local controller.
 void USurvivorLobby::RestoreMissionInput(UWorld* World, ELevelTick, float)
 {
-    if (!World || World != GetWorld() || !World->HasBegunPlay()) return;
+    if (!World || World != GetWorld() || World==RestoredWorld.Get() || !World->HasBegunPlay()) return;
     auto* PC = World->GetFirstPlayerController();
     if (!PC || !PC->IsLocalController() || PC->IsA<ASquadController>() ||
         !PC->GetPawn() || !PC->GetPawn()->HasActorBegunPlay() || !World->GetGameViewport()) return;
@@ -279,7 +403,7 @@ void USurvivorLobby::RestoreMissionInput(UWorld* World, ELevelTick, float)
     for (const auto& Route : Routes)
     {
         if (Package != Route.Map) continue;
-        FWorldDelegates::OnWorldTickStart.Remove(InputRestoreHandle);
+        RestoredWorld=World;
         PC->SetShowMouseCursor(false);
         PC->SetInputMode(FInputModeGameOnly().SetConsumeCaptureMouseDown(false));
         return;
@@ -341,6 +465,41 @@ bool USurvivorLobby::Admits(const FUniqueNetIdRepl& Id) const
     return LocalTest() || (Room && Room->Member(Id));
 }
 
+FString USurvivorLobby::MissionLabel() const
+{
+    const auto* World=GetWorld();
+    if(!World) return {};
+    const FString Package=World->GetOutermost()->GetName();
+    for(const auto& Route:Routes)
+        if(Package==Route.Map) return Route.Label;
+    return World->GetMapName();
+}
+
+void USurvivorLobby::LeaveMission(APlayerController* PC)
+{
+    UWorld* World=GetWorld();
+    if(!World || World==DepartingWorld.Get() || World->IsInSeamlessTravel() ||
+        !IsValid(PC) || !PC->IsLocalController() || PC->GetWorld()!=World || PC->IsA<ASquadController>()) return;
+    const bool Host=IsHost() && World->GetNetMode()==NM_ListenServer;
+    DepartingWorld=World;
+    DisconnectAudio();
+    Endpoints.Reset();
+    Locked=false;
+    if(Room)
+    {
+        Room->Leave();
+        // The old private lobby stays locked. A returning host creates a fresh one.
+        if(Host) Room=MakeShared<FPrivateRoom>(*this);
+        else Message=TEXT("Waiting   /   Accept a new Steam invite");
+    }
+    else if(LocalTest())
+        Message=Host?TEXT("Steam disabled   /   Local test only"):TEXT("Left mission   /   Relaunch Local Guest to reconnect");
+    // Absolute local travel detaches this client. Never use ServerTravel here:
+    // a host must end the old session rather than carry its peers into the new room.
+    UGameplayStatics::OpenLevel(World,TEXT("/Engine/Maps/Entry"),true,
+        Host?TEXT("listen?game=/Script/SurvivorLobby.SquadMode"):TEXT("game=/Script/SurvivorLobby.SquadMode"));
+}
+
 void USurvivorLobby::LockSquad()
 {
     Locked = true;
@@ -360,7 +519,7 @@ ASquadMode::ASquadMode()
 void ASquadMode::InitGame(const FString& Map, const FString& Options, FString& Error)
 {
     Super::InitGame(Map, Options, Error);
-    for (int32 Y : {0, -144, 144})
+    for (int32 Y : {OutpostSeatY(0), OutpostSeatY(1), OutpostSeatY(2)})
         Starts.Add(GetWorld()->SpawnActor<APlayerStart>(FVector(0,Y,0), FRotator(0,90,0)));
 }
 
@@ -423,6 +582,27 @@ static bool CanStart(const AGameStateBase* State)
         if (!Member || Member->Seat == INDEX_NONE || (State->PlayerArray.Num() > 1 && !Member->Ready)) return false;
     }
     return true;
+}
+
+bool USurvivorLobby::CanDeploy(APlayerController* PC) const
+{
+    return PC && IsHost() && PC->GetNetMode()==NM_ListenServer && PC->HasAuthority() &&
+        !Locked && CanStart(PC->GetWorld()->GetGameState());
+}
+
+FString USurvivorLobby::DisplayName(APlayerState* Player) const
+{
+    if (!Player) return {};
+    if (Room && SteamFriends() && Player->GetUniqueId().IsValid() && Player->GetUniqueId().GetType()==FName("STEAM"))
+    {
+        const CSteamID Id(FCString::Strtoui64(*Player->GetUniqueId().ToString(),nullptr,10));
+        if (Id.IsValid())
+        {
+            const char* Name=SteamFriends()->GetFriendPersonaName(Id);
+            if (Name && *Name && FCStringAnsi::Strcmp(Name,"[unknown]")!=0) return UTF8_TO_TCHAR(Name);
+        }
+    }
+    return Player->GetPlayerName();
 }
 
 void ASquadMode::TryStart(APlayerController* PC)
@@ -529,14 +709,19 @@ void ASquadStandIn::BeginPlay()
 {
     Super::BeginPlay();
     auto* Idle = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Characters/UEFN_Mannequin/Animations/Idle/M_Neutral_Stand_Idle_Loop.M_Neutral_Stand_Idle_Loop"));
-    CastChecked<USkeletalMeshComponent>(RootComponent)->PlayAnimation(Idle, true);
+    auto* Body=CastChecked<USkeletalMeshComponent>(RootComponent);
+    Body->PlayAnimation(Idle,true);
+    // Display the same base mesh and material as BP_InteriorSurvivor.
+    // Equipment belongs to the mission pawn, not this idle stand-in.
 }
 
 void ASquadStandIn::CalcCamera(float, FMinimalViewInfo& View)
 {
-    View.Location = FVector(-430,0,125);
+    View.Location = FVector(-413,0,125);
     View.Rotation = FRotator(-4,0,0);
     View.FOV = 65;
+    View.AspectRatio=16.f/9.f;
+    View.bConstrainAspectRatio=true;
     View.PostProcessBlendWeight = 1.f;
     auto& Post = View.PostProcessSettings;
     Post.bOverride_AutoExposureBias = true;
@@ -546,10 +731,6 @@ void ASquadStandIn::CalcCamera(float, FMinimalViewInfo& View)
 }
 
 // Only immediate friends from the running Steam client. IDs never leave memory.
-
-
-
-
 class SSquadFriends final : public SCompoundWidget
 {
 public:
@@ -562,11 +743,15 @@ public:
         PC = Owner;
         const bool Host = IsHost() && Owner->HasAuthority() && Owner->GetNetMode() == NM_ListenServer;
         const auto White = FCoreStyle::Get().GetBrush("WhiteBrush");
-        const FLinearColor Ink(.006f,.006f,.008f,.94f), Ivory(.94f,.87f,.77f), Muted(.54f,.51f,.47f);
+        const FLinearColor Ivory(.94f,.87f,.77f), Muted(.54f,.51f,.47f);
         auto Root = SNew(SConstraintCanvas);
-        auto Place = [&Root](float X,float Y,float Width,float Height,TSharedRef<SWidget> Item)
+        auto LobbyBody=SNew(SConstraintCanvas);
+        auto SettingsBody=SNew(SBox);
+        auto ViewingSettings=[this](){return App.IsValid() && App->SettingsVisible() && !App->InboxVisible();};
+        auto Place = [&Root,&LobbyBody](float X,float Y,float Width,float Height,TSharedRef<SWidget> Item)
         {
-            Root->AddSlot().Offset(FMargin(X,Y,Width,Height)).Alignment(FVector2D::ZeroVector)[ Item ];
+            const bool Header=Y<63;
+            (Header?Root:LobbyBody)->AddSlot().Offset(FMargin(X,Header?Y:Y-63,Width,Height)).Alignment(FVector2D::ZeroVector)[ Item ];
         };
         auto Bar = [White](FLinearColor Color)
         {
@@ -575,47 +760,69 @@ public:
         auto Label = [](const TCHAR* Name,int Size,FLinearColor Color)
         {
             return SNew(STextBlock).Text(FText::FromString(Name)).ColorAndOpacity(Color)
-                .Font(FCoreStyle::GetDefaultFontStyle("Bold",Size));
+                .Font(Outpost::Heading(Size));
         };
-        Place(0,0,1280,91,Bar(Ink));
-        Place(0,90,1280,1,Bar(Rule));
-        Place(24,13,4,58,Bar(Red));
-        Place(42,7,257,47,Label(TEXT("L A Z A R U S"),26,Ivory));
-        Place(44,53,270,25,Label(TEXT("P A R I S H   O U T P O S T"),10,Gold));
-        Place(324,11,112,39,SNew(SBorder).BorderImage(White).BorderBackgroundColor(FLinearColor(.13f,.023f,.019f))
-            .HAlign(HAlign_Center).VAlign(VAlign_Center)[Label(TEXT("LOBBY"),13,Ivory)]);
-        Place(324,48,112,3,Bar(Red));
-        int X = 456;
-        for (const TCHAR* Name : { TEXT("LOADOUT"), TEXT("CHARACTER") })
+        const auto* Flat=&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder");
+        auto Glass=[&](float Strength)
         {
-            Place(X,11,131,39,SNew(SButton).IsEnabled(false).IsFocusable(false)
-                .ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder"))
-                .HAlign(HAlign_Center).VAlign(VAlign_Center)[ Label(Name,12,Muted) ]);
-            X += 142;
-        }
-        Place(X,11,131,39,SNew(SButton).IsFocusable(false).HAlign(HAlign_Center)
-            .ButtonColorAndOpacity(FLinearColor(.11f,.062f,.043f))
-            .OnClicked_Lambda([this](){if(App.IsValid()) App->OpenSettings(); return FReply::Handled();})
-            [Label(TEXT("SETTINGS"),12,Gold)]);
-        Place(324,60,910,24,SNew(STextBlock).ColorAndOpacity(Muted).OverflowPolicy(ETextOverflowPolicy::Ellipsis)
-            .Font(FCoreStyle::GetDefaultFontStyle("Regular",11))
-            .Text_Lambda([this](){
-                bool CanInvite = false;
-                if (!App.IsValid()) return FText::GetEmpty();
-                return FText::FromString(App->StatusLine(CanInvite));
-            }));
-        Place(920,22,328,32,SNew(STextBlock).Justification(ETextJustify::Right).ColorAndOpacity(Gold)
-            .Font(FCoreStyle::GetDefaultFontStyle("Bold",14)).OverflowPolicy(ETextOverflowPolicy::Ellipsis)
-            .Text_Lambda([this](){
-                const auto* Member = Self();
-                if (!LocalTest() && App.IsValid() && App->Room && SteamUser() && SteamUser()->BLoggedOn() && SteamFriends())
-                    return FText::FromString(FString(UTF8_TO_TCHAR(SteamFriends()->GetPersonaName())).Left(28));
-                return FText::FromString(LocalTest() && Member ? Member->GetPlayerName().Left(18) : FString());
-            }));
-
-        Place(20,121,249,458,Bar(Ink));
-        Place(35,138,228,26,Label(Host ? TEXT("SELECT MAP") : TEXT("HOST'S MAP"),14,Ivory));
-        Place(35,169,219,1,Bar(Rule));
+            return SNew(SBackgroundBlur).BlurStrength(Strength).Padding(0)
+                [Bar(FLinearColor(.002f,.003f,.004f,.69f))];
+        };
+        Place(0,0,1280,63,Glass(6));
+        Place(0,62,1280,1,Bar(Rule));
+        Place(38,12,180,42,Label(TEXT("L A Z A R U S"),23,Ivory));
+        Place(211,13,48,40,Label(TEXT("//"),22,Red));
+        Place(237,15,1,34,Bar(Rule));
+        Place(345,15,1,34,Bar(Rule));
+        auto Tab=[&](int X,const TCHAR* Name,bool Settings)
+        {
+            Place(X,7,101,47,SNew(SButton).ButtonStyle(Flat).HAlign(HAlign_Center).VAlign(VAlign_Center)
+                .OnClicked_Lambda([this,SettingsBody,Settings](){
+                    if(!App.IsValid())return FReply::Handled();
+                    if(Settings && !App->SettingsVisible()) App->OpenSettings(SettingsBody);
+                    if(!Settings && App->SettingsVisible()){App->CloseSettings();if(Open())Refresh();}
+                    return FReply::Handled();
+                })[Label(Name,17,Ivory)]);
+            Place(X+14,52,73,2,SNew(SBox).Visibility_Lambda([ViewingSettings,Settings](){
+                return ViewingSettings()==Settings?EVisibility::HitTestInvisible:EVisibility::Collapsed;
+            })[Bar(Red)]);
+        };
+        Tab(241,TEXT("Lobby"),false);
+        Tab(352,TEXT("Settings"),true);
+        static const FSlateRoundedBoxBrush Badge(FLinearColor(.57f,.035f,.017f),10.f);
+        auto InboxButton=[&](int X,int Width,bool Invites)
+        {
+            auto Count=[this,Invites](){
+                return App.IsValid()?(Invites?App->PendingInvites():App->Unread()):0;
+            };
+            Place(X,6,Width,50,SNew(SButton).ButtonStyle(Flat).ContentPadding(0).HAlign(HAlign_Center).VAlign(VAlign_Center)
+                .IsEnabled_Lambda([ViewingSettings](){return !ViewingSettings();})
+                .OnClicked_Lambda([this,Invites](){if(App.IsValid())App->OpenInbox(Invites);return FReply::Handled();})
+                [SNew(SHorizontalBox)
+                    +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+                    [SNew(SBox).WidthOverride(48).HeightOverride(44)
+                        [SNew(SOverlay)
+                            +SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Center)
+                                [SNew(SInboxGlyph,Invites)]
+                            +SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(16,0,0,0)
+                                [SNew(SBox).MinDesiredWidth(20).HeightOverride(20)
+                                    .Visibility_Lambda([Count](){return Count()?EVisibility::HitTestInvisible:EVisibility::Collapsed;})
+                                    [SNew(SBorder).BorderImage(&Badge).Padding(FMargin(5,0)).HAlign(HAlign_Center).VAlign(VAlign_Center)
+                                        [SNew(STextBlock).Font(Outpost::Heading(11)).ColorAndOpacity(FLinearColor::White)
+                                            .Text_Lambda([Count](){return FText::AsNumber(Count());})]]]]]
+                    +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+                        [Label(Invites?TEXT("Invites"):TEXT("Notifications"),16,Ivory)]]);
+        };
+        InboxButton(748,190,false);
+        Place(944,14,1,35,Bar(Rule));
+        InboxButton(951,139,true);
+        Place(1096,14,1,35,Bar(Rule));
+        Place(1111,7,152,48,SNew(SButton).ButtonStyle(Flat).HAlign(HAlign_Center).VAlign(VAlign_Center)
+            .IsEnabled_Lambda([ViewingSettings](){return !ViewingSettings();})
+            .OnClicked_Lambda([this](){Toggle();return FReply::Handled();})[Label(TEXT("Friends    [F9]"),16,Ivory)]);
+        Place(20,125,290,467,Glass(6));
+        Place(40,140,234,30,Label(Host?TEXT("S E L E C T   L O C A T I O N"):TEXT("HOST'S LOCATION"),13,Ivory));
+        Place(36,171,257,1,Bar(Rule));
         for (uint8 I = 0; I < UE_ARRAY_COUNT(Routes); ++I)
         {
             const FString Path = FPaths::ProjectPluginsDir()/TEXT("SurvivorLobby/Resources") /
@@ -628,8 +835,8 @@ public:
                 Art[I].ImageSize = FVector2D(512,288);
             }
             auto Selected = [this,I](){ auto* S=State(); return S && uint8(S->Ballot)==I; };
-            Place(33,182+I*130,223,118,
-                SNew(SButton).ContentPadding(0).IsFocusable(false)
+            Place(36,183+I*133,258,121,
+                SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).ContentPadding(0).IsFocusable(false)
                 .HAlign(HAlign_Fill).VAlign(VAlign_Fill)
                 .Visibility(Host ? EVisibility::Visible : EVisibility::HitTestInvisible)
                 .ButtonColorAndOpacity_Lambda([Selected,this](){return Selected() ? Red : Rule;})
@@ -642,12 +849,12 @@ public:
                     .BorderBackgroundColor_Lambda([this,Selected](){return Selected() ? Red : Rule;})
                     [
                         SNew(SOverlay)
-                        + SOverlay::Slot()[ SNew(SImage).Image(&Art[I]).ColorAndOpacity_Lambda([Selected](){
-                            return Selected() ? FLinearColor::White : FLinearColor(.46f,.46f,.46f); }) ]
+                        + SOverlay::Slot()[ SNew(SScaleBox).Stretch(EStretch::ScaleToFill).Clipping(EWidgetClipping::ClipToBounds)[SNew(SImage).Image(&Art[I]).ColorAndOpacity_Lambda([Selected](){
+                            return Selected() ? FLinearColor(.66f,.59f,.52f) : FLinearColor(.25f,.28f,.33f); }) ] ]
                         + SOverlay::Slot().VAlign(VAlign_Bottom)
-                        [ SNew(SBorder).BorderImage(White).BorderBackgroundColor(Ink).Padding(10,8)
-                            [ Label(Routes[I].Label,12,Ivory) ] ]
-                        + SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top)
+                        [ SNew(SBorder).BorderImage(White).BorderBackgroundColor(FLinearColor(0,0,0,.74f)).Padding(9,5)
+                            [ Label(Routes[I].Label,15,Ivory) ] ]
+                        + SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom)
                         [
                             SNew(SBorder).Padding(6,3).BorderImage(White).BorderBackgroundColor(Red)
                             .Visibility_Lambda([Selected](){return Selected()?EVisibility::Visible:EVisibility::Collapsed;})
@@ -657,57 +864,74 @@ public:
                 ]);
         }
 
-        Place(0,616,1280,104,Bar(Ink));
-        Place(0,616,1280,1,Bar(Rule));
-        Place(30,638,313,30,SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold",15)).ColorAndOpacity(Ivory)
+        Place(0,650,1280,70,Glass(5));
+        Place(20,650,1240,1,Bar(Rule));
+        Place(73,671,224,34,SNew(STextBlock).Font(Outpost::Heading(17)).ColorAndOpacity(Ivory)
             .Text_Lambda([this](){
-                auto* S=State();
-                const TCHAR* Kind=LocalTest()?TEXT("LOCAL SQUAD"):TEXT("PRIVATE SQUAD");
-                return FText::FromString(FString::Printf(TEXT("%s    %d / 3"), Kind, S ? S->PlayerArray.Num() : 0));
+                const TCHAR* Kind=LocalTest()?TEXT("Local"):TEXT("Private");
+                return FText::FromString(FString::Printf(TEXT("%s    ·    %d/3"),Kind,State()?State()->PlayerArray.Num():0));
             }));
-        Place(30,672,530,25,SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Regular",12)).ColorAndOpacity(Gold)
+        Place(214,666,1,38,Bar(Rule));
+        Place(238,664,580,22,SNew(STextBlock).Font(Outpost::Heading(13)).ColorAndOpacity(Ivory)
             .Text_Lambda([this,Host](){
-                auto* S=State();
                 if (App.IsValid() && App->Locked) return FText::FromString(TEXT("Deploying..."));
-                if (!S || !PC.IsValid() || PC->GetNetMode()==NM_Standalone) return FText::FromString(TEXT("Waiting for a host"));
-                if (Host && S->PlayerArray.Num()==1) return FText::FromString(TEXT("Start solo or invite friends"));
-                if (!CanStart(S)) return FText::FromString(TEXT("Every player must be ready"));
-                return FText::FromString(Host ? TEXT("Everyone is ready") : TEXT("Waiting for host to start"));
+                if (!State() || !PC.IsValid() || PC->GetNetMode()==NM_Standalone) return FText::FromString(TEXT("Waiting for a host"));
+                if (Host && State()->PlayerArray.Num()==1) return FText::FromString(TEXT("Deploy solo or invite friends"));
+                if (!CanStart(State())) return FText::FromString(TEXT("Every player must be ready"));
+                return FText::FromString(Host ? TEXT("Squad ready") : TEXT("Waiting for host to deploy"));
             }));
-        Place(660,640,233,55,SNew(SButton).IsFocusable(false).HAlign(HAlign_Center).VAlign(VAlign_Center)
-            .Visibility_Lambda([this](){ return State() && State()->PlayerArray.Num()>1 ? EVisibility::Visible : EVisibility::Collapsed; })
-            .ButtonColorAndOpacity(FLinearColor(.11f,.085f,.063f))
-            .IsEnabled_Lambda([this](){return Self() && State() && PC->GetNetMode()!=NM_Standalone && App.IsValid() && !App->Locked;})
+        Place(238,686,548,24,SNew(STextBlock).ColorAndOpacity(Muted).OverflowPolicy(ETextOverflowPolicy::Ellipsis)
+            .Font(FCoreStyle::GetDefaultFontStyle("Regular",10))
+            .Text_Lambda([this](){bool Can=false;return App.IsValid()?FText::FromString(App->StatusLine(Can)):FText::GetEmpty();}));
+        Place(898,664,155,43,SNew(SButton).ButtonStyle(Flat).HAlign(HAlign_Center).VAlign(VAlign_Center)
+            .Visibility_Lambda([this](){return State() && State()->PlayerArray.Num()>1?EVisibility::Visible:EVisibility::Collapsed;})
+            .IsEnabled_Lambda([this](){return Self() && PC->GetNetMode()!=NM_Standalone && App.IsValid() && !App->Locked;})
             .OnClicked_Lambda([this](){
-                if (Self() && State()) PC->SetSquadReady(!Self()->Ready,State()->Ballot);
+                if(Self() && State())PC->SetSquadReady(!Self()->Ready,State()->Ballot);
                 return FReply::Handled();
-            })
-            [ SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold",14)).ColorAndOpacity(Ivory)
-              .Text_Lambda([this](){return FText::FromString(Self() && Self()->Ready ? TEXT("[R]   UNREADY") : TEXT("[R]   READY"));}) ]);
-        Place(911,635,343,65,SNew(SButton).HAlign(HAlign_Center).VAlign(VAlign_Center).IsFocusable(false)
-            .ButtonColorAndOpacity(FLinearColor(.89f,.045f,.032f))
-            .IsEnabled_Lambda([this,Host](){return Host && App.IsValid() && !App->Locked && CanStart(State());})
-            .OnClicked_Lambda([this,Host](){
-                if (Host && PC.IsValid()) PC->StartSquad();
-                return FReply::Handled();
-            })[ Label(TEXT("START MISSION"),18,Ivory) ]);
+            })[SNew(STextBlock).Font(Outpost::Heading(17)).Text_Lambda([this](){
+                return FText::FromString(Self() && Self()->Ready?TEXT("Unready"):TEXT("Ready"));
+            })]);
+        Place(1073,664,178,43,SNew(SButton).ButtonStyle(Flat).ContentPadding(0).HAlign(HAlign_Fill).VAlign(VAlign_Fill)
+            .IsEnabled_Lambda([this](){return App.IsValid() && App->CanDeploy(PC.Get());})
+            .OnClicked_Lambda([this,Host](){if(Host && PC.IsValid())PC->StartSquad();return FReply::Handled();})
+            [SNew(SBorder).BorderImage(White).HAlign(HAlign_Center).VAlign(VAlign_Center)
+                .BorderBackgroundColor_Lambda([this](){return App.IsValid() && App->CanDeploy(PC.Get())?
+                    FLinearColor(.52f,.035f,.017f):FLinearColor(.053f,.042f,.042f);})[Label(TEXT("Deploy"),18,Ivory)]]);
+        if(Host)
+            for(int32 Seat:{1,2})
+                Place(Seat==1?372:798,260,110,108,SNew(SButton).ButtonStyle(Flat).IsFocusable(false)
+                    .Visibility_Lambda([this,Seat](){
+                        bool Eligible=false;
+                        if(App.IsValid()) App->StatusLine(Eligible);
+                        if(!State() || !Eligible)return EVisibility::Collapsed;
+                        for(APlayerState* P:State()->PlayerArray)
+                            if(auto* M=Cast<ASquadPlayer>(P);M && M->Seat==Seat)return EVisibility::Collapsed;
+                        return EVisibility::Visible;
+                    })
+                    .OnClicked_Lambda([this](){
+                        if(!Open())Toggle();
+                        OfflineTab=false;
+                        Refresh();
+                        FSlateApplication::Get().SetKeyboardFocus(Search);
+                        return FReply::Handled();
+                    }));
         auto GroupButton = [this](bool Offline)
         {
-            return SNew(SButton).ContentPadding(FMargin(8,7)).HAlign(HAlign_Center)
-                .ButtonColorAndOpacity_Lambda([this,Offline](){ return OfflineTab == Offline ? FLinearColor(.31f,.035f,.026f) : FLinearColor(.049f,.043f,.042f); })
+            auto Selected=TAttribute<bool>::CreateLambda([this,Offline](){return OfflineTab==Offline;});
+            return SNew(Outpost::SEmber, Selected, Outpost::EFace::Tab).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).HAlign(HAlign_Center).VAlign(VAlign_Center).ContentPadding(FMargin(1,8))
                 .OnClicked_Lambda([this,Offline](){ OfflineTab = Offline; Refresh(); return FReply::Handled(); })
-                [ SNew(STextBlock).Text(FText::FromString(Offline ? TEXT("OFFLINE") : TEXT("ONLINE"))).ColorAndOpacity(FLinearColor::White) ];
+                [ SNew(STextBlock).Font(Outpost::Heading(12)).Text_Lambda([this,Offline](){
+                    const int N=Totals[Offline?1:0];
+                    const FString Title=Offline?TEXT("OFFLINE"):TEXT("ONLINE");
+                    return FText::FromString(N<0?Title:Title+FString::Printf(TEXT(" (%d)"),N));
+                }) ];
         };
 
-        Place(1001,121,259,458,SNew(SBox)
-            .Visibility_Lambda([this](){return Open() ? EVisibility::Collapsed : EVisibility::Visible;})
-            .VAlign(VAlign_Top)
-            [ SNew(SButton).IsFocusable(false).ContentPadding(FMargin(16,12)).ButtonColorAndOpacity(Ink)
-                .OnClicked_Lambda([this](){Toggle();return FReply::Handled();})
-                [ Label(TEXT("STEAM FRIENDS    [F9]"),12,Gold) ] ]);
-        Place(1001,121,259,458,
+        Place(963,98,301,520,SNew(SBox).Visibility_Lambda([this](){return Open()?EVisibility::HitTestInvisible:EVisibility::Collapsed;})[Glass(6)]);
+        Place(963,98,301,520,
             SAssignNew(Panel,SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush"))
-            .BorderBackgroundColor(Ink).Padding(12)
+            .BorderBackgroundColor(FLinearColor(0,0,0,.23f)).Padding(15)
             .Visibility(EVisibility::Visible)
             [
                 SNew(SBox).WidthOverride(256)
@@ -717,17 +941,17 @@ public:
                     [
                         SNew(SHorizontalBox)
                         + SHorizontalBox::Slot().VAlign(VAlign_Center)
-                        [ SNew(STextBlock).Text(FText::FromString(TEXT("FRIENDS"))).Font(FCoreStyle::GetDefaultFontStyle("Bold",12)).ColorAndOpacity(Tint) ]
+                        [ SNew(STextBlock).Text(FText::FromString(TEXT("STEAM FRIENDS"))).Font(Outpost::Heading(13)).ColorAndOpacity(Tint) ]
                         + SHorizontalBox::Slot().AutoWidth()
-                        [ SNew(SButton).ContentPadding(FMargin(5,3)).IsFocusable(false).Text(FText::FromString(TEXT("Refresh")))
-                          .OnClicked_Lambda([this](){ Refresh(); return FReply::Handled(); }) ]
+                        [ SNew(Outpost::SEmber, false, Outpost::EFace::Action).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).HAlign(HAlign_Center).VAlign(VAlign_Center).ContentPadding(FMargin(6,4))
+                          .OnClicked_Lambda([this](){ Refresh(); return FReply::Handled(); }) [Label(TEXT("REFRESH"),10,Ivory)] ]
                         + SHorizontalBox::Slot().AutoWidth().Padding(6,0,0,0)
-                        [ SNew(SButton).ContentPadding(FMargin(5,3)).IsFocusable(false).Text(FText::FromString(TEXT("X")))
-                          .OnClicked_Lambda([this](){ Toggle(); return FReply::Handled(); }) ]
+                        [ SNew(Outpost::SEmber, false, Outpost::EFace::Action).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).HAlign(HAlign_Center).VAlign(VAlign_Center).ContentPadding(FMargin(7,4))
+                          .OnClicked_Lambda([this](){ Toggle(); return FReply::Handled(); }) [Label(TEXT("X"),10,Ivory)] ]
                     ]
                     + SVerticalBox::Slot().AutoHeight()
                     [
-                        SAssignNew(Search,SSearchBox).HintText(FText::FromString(TEXT("Filter friends by name")))
+                        SAssignNew(Search,SSearchBox).HintText(FText::FromString(TEXT("Search friends")))
                         .OnTextChanged_Lambda([this](const FText& Value)
                         {
                             Filter = Value.ToString().TrimStartAndEnd();
@@ -744,8 +968,7 @@ public:
                     [ SNew(SBox)[ SAssignNew(Rows,SScrollBox) ] ]
                     + SVerticalBox::Slot().AutoHeight().Padding(0,8,0,0)
                     [
-                        SNew(SButton).IsFocusable(false).HAlign(HAlign_Center).ContentPadding(FMargin(8,7))
-                        .ButtonColorAndOpacity(FLinearColor(.29f,.052f,.032f))
+                        SNew(Outpost::SEmber, false, Outpost::EFace::Action).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).HAlign(HAlign_Center).VAlign(VAlign_Center).ContentPadding(FMargin(8,7))
                         .IsEnabled_Lambda([this](){ return CanAddSteamFriend(); })
                         .ToolTipText(FText::FromString(TEXT("Open Steam to add a friend by friend code. Requires the Steam overlay.")))
                         .OnClicked_Lambda([this](){
@@ -761,6 +984,12 @@ public:
                 ]
             ]);
 
+        Root->AddSlot().Offset(FMargin(0,63,1280,657)).Alignment(FVector2D::ZeroVector)
+        [
+            SNew(SWidgetSwitcher).WidgetIndex_Lambda([ViewingSettings](){return ViewingSettings()?1:0;})
+            +SWidgetSwitcher::Slot()[LobbyBody]
+            +SWidgetSwitcher::Slot()[SettingsBody]
+        ];
         ChildSlot
         [
             SNew(SScaleBox).Stretch(EStretch::ScaleToFit)
@@ -770,7 +999,7 @@ public:
     }
 
     bool Editing() const { return Search && (Search->HasKeyboardFocus() || Search->HasFocusedDescendants()); }
-    bool Open() const { return Panel && Panel->GetVisibility() == EVisibility::Visible; }
+    bool Open() const { return App.IsValid() && !App->SettingsVisible() && Panel && Panel->GetVisibility() == EVisibility::Visible; }
 
     void Toggle()
     {
@@ -803,12 +1032,13 @@ private:
     TSharedPtr<SScrollBox> Rows;
     TSharedPtr<STextBlock> Notice;
     bool OfflineTab = false;
+    int32 Totals[2]={-1,-1};
     FString Filter;
     TWeakObjectPtr<ASquadController> PC;
     TSharedPtr<SSearchBox> Search;
     TStrongObjectPtr<UTexture2D> Textures[3];
     FSlateBrush Art[3];
-    const FLinearColor Red{.68f,.036f,.022f}, Gold{.91f,.58f,.28f}, Rule{.18f,.125f,.088f}, Tint{.88f,.74f,.55f};
+    const FLinearColor Red{.76f,.023f,.013f}, Rule{.18f,.125f,.088f}, Tint{.85f,.85f,.85f};
     ASquadState* State() const { return PC.IsValid() ? PC->GetWorld()->GetGameState<ASquadState>() : nullptr; }
     ASquadPlayer* Self() const { return PC.IsValid() ? PC->GetPlayerState<ASquadPlayer>() : nullptr; }
 
@@ -821,6 +1051,7 @@ private:
     void Refresh()
     {
         Rows->ClearChildren();
+        Totals[0]=Totals[1]=-1;
         if (!App.IsValid() || !App->Room || !SteamUser() || !SteamUser()->BLoggedOn() || !SteamFriends())
         {
             Notice->SetText(FText::FromString(LocalTest() ? TEXT("Steam disabled. Use Steam Host or Guest to see friends.")
@@ -829,30 +1060,43 @@ private:
         }
         auto* Friends = SteamFriends();
         const int32 Count = Friends->GetFriendCount(k_EFriendFlagImmediate);
+        if(Count>=0) Totals[0]=Totals[1]=0;
         if (Count <= 0)
         {
             Notice->SetText(FText::FromString(Count < 0 ? TEXT("Steam is connecting. Refresh shortly.")
-                : TEXT("No Steam friends returned. Check Steam Friends and refresh.")));
+                : TEXT("No Steam friends yet.")));
             return;
         }
 
-        struct FRow { CSteamID Id; FString Name; };
+        struct FRow { CSteamID Id; FString Name, Status; FLinearColor Color; bool Here; };
         TArray<FRow> Groups[2];
         int32 Loading = 0;
         for (int32 I = 0; I < Count; ++I)
         {
             const CSteamID Id = Friends->GetFriendByIndex(I, k_EFriendFlagImmediate);
             if (!Id.IsValid() || !Friends->HasFriend(Id, k_EFriendFlagImmediate)) continue;
+            const auto StateCode=Friends->GetFriendPersonaState(Id);
+            const bool Offline=StateCode==k_EPersonaStateOffline || StateCode==k_EPersonaStateInvisible;
+            ++Totals[Offline ? 1 : 0];
             if (Friends->RequestUserInformation(Id, true)) { ++Loading; continue; }
             const FString Name = UTF8_TO_TCHAR(Friends->GetFriendPersonaName(Id));
             if (!Filter.IsEmpty() && !Name.Contains(Filter, ESearchCase::IgnoreCase)) continue;
-            const bool Offline = Friends->GetFriendPersonaState(Id) == k_EPersonaStateOffline;
-            Groups[Offline ? 1 : 0].Add(FRow{Id, Name});
+            const bool Here=App->Room->AlreadyHere(Id);
+            FriendGameInfo_t Game{};
+            const bool InGame=!Offline && Friends->GetFriendGamePlayed(Id,&Game) && Game.m_gameID.IsValid();
+            const bool Away=StateCode==k_EPersonaStateAway || StateCode==k_EPersonaStateSnooze;
+            const bool Busy=StateCode==k_EPersonaStateBusy;
+            const TCHAR* StatusText=Here?TEXT("In squad"):Offline?TEXT("Offline"):
+                InGame && Game.m_steamIDLobby.IsValid()?TEXT("In lobby"):InGame?TEXT("In game"):
+                Away?TEXT("Away"):Busy?TEXT("Busy"):TEXT("Online");
+            const auto Dot=Offline?FLinearColor(.36f,.35f,.34f):
+                (Away || Busy) && !InGame && !Here ? FLinearColor(.91f,.58f,.28f) : FLinearColor(.25f,.83f,.13f);
+            Groups[Offline ? 1 : 0].Add({Id,Name,StatusText,Dot,Here});
         }
         bool CanInvite = false;
         const FString Status = App->StatusLine(CanInvite);
         FString Hint = CanInvite ? TEXT("Choose an online friend to invite.") :
-            IsHost() ? Status : TEXT("Only the host can invite friends.");
+            App->Room->Hosting ? Status : TEXT("Only the host can invite friends.");
         if (OfflineTab) Hint = TEXT("Offline friends cannot be invited.");
         if (Groups[OfflineTab ? 1 : 0].IsEmpty()) Hint = !Filter.IsEmpty() ? TEXT("No matching friends.") :
             OfflineTab ? TEXT("No offline friends.") : TEXT("No friends online right now.");
@@ -862,26 +1106,43 @@ private:
         {
             auto& Items = Groups[Group];
             Items.Sort([](const FRow& A, const FRow& B){ return A.Name.Compare(B.Name, ESearchCase::IgnoreCase) < 0; });
-            const auto Heading = FString::Printf(TEXT("%s   %d"), Group ? TEXT("OFFLINE") : TEXT("ONLINE"), Items.Num());
-            Rows->AddSlot().Padding(0,10,0,6)[ SNew(STextBlock).Text(FText::FromString(Heading)).ColorAndOpacity(Tint) ];
-            for (const FRow& Row : Items)
+            for(const FRow& Row:Items)
             {
-                const bool Here = App->Room->AlreadyHere(Row.Id);
                 Rows->AddSlot().Padding(0,3)
                 [
                     SNew(SHorizontalBox)
-                    + SHorizontalBox::Slot().VAlign(VAlign_Center)
-                    [ SNew(STextBlock).Text(FText::FromString(Row.Name)).OverflowPolicy(ETextOverflowPolicy::Ellipsis) ]
-                    + SHorizontalBox::Slot().AutoWidth()
+                    + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(Outpost::SAvatar,Row.Color)]
+                    + SHorizontalBox::Slot().Padding(6,0).VAlign(VAlign_Center)
+                    [ SNew(SVerticalBox)
+                        + SVerticalBox::Slot().AutoHeight()
+                        [ SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold",11))
+                            .Text(FText::FromString(Row.Name)).OverflowPolicy(ETextOverflowPolicy::Ellipsis) ]
+                        + SVerticalBox::Slot().AutoHeight()
+                        [ SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Regular",10))
+                            .ColorAndOpacity(Row.Color).Text(FText::FromString(Row.Status)) ] ]
+                    + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
                     [
-                        SNew(SButton).IsEnabled(CanInvite && !Group && !Here)
-                        .Text(FText::FromString(Here ? TEXT("In squad") : Group ? TEXT("Offline") : IsHost() ? TEXT("Invite") : TEXT("Online")))
+                        SNew(Outpost::SEmber, true, Outpost::EFace::Action).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).HAlign(HAlign_Center).VAlign(VAlign_Center)
+                        .ContentPadding(FMargin(10,5))
+                        .Visibility(Group || Row.Here || !App->Room->Hosting?EVisibility::Collapsed:EVisibility::Visible)
+                        .IsEnabled_Lambda([this,Id=Row.Id](){
+                            if(!App.IsValid() || !App->Room || !SteamFriends() || App->Locked) return false;
+                            bool Available=false;
+                            App->StatusLine(Available);
+                            const auto Code=SteamFriends()->GetFriendPersonaState(Id);
+                            return Available && !App->Room->AlreadyHere(Id) && Code!=k_EPersonaStateOffline && Code!=k_EPersonaStateInvisible;
+                        })
                         .OnClicked_Lambda([this, Id = Row.Id]()
                         {
                             if (App.IsValid() && App->Room)
-                                Notice->SetText(FText::FromString(App->Room->SendInvite(Id)));
+                                {
+                                    const FString Result=App->Room->SendInvite(Id);
+                                    Notice->SetText(FText::FromString(Result));
+                                    App->Notify(TEXT("Squad invite"),Result);
+                                }
                             return FReply::Handled();
                         })
+                        [ SNew(STextBlock).Font(Outpost::Heading(11)).Text(FText::FromString(TEXT("INVITE"))) ]
                     ]
                 ];
             }
@@ -969,6 +1230,10 @@ void ASquadHUD::BeginPlay()
                 if (GetNameSafe(Mesh->GetMaterial(I)).Contains(TEXT("Grid"))) Mesh->SetMaterial(I, Slate);
         Mesh->SetWorldScale3D(FVector(Scale));
     };
+    for(int I=-9;I<=9;++I)
+        Block({515,I*10.,93},{.025,.025,1.85});
+    Block({515,0,162},{.04,1.88,.05});
+    Block({515,0,57},{.04,1.88,.05});
     FRandomStream Forest(318);
     for (int I=0; I<24; ++I)
         StreetProp(I%2 ? TEXT("SM_pine_beach_01_A") : TEXT("SM_pine_beach_03_A"),
@@ -988,7 +1253,9 @@ void ASquadHUD::BeginPlay()
         Light->SetIntensity(Intensity);
         return Light;
     };
-    Lamp({-175,-215,224},{.36f,.62f,.9f},1150);
+    Lamp({-175,-215,224},{.36f,.62f,.9f},4020);
+    Lamp({-132,95,205},{1,.75f,.56f},2780);
+    Lamp({98,0,189},{.35f,.63f,1},2700);
     Lamp({352,-125,140},{.43f,.64f,.78f},850);
     Practical = Lamp({149,164,225},{1,.39f,.125f},950);
     if (auto* Glow = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Survivor/Items/Throwables/Molotov/M_WickGlow.M_WickGlow")))
@@ -1005,36 +1272,4 @@ void ASquadHUD::DrawHUD()
         Practical->SetIntensity(950.f * (1.f - Pulse*(.42f+.22f*FMath::Sin(T*32.f))));
     }
     Super::DrawHUD();
-    const auto* App = GetGameInstance()->GetSubsystem<USurvivorLobby>();
-    auto* State = GetWorld()->GetGameState();
-    if (!Canvas || !App || !State) return;
-    const float W = Canvas->SizeX, H = Canvas->SizeY;
-    const float S = FMath::Min(W/1280.f, H/720.f);
-    const FLinearColor Base(.008f,.016f,.023f,.94f), Cyan(.25f,.87f,.81f), Muted(.62f,.69f,.72f);
-    auto Label = [&](const FString& Text, float X, float Y, float Scale, FLinearColor Color)
-    {
-        float Width, Height;
-        GetTextSize(Text, Width, Height, GEngine->GetMediumFont(), S * Scale);
-        DrawText(Text, Color, X - Width/2, Y - Height/2, GEngine->GetMediumFont(), S*Scale);
-    };
-    for (int32 Seat = 0; Seat < Capacity; ++Seat)
-    {
-        const ASquadPlayer* Occupant = nullptr;
-        for (APlayerState* PS : State->PlayerArray)
-            if (auto* Member = Cast<ASquadPlayer>(PS); Member && Member->Seat == Seat) Occupant = Member;
-        const float X = W * (Seat == 0 ? .5f : Seat == 1 ? .299f : .701f);
-        const float Y = FMath::Max(102*S, H*.5f - W*.102f - 72*S);
-        if (!Occupant)
-        {
-            Label(TEXT("+  OPEN SLOT"), X,Y+22*S,1.05f,Muted);
-            continue;
-        }
-        const bool Ready = Occupant->Ready;
-        const auto Accent = Ready ? Cyan : FLinearColor(1,.65f,.33f);
-        DrawRect(Base,X-87*S,Y,174*S,54*S);
-        DrawRect(Accent,X-87*S,Y,3*S,54*S);
-        const FString Name = Occupant->GetPlayerName().Left(13) + (Seat == 0 ? TEXT("  /  HOST") : TEXT(""));
-        Label(Name,X,Y+15*S,.94f,FLinearColor::White);
-        Label(Seat == 0 && State->PlayerArray.Num() == 1 ? TEXT("SOLO") : Ready ? TEXT("READY") : TEXT("NOT READY"),X,Y+38*S,1.04f,Accent);
-    }
 }
