@@ -46,12 +46,13 @@ public:
     void LockSquad();
     FString MissionLabel() const;
     void LeaveMission(APlayerController* PC);
-    void OpenInbox();
+    void OpenInbox(bool Invites=false);
     void Notify(FString Title,FString Detail,uint64 Lobby=0,uint64 Sender=0);
     void UpdateInbox(APlayerController* PC);
     bool InboxVisible() const;
     void AcceptInvite(int32 Key,bool ConfirmHost=false);
     bool AcceptAllowed() const;
+    int32 PendingInvites() const;
     int32 Unread() const;
     TArray<FOutpostNote> Notes;
     int32 Revision=0;

@@ -1,4 +1,4 @@
-// The same drawer is used over the outpost and the live mission.
+// Notifications are only accessible from the outpost.
 class SInboxGlyph final : public SLeafWidget
 {
 public:
@@ -34,14 +34,18 @@ bool USurvivorLobby::InboxVisible() const
     return SettingsVisible() && Audio->MenuPage==FOutpostAudio::EPage::Inbox;
 }
 
-void USurvivorLobby::OpenInbox()
+void USurvivorLobby::OpenInbox(bool Invites)
 {
-    if(Audio && !Audio->Panel) Audio->ShowInbox();
+    if(Audio && Audio->Lobby() && !Audio->Panel)
+    {
+        Audio->InviteView=Invites;
+        Audio->ShowInbox();
+    }
 }
 
 void FOutpostAudio::ShowInbox(int32 ConfirmKey)
 {
-    if(!Local.IsValid() || !App.IsValid()) return;
+    if(!Lobby() || !App.IsValid()) return;
     auto* View=Local->GetWorld()->GetGameViewport();
     if(!View) return;
     Stop();
@@ -81,13 +85,14 @@ void FOutpostAudio::ShowInbox(int32 ConfirmKey)
         return SNew(SBox).HeightOverride(1)[SNew(SBorder).Padding(0).BorderImage(White)
             .BorderBackgroundColor(C(1,1,1,.17f))];
     };
-    const int32 Count=App->Unread();
+    const int32 Count=InviteView?App->PendingInvites():App->Unread();
+    const bool Empty=InviteView?Count==0:App->Notes.Num()==App->PendingInvites();
     List->AddSlot().AutoHeight()[SNew(SHorizontalBox)
-        +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SInboxGlyph,ConfirmKey!=0)]
+        +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SInboxGlyph,InviteView)]
         +SHorizontalBox::Slot().Padding(12,0).VAlign(VAlign_Center)
-            [Text(ConfirmKey?TEXT("JOIN SQUAD?"):TEXT("NOTIFICATIONS"),21,Paper)]
+            [Text(ConfirmKey?TEXT("JOIN SQUAD?"):InviteView?TEXT("INVITES"):TEXT("NOTIFICATIONS"),21,Paper)]
         +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
-            [Text(ConfirmKey?FString():FString::Printf(TEXT("%d UNREAD"),Count),12,Muted)]];
+            [Text(ConfirmKey?FString():(InviteView?FString::Printf(TEXT("%d PENDING"),Count):FString::Printf(TEXT("%d UNREAD"),Count)),12,Muted)]];
     List->AddSlot().AutoHeight().Padding(0,13)[Rule()];
     if(ConfirmKey)
     {
@@ -104,11 +109,12 @@ void FOutpostAudio::ShowInbox(int32 ConfirmKey)
     else
     {
         Safe=Button(TEXT("Back"),false,[this](){Back();});
-        if(App->Notes.IsEmpty())
+        if(Empty)
             List->AddSlot().FillHeight(1).VAlign(VAlign_Center).HAlign(HAlign_Center)
-                [Text(TEXT("No notifications yet"),17,Muted)];
+                [Text(InviteView?TEXT("No pending invites"):TEXT("No notifications yet"),17,Muted)];
         for(const FOutpostNote& N:App->Notes)
         {
+            if(N.Pending()!=InviteView) continue;
             const int32 Key=N.Key;
             auto Item=SNew(SHorizontalBox);
             Item->AddSlot().AutoWidth().VAlign(VAlign_Top).Padding(0,2,12,0)[SNew(SInboxGlyph,N.Pending())];
@@ -116,7 +122,7 @@ void FOutpostAudio::ShowInbox(int32 ConfirmKey)
                 +SVerticalBox::Slot().AutoHeight()[Text(N.Pending()?FString(TEXT("GAME INVITE")):N.Title,16,Paper)]
                 +SVerticalBox::Slot().AutoHeight().Padding(0,3,0,0)[Text(N.Detail,14,Muted)]];
             auto Actions=SNew(SHorizontalBox);
-            if(!N.Read)
+            if(!InviteView && !N.Read)
                 Actions->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(4,0)[Button(TEXT("Mark read"),false,[this,Key](){
                     if(App.IsValid()) for(auto& Entry:App->Notes) if(Entry.Key==Key) Entry.Read=true;
                     ShowInbox();
@@ -145,22 +151,25 @@ void FOutpostAudio::ShowInbox(int32 ConfirmKey)
                         +SVerticalBox::Slot().AutoHeight()[Item]
                         +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(0,12,0,0)[Actions]]]];
         }
-        if(!App->Notes.IsEmpty()) List->AddSlot().FillHeight(1)[Rows];
+        if(!Empty) List->AddSlot().FillHeight(1)[Rows];
         const FString Hint=!App->SteamAvailable()?TEXT("Steam offline  /  Invites unavailable"):
-            !Lobby()?TEXT("Return to the lobby to accept invites."):
             Local->GetNetMode()==NM_Client?TEXT("Leave your current squad to accept an invite."):
             TEXT("Steam invites expire after 5 minutes.");
-        List->AddSlot().AutoHeight().Padding(0,12)[Text(Hint,13,Muted)];
+        if(InviteView) List->AddSlot().AutoHeight().Padding(0,12)[Text(Hint,13,Muted)];
         List->AddSlot().AutoHeight().Padding(0,0,0,14)[Rule()];
         auto Footer=SNew(SHorizontalBox);
         Footer->AddSlot().HAlign(HAlign_Left)[Safe.ToSharedRef()];
-        if(Count) Footer->AddSlot().AutoWidth()[Button(TEXT("Mark all read"),false,[this](){
-            if(App.IsValid()) for(auto& Entry:App->Notes) Entry.Read=true;
+        Footer->AddSlot().AutoWidth().Padding(0,0,6,0)[Button(InviteView?TEXT("Notifications"):TEXT("Invites"),false,[this](){
+            InviteView=!InviteView;
+            ShowInbox();
+        })];
+        if(!InviteView && Count) Footer->AddSlot().AutoWidth()[Button(TEXT("Mark all read"),false,[this](){
+            if(App.IsValid()) for(auto& Entry:App->Notes) if(!Entry.Pending()) Entry.Read=true;
             ShowInbox();
         })];
         List->AddSlot().AutoHeight()[Footer];
     }
-    Panel=SNew(SBorder).Padding(0).BorderImage(White).BorderBackgroundColor(C(0,0,0,Lobby() ? .30f : .48f))
+    Panel=SNew(SBorder).Padding(0).BorderImage(White).BorderBackgroundColor(C(0,0,0,.30f))
         [SNew(SScaleBox).Stretch(EStretch::ScaleToFit)
             [SNew(SBox).WidthOverride(1280).HeightOverride(720).HAlign(HAlign_Right).VAlign(VAlign_Center)
                 .Padding(FMargin(0,0,20,0))

@@ -127,16 +127,13 @@ void FOutpostAudio::ShowPause(bool Confirm)
             RemovePanel(Local->GetWorld()->GetGameViewport());
             Open();
         });
-        const int32 Unread=App->Unread();
-        const FString Label=Unread?FString::Printf(TEXT("Notifications  (%d)"),Unread):TEXT("Notifications");
-        Row(2,*Label,[this](){ShowInbox();});
-        Row(3,TEXT("Leave Game"),[this](){ShowPause(true);});
+        Row(2,TEXT("Leave Game"),[this](){ShowPause(true);});
 
         FString Place=App->MissionLabel().ToLower();
         for(int32 I=0;I<Place.Len();++I)
             if(!I || Place[I-1]==' ') Place[I]=FChar::ToUpper(Place[I]);
-        At(66,435,215,1,Block(C(.46f,.46f,.46f,.4f)));
-        At(66,455,490,34,SNew(STextBlock).Font(Heading(15)).ColorAndOpacity(Muted)
+        At(66,399,215,1,Block(C(.46f,.46f,.46f,.4f)));
+        At(66,419,490,34,SNew(STextBlock).Font(Heading(15)).ColorAndOpacity(Muted)
             .Text_Lambda([this,Place](){
                 if(!Local.IsValid()) return FText::GetEmpty();
                 const UWorld* World=Local->GetWorld();

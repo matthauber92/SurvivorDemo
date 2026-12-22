@@ -111,6 +111,7 @@ public:
     TWeakObjectPtr<APlayerController> Local;
     TWeakObjectPtr<ASquadVoice> Link;
     TSharedPtr<SWidget> Panel, Indicator, Signals, Toast;
+    bool InviteView=false;
     int32 InboxRevision=0;
     TWeakPtr<SBox> EmbeddedBody;
     enum class EPage { Pause, Settings, Confirm, Inbox };
@@ -379,22 +380,26 @@ public:
             if (!PC || !PC->GetWorld()->GetGameViewport()) return;
             Local=PC;
             ApplyMaster();
-            Toast=SNew(SScaleBox).Stretch(EStretch::ScaleToFit).Visibility(EVisibility::HitTestInvisible)
-                [SNew(SBox).WidthOverride(1280).HeightOverride(720).HAlign(HAlign_Center).VAlign(VAlign_Bottom)
-                    .Padding(FMargin(0,0,0,104))
-                    [SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush"))
-                        .BorderBackgroundColor(FLinearColor(.007f,.008f,.01f,.94f)).Padding(FMargin(18,10))
-                        .Visibility_Lambda([this](){
-                            if(Panel || !App.IsValid() || App->Notes.IsEmpty())return EVisibility::Collapsed;
-                            const auto& N=App->Notes[0];
-                            return !N.Read && FPlatformTime::Seconds()-N.Created<5?EVisibility::HitTestInvisible:EVisibility::Collapsed;
-                        })
-                        [SNew(STextBlock).Font(Outpost::Heading(14)).Text_Lambda([this](){
-                            if(!App.IsValid() || App->Notes.IsEmpty()) return FText::GetEmpty();
-                            const auto& N=App->Notes[0];
-                            return FText::FromString(N.Title+TEXT("   /   ")+(N.Pending()?TEXT("View notifications"):N.Detail));
-                        })]]];
-            PC->GetWorld()->GetGameViewport()->AddViewportWidgetContent(Toast.ToSharedRef(),204);
+            // Keep collecting session history during missions without creating any notification UI.
+            if (Lobby())
+            {
+                Toast=SNew(SScaleBox).Stretch(EStretch::ScaleToFit).Visibility(EVisibility::HitTestInvisible)
+                    [SNew(SBox).WidthOverride(1280).HeightOverride(720).HAlign(HAlign_Center).VAlign(VAlign_Bottom)
+                        .Padding(FMargin(0,0,0,104))
+                        [SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush"))
+                            .BorderBackgroundColor(FLinearColor(.007f,.008f,.01f,.94f)).Padding(FMargin(18,10))
+                            .Visibility_Lambda([this](){
+                                if(Panel || !App.IsValid() || App->Notes.IsEmpty())return EVisibility::Collapsed;
+                                const auto& N=App->Notes[0];
+                                return !N.Read && FPlatformTime::Seconds()-N.Created<5?EVisibility::HitTestInvisible:EVisibility::Collapsed;
+                            })
+                            [SNew(STextBlock).Font(Outpost::Heading(14)).Text_Lambda([this](){
+                                if(!App.IsValid() || App->Notes.IsEmpty()) return FText::GetEmpty();
+                                const auto& N=App->Notes[0];
+                                return FText::FromString(N.Title+TEXT("   /   ")+(N.Pending()?TEXT("View invites"):N.Detail));
+                            })]]];
+                PC->GetWorld()->GetGameViewport()->AddViewportWidgetContent(Toast.ToSharedRef(),204);
+            }
             Signals=SNew(SScaleBox).Stretch(EStretch::ScaleToFit).Visibility(EVisibility::HitTestInvisible)
                 [ SNew(SOutpostSignals,PC) ];
             PC->GetWorld()->GetGameViewport()->AddViewportWidgetContent(Signals.ToSharedRef(),202);

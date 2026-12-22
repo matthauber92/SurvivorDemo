@@ -273,10 +273,17 @@ void USurvivorLobby::Notify(FString Title,FString Detail,uint64 Lobby,uint64 Sen
     ++Revision;
 }
 
+int32 USurvivorLobby::PendingInvites() const
+{
+    int32 N=0;
+    for(const auto& Note:Notes) if(Note.Pending()) ++N;
+    return N;
+}
+
 int32 USurvivorLobby::Unread() const
 {
     int32 N=0;
-    for(const auto& Note:Notes) if(!Note.Read) ++N;
+    for(const auto& Note:Notes) if(!Note.Pending() && !Note.Read) ++N;
     return N;
 }
 
@@ -799,7 +806,7 @@ public:
         };
         Tab(241,TEXT("Lobby"),false);
         Tab(352,TEXT("Settings"),true);
-        Place(912,8,170,46,SNew(SButton).ButtonStyle(Flat).HAlign(HAlign_Center).VAlign(VAlign_Center)
+        Place(782,8,170,46,SNew(SButton).ButtonStyle(Flat).HAlign(HAlign_Center).VAlign(VAlign_Center)
             .IsEnabled_Lambda([ViewingSettings](){return !ViewingSettings();})
             .OnClicked_Lambda([this](){if(App.IsValid())App->OpenInbox();return FReply::Handled();})
             [SNew(SHorizontalBox)
@@ -809,6 +816,14 @@ public:
                     const int32 N=App.IsValid()?App->Unread():0;
                     return FText::FromString(N?FString::Printf(TEXT("Notifications  %d"),N):TEXT("Notifications"));
                 })]]);
+        Place(957,14,1,35,Bar(Rule));
+        Place(966,8,121,46,SNew(SButton).ButtonStyle(Flat).HAlign(HAlign_Center).VAlign(VAlign_Center)
+            .IsEnabled_Lambda([ViewingSettings](){return !ViewingSettings();})
+            .OnClicked_Lambda([this](){if(App.IsValid())App->OpenInbox(true);return FReply::Handled();})
+            [SNew(STextBlock).Font(Outpost::Heading(16)).Text_Lambda([this](){
+                const int32 N=App.IsValid()?App->PendingInvites():0;
+                return FText::FromString(N?FString::Printf(TEXT("Invites  %d"),N):TEXT("Invites"));
+            })]);
         Place(1096,14,1,35,Bar(Rule));
         Place(1111,7,152,48,SNew(SButton).ButtonStyle(Flat).HAlign(HAlign_Center).VAlign(VAlign_Center)
             .IsEnabled_Lambda([ViewingSettings](){return !ViewingSettings();})
