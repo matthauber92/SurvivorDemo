@@ -117,7 +117,7 @@ class FPrivateRoom
     {
         if(!Id.IsValid() || !Id.IsLobby() || Id==Lobby || Id==Joining || !Friend(Sender)) return;
         const FString Name=UTF8_TO_TCHAR(SteamFriends()->GetFriendPersonaName(Sender));
-        App.Notify(TEXT("Steam invitation"),Name.Left(40)+TEXT(" invited you to a squad."),Id.ConvertToUint64(),Sender.ConvertToUint64());
+        App.Notify(TEXT("Steam invitation"),Name.IsEmpty()?FString(TEXT("Steam friend")):Name.Left(40),Id.ConvertToUint64(),Sender.ConvertToUint64());
     }
     void Accept(GameLobbyJoinRequested_t* Invite)
     {

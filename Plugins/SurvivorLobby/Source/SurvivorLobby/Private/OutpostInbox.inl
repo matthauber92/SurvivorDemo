@@ -71,13 +71,17 @@ void FOutpostAudio::ShowInbox(int32 ConfirmKey)
     };
     static const auto Matte=Style(C(.04f,.044f,.048f,.76f),C(.11f,.12f,.13f));
     static const auto Primary=Style(C(.49f,.032f,.015f),C(.68f,.056f,.029f));
-    auto Button=[&](const FString& Label,bool Lit,TFunction<void()> Action)
+    static const auto Ghost=Style(C::Transparent,C(.09f,.10f,.11f,.86f));
+    auto Button=[&](const FString& Label,bool Lit,TFunction<void()> Action,bool Quiet=false)
     {
-        return SNew(SButton).ButtonStyle(Lit?&Primary:&Matte)
-            .ContentPadding(FMargin(15,8)).HAlign(HAlign_Center).VAlign(VAlign_Center)
+        return SNew(SButton).ButtonStyle(Lit?&Primary:Quiet?&Ghost:&Matte)
+            .ContentPadding(FMargin(Lit?26:15,8)).HAlign(HAlign_Center).VAlign(VAlign_Center)
             .OnClicked_Lambda([Action=MoveTemp(Action)](){Action();return FReply::Handled();})
             [SNew(STextBlock).Font(Outpost::Heading(13)).ColorAndOpacity(Paper).Text(FText::FromString(Label))];
     };
+    static const FSlateRoundedBoxBrush Card(C(.018f,.022f,.026f,.89f),8.f,C(1,1,1,.095f),1.f);
+    static const FSlateRoundedBoxBrush Tile(C(.078f,.088f,.097f,.84f),10.f);
+    static const FSlateRoundedBoxBrush Dot(C(.78f,.069f,.035f),4.f);
     auto Rows=SNew(SScrollBox);
     TSharedPtr<SWidget> Safe;
     auto List=SNew(SVerticalBox);
@@ -116,12 +120,43 @@ void FOutpostAudio::ShowInbox(int32 ConfirmKey)
         {
             if(N.Pending()!=InviteView) continue;
             const int32 Key=N.Key;
+            // Pending invites carry the Steam persona in Detail until they expire or resolve.
             auto Item=SNew(SHorizontalBox);
-            Item->AddSlot().AutoWidth().VAlign(VAlign_Top).Padding(0,2,12,0)[SNew(SInboxGlyph,N.Pending())];
-            Item->AddSlot().FillWidth(1)[SNew(SVerticalBox)
-                +SVerticalBox::Slot().AutoHeight()[Text(N.Pending()?FString(TEXT("GAME INVITE")):N.Title,16,Paper)]
-                +SVerticalBox::Slot().AutoHeight().Padding(0,3,0,0)[Text(N.Detail,14,Muted)]];
+            Item->AddSlot().AutoWidth().VAlign(VAlign_Top).Padding(0,0,15,0)
+                [SNew(SBox).WidthOverride(48).HeightOverride(48)
+                    [SNew(SBorder).BorderImage(&Tile).HAlign(HAlign_Center).VAlign(VAlign_Center)
+                        [SNew(SInboxGlyph,InviteView)]]];
+            auto Copy=SNew(SVerticalBox);
+            Item->AddSlot().FillWidth(1)[Copy];
+            auto Meta=SNew(SHorizontalBox);
+            Copy->AddSlot().AutoHeight()[Meta];
+            if(!N.Read) Meta->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0,0,8,0)
+                [SNew(SBox).WidthOverride(7).HeightOverride(7)[SNew(SBorder).BorderImage(&Dot).Padding(0)]];
+            auto Kicker=Outpost::Heading(11);
+            Kicker.LetterSpacing=105;
+            Meta->AddSlot().VAlign(VAlign_Center)[SNew(STextBlock).Font(Kicker).ColorAndOpacity(Muted)
+                .Text(FText::FromString(InviteView?TEXT("GAME INVITE"):TEXT("SESSION")))];
+            Meta->AddSlot().AutoWidth().VAlign(VAlign_Center)
+                [SNew(STextBlock).Font(Outpost::Heading(12)).ColorAndOpacity(Muted)
+                    .Text_Lambda([Created=N.Created,Pending=InviteView](){
+                        const int32 Age=FMath::Max(0,FMath::FloorToInt(FPlatformTime::Seconds()-Created));
+                        if(Pending)
+                        {
+                            const int32 Left=FMath::Max(0,300-Age);
+                            return FText::FromString(FString::Printf(TEXT("%d:%02d left"),Left/60,Left%60));
+                        }
+                        return FText::FromString(Age<60?FString(TEXT("Just now")):
+                            FString::Printf(TEXT("%d min ago"),Age/60));
+                    })];
+            Copy->AddSlot().AutoHeight().Padding(0,3,0,2)
+                [SNew(STextBlock).Font(Outpost::Heading(InviteView?21:18)).ColorAndOpacity(Paper)
+                    .Text(FText::FromString(InviteView?N.Detail:N.Title)).AutoWrapText(true)
+                    .WrappingPolicy(ETextWrappingPolicy::AllowPerCharacterWrapping)];
+            Copy->AddSlot().AutoHeight()[SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Regular",12))
+                .ColorAndOpacity(C(.64f,.67f,.7f)).AutoWrapText(true)
+                .Text(FText::FromString(InviteView?FString(TEXT("Invited you to join their squad.")):N.Detail))];
             auto Actions=SNew(SHorizontalBox);
+            Actions->AddSlot().FillWidth(1)[SNullWidget::NullWidget];
             if(!InviteView && !N.Read)
                 Actions->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(4,0)[Button(TEXT("Mark read"),false,[this,Key](){
                     if(App.IsValid()) for(auto& Entry:App->Notes) if(Entry.Key==Key) Entry.Read=true;
@@ -135,21 +170,18 @@ void FOutpostAudio::ShowInbox(int32 ConfirmKey)
                     else { App->AcceptInvite(Key); ShowInbox(); }
                 });
                 Accept->SetEnabled(TAttribute<bool>::CreateLambda([this](){return App.IsValid() && App->AcceptAllowed();}));
-                Actions->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(4,0)[Accept];
+                Actions->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0,0,8,0)[Accept];
             }
             Actions->AddSlot().AutoWidth().VAlign(VAlign_Center)[Button(TEXT("Dismiss"),false,[this,Key](){
                 if(App.IsValid()) App->Notes.RemoveAll([Key](const FOutpostNote& Entry){return Entry.Key==Key;});
                 ShowInbox();
-            })];
-            Rows->AddSlot().Padding(0,0,0,7)[SNew(SHorizontalBox)
-                +SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(3)
-                    [SNew(SBorder).Padding(0).BorderImage(White)
-                        .BorderBackgroundColor(N.Read?C::Transparent:C(.59f,.045f,.02f))]]
-                +SHorizontalBox::Slot()[SNew(SBorder).BorderImage(White)
-                    .BorderBackgroundColor(N.Read?C(.04f,.045f,.05f,.28f):C(.065f,.07f,.075f,.46f)).Padding(14)
+            },true)];
+            Rows->AddSlot().Padding(0,0,0,10)
+                [SNew(SBorder).BorderImage(&Card).Padding(FMargin(18,17,18,12))
                     [SNew(SVerticalBox)
                         +SVerticalBox::Slot().AutoHeight()[Item]
-                        +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(0,12,0,0)[Actions]]]];
+                        +SVerticalBox::Slot().AutoHeight().Padding(0,15,0,10)[Rule()]
+                        +SVerticalBox::Slot().AutoHeight()[Actions]]];
         }
         if(!Empty) List->AddSlot().FillHeight(1)[Rows];
         const FString Hint=!App->SteamAvailable()?TEXT("Steam offline  /  Invites unavailable"):
