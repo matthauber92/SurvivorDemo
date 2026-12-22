@@ -641,15 +641,6 @@ public:
                 if (!App.IsValid()) return FText::GetEmpty();
                 return FText::FromString(App->StatusLine(CanInvite));
             }));
-        Place(920,22,328,32,SNew(STextBlock).Justification(ETextJustify::Right).ColorAndOpacity(Gold)
-            .Font(Outpost::Heading(14)).OverflowPolicy(ETextOverflowPolicy::Ellipsis)
-            .Text_Lambda([this](){
-                const auto* Member = Self();
-                if (!LocalTest() && App.IsValid() && App->Room && SteamUser() && SteamUser()->BLoggedOn() && SteamFriends())
-                    return FText::FromString(FString(UTF8_TO_TCHAR(SteamFriends()->GetPersonaName())).Left(28));
-                return FText::FromString(LocalTest() && Member ? Member->GetPlayerName().Left(18) : FString());
-            }));
-
         Place(18,161,258,369,Bar(Ink));
         Place(61,172,208,26,Label(Host ? TEXT("SELECT MAP") : TEXT("HOST'S MAP"),14,Ivory));
         Place(32,201,230,1,Bar(Rule));
