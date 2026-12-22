@@ -112,6 +112,8 @@ public:
     TWeakObjectPtr<ASquadVoice> Link;
     TSharedPtr<SWidget> Panel, Indicator, Signals;
     TWeakPtr<SBox> EmbeddedBody;
+    enum class EPage { Pause, Settings, Confirm };
+    EPage MenuPage=EPage::Pause;
     TMap<TWeakObjectPtr<APlayerState>,FStream> Streams;
     EMic Mode = EMic::Hold;
     bool Armed=false, Held=false, Recording=false, Draining=false, Fault=false;
@@ -398,10 +400,10 @@ public:
             return true;
         }
         if (Key.GetKey()!=EKeys::Escape || Key.IsRepeat() || Overlay) return false;
-        if (Panel) { Close(); return true; }
+        if (Panel) { Back(); return true; }
         // Inventory, loot and other cursor owners get first use of Escape.
         if (Lobby() || Local->bShowMouseCursor || Local->IsPaused() || !Local->GetPawn()) return false;
-        Open();
+        ShowPause();
         return true;
     }
     bool HandleKeyUpEvent(FSlateApplication&,const FKeyEvent& Key) override
@@ -420,10 +422,17 @@ public:
         else Local->SetInputMode(FInputModeGameOnly().SetConsumeCaptureMouseDown(false));
         FSlateApplication::Get().SetAllUserFocusToGameViewport();
     }
+    void ShowPause(bool Confirm=false);
+    void Back()
+    {
+        if(Lobby() || MenuPage==EPage::Pause) Close();
+        else ShowPause();
+    }
     void Open(TSharedPtr<SBox> BodyHost=nullptr);
 };
 
 #include "OutpostSettings.inl"
+#include "OutpostPause.inl"
 
 void ASquadVoice::HearFrame_Implementation(APlayerState* Speaker,const TArray<uint8>& Bytes,float Gain)
 {
@@ -453,7 +462,7 @@ void USurvivorLobby::CloseSettings() { if(Audio) Audio->Close(); }
 
 void USurvivorLobby::VoiceTick(UWorld* W,ELevelTick,float)
 {
-    if (!Audio || !W || W!=GetWorld()) return;
+    if (!Audio || !W || W!=GetWorld() || W==DepartingWorld.Get()) return;
     auto* PC=GetGameInstance()->GetFirstLocalPlayerController();
     if (!W->HasBegunPlay() || W->IsInSeamlessTravel() || !PC || PC->GetWorld()!=W ||
         (!PC->IsA<ASquadController>() && !PC->GetPawn()))

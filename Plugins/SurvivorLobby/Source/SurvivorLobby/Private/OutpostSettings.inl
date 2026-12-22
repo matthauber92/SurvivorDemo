@@ -2,6 +2,7 @@
 void FOutpostAudio::Open(TSharedPtr<SBox> BodyHost)
 {
     if(Panel || !Local.IsValid() || Lobby()!=BodyHost.IsValid()) return;
+    MenuPage=EPage::Settings;
     const bool Embedded=BodyHost.IsValid();
     Stop();
     Local->FlushPressedKeys();
@@ -133,7 +134,7 @@ void FOutpostAudio::Open(TSharedPtr<SBox> BodyHost)
         return FText::FromString(!Steam()?TEXT("Steam unavailable. Launch Steam Host or Guest to use voice chat."):
             Mode==EMic::Off?TEXT("Voice input and playback are off."):
             Mode==EMic::Hold?TEXT("Hold F6 to talk. Release to mute."):
-            Armed?TEXT("Microphone goes live on resume. Menus mute it."):
+            Armed?TEXT("Microphone goes live after leaving menus."):
             TEXT("Select Open Mic again to enable it for this session."));
     })];
     auto Controls=Page(TEXT("CONTROLS"),TEXT("Default keyboard and mouse bindings   /   Read only"));
@@ -176,14 +177,14 @@ void FOutpostAudio::Open(TSharedPtr<SBox> BodyHost)
     Binding(Squad,TEXT("Friends in lobby"),{TEXT("F9")});
     Binding(Squad,TEXT("Toggle ready in squad"),{TEXT("R")});
     Binding(Squad,TEXT("Start  /  Enter  (host)"),{TEXT("Enter")});
-    Binding(Squad,TEXT("Mission settings / back"),{TEXT("Esc")});
+    Binding(Squad,TEXT("Pause menu / back"),{TEXT("Esc")});
     const float Footer=Embedded?576.f:639.f;
     Place(0,Footer,1280,81,Fill(C(.002f,.002f,.003f)));
     Place(0,Footer,1280,1,Fill(C(.21f,.055f,.03f)));
     Place(48,Footer+17,256,48,SNew(SEmber,true,EFace::Action)
         .ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).HAlign(HAlign_Center).VAlign(VAlign_Center)
-        .OnClicked_Lambda([this](){Close();return FReply::Handled();})
-        [Title(Lobby()?TEXT("ESC    /    BACK TO LOBBY"):TEXT("ESC    /    RESUME"),15)]);
+        .OnClicked_Lambda([this](){Back();return FReply::Handled();})
+        [Title(Lobby()?TEXT("ESC    /    BACK TO LOBBY"):TEXT("ESC    /    BACK TO PAUSE"),15)]);
     Place(344,Footer+31,800,24,Note(Lobby()?TEXT("Preferences save locally."):TEXT("The mission continues while settings are open.")));
     if(Embedded)
     {

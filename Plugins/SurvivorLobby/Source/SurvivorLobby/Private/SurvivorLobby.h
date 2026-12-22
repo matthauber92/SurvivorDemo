@@ -33,6 +33,8 @@ public:
     void CloseSettings();
     FString StatusLine(bool& CanInvite) const;
     void LockSquad();
+    FString MissionLabel() const;
+    void LeaveMission(APlayerController* PC);
     bool Locked = false;
     bool Admits(const FUniqueNetIdRepl& Id) const;
     FString Message;
@@ -45,7 +47,8 @@ private:
     void StopAudio();
     void DisconnectAudio();
     void VoiceTick(UWorld* World, ELevelTick Tick, float Delta);
-    FDelegateHandle InputRestoreHandle;
+    TWeakObjectPtr<UWorld> RestoredWorld;
+    TWeakObjectPtr<UWorld> DepartingWorld;
     void RestoreMissionInput(UWorld* World, ELevelTick Tick, float Delta);
     void UpdateGuestPoses(UWorld* World, ELevelTick Tick, float Delta);
     void ReleasePoseClock(USkeletalMeshComponent* Mesh);

@@ -226,7 +226,7 @@ bool USurvivorLobby::ShouldCreateSubsystem(UObject* Outer) const
 void USurvivorLobby::Initialize(FSubsystemCollectionBase& Collection)
 {
     Super::Initialize(Collection);
-    InputRestoreHandle = FWorldDelegates::OnWorldTickStart.AddUObject(this, &USurvivorLobby::RestoreMissionInput);
+    FWorldDelegates::OnWorldTickStart.AddUObject(this, &USurvivorLobby::RestoreMissionInput);
     if (IsHost()) FWorldDelegates::OnWorldTickStart.AddUObject(this, &USurvivorLobby::UpdateGuestPoses);
     if (LocalTest())
     {
@@ -247,7 +247,8 @@ void USurvivorLobby::Initialize(FSubsystemCollectionBase& Collection)
     InitAudio();
     FGameModeEvents::OnGameModePreLoginEvent().AddWeakLambda(this, [this](AGameModeBase* Mode, const FUniqueNetIdRepl& Id, FString& Error)
     {
-        if (!Locked || !Mode || Mode->GetGameInstance() != GetGameInstance()) return;
+        if(!Mode || Mode->GetGameInstance()!=GetGameInstance()) return;
+        if(!Locked && Mode->GetWorld()!=DepartingWorld.Get()) return;
         Error = TEXT("Squad already deployed");
     });
     GEngine->OnNetworkFailure().AddWeakLambda(this, [this](UWorld* World, UNetDriver*, ENetworkFailure::Type, const FString& Error)
@@ -255,6 +256,7 @@ void USurvivorLobby::Initialize(FSubsystemCollectionBase& Collection)
         if ((World && World != GetWorld()) || IsHost()) return;
         DisconnectAudio();
         if (Room) Room->Leave();
+        if(World && World==DepartingWorld.Get()) return;
         Message = Error.Contains(TEXT("Squad full")) ? TEXT("Squad full") : TEXT("Disconnected   /   Ask for another invite");
     });
 }
@@ -273,7 +275,7 @@ void USurvivorLobby::ReleasePoseClock(USkeletalMeshComponent* Mesh)
 // Restore the shared viewport once, on the replacement local controller.
 void USurvivorLobby::RestoreMissionInput(UWorld* World, ELevelTick, float)
 {
-    if (!World || World != GetWorld() || !World->HasBegunPlay()) return;
+    if (!World || World != GetWorld() || World==RestoredWorld.Get() || !World->HasBegunPlay()) return;
     auto* PC = World->GetFirstPlayerController();
     if (!PC || !PC->IsLocalController() || PC->IsA<ASquadController>() ||
         !PC->GetPawn() || !PC->GetPawn()->HasActorBegunPlay() || !World->GetGameViewport()) return;
@@ -282,7 +284,7 @@ void USurvivorLobby::RestoreMissionInput(UWorld* World, ELevelTick, float)
     for (const auto& Route : Routes)
     {
         if (Package != Route.Map) continue;
-        FWorldDelegates::OnWorldTickStart.Remove(InputRestoreHandle);
+        RestoredWorld=World;
         PC->SetShowMouseCursor(false);
         PC->SetInputMode(FInputModeGameOnly().SetConsumeCaptureMouseDown(false));
         return;
@@ -342,6 +344,41 @@ FString USurvivorLobby::StatusLine(bool& CanInvite) const
 bool USurvivorLobby::Admits(const FUniqueNetIdRepl& Id) const
 {
     return LocalTest() || (Room && Room->Member(Id));
+}
+
+FString USurvivorLobby::MissionLabel() const
+{
+    const auto* World=GetWorld();
+    if(!World) return {};
+    const FString Package=World->GetOutermost()->GetName();
+    for(const auto& Route:Routes)
+        if(Package==Route.Map) return Route.Label;
+    return World->GetMapName();
+}
+
+void USurvivorLobby::LeaveMission(APlayerController* PC)
+{
+    UWorld* World=GetWorld();
+    if(!World || World==DepartingWorld.Get() || World->IsInSeamlessTravel() ||
+        !IsValid(PC) || !PC->IsLocalController() || PC->GetWorld()!=World || PC->IsA<ASquadController>()) return;
+    const bool Host=IsHost() && World->GetNetMode()==NM_ListenServer;
+    DepartingWorld=World;
+    DisconnectAudio();
+    Endpoints.Reset();
+    Locked=false;
+    if(Room)
+    {
+        Room->Leave();
+        // The old private lobby stays locked. A returning host creates a fresh one.
+        if(Host) Room=MakeShared<FPrivateRoom>(*this);
+        else Message=TEXT("Waiting   /   Accept a new Steam invite");
+    }
+    else if(LocalTest())
+        Message=Host?TEXT("Steam disabled   /   Local test only"):TEXT("Left mission   /   Relaunch Local Guest to reconnect");
+    // Absolute local travel detaches this client. Never use ServerTravel here:
+    // a host must end the old session rather than carry its peers into the new room.
+    UGameplayStatics::OpenLevel(World,TEXT("/Engine/Maps/Entry"),true,
+        Host?TEXT("listen?game=/Script/SurvivorLobby.SquadMode"):TEXT("game=/Script/SurvivorLobby.SquadMode"));
 }
 
 void USurvivorLobby::LockSquad()
