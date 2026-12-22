@@ -1,0 +1,141 @@
+{
+  "QS38_RescueRing": {
+    "error_mm": 0.0,
+    "lods": [
+      7116,
+      4056,
+      1992
+    ],
+    "boxes": 13,
+    "profile": "BlockAll",
+    "vertexColor": true,
+    "uv": 1,
+    "normals": true,
+    "fullUV": true,
+    "generateLightmap": true,
+    "lightmapIndex": 1,
+    "materials": [
+      "/Game/Survivor/WorkshopAssets/Polish03/Materials/MI_QS38_RescueRing",
+      "/Game/Survivor/WorkshopAssets/Polish02/Materials/M_WA_Surface"
+    ],
+    "bounds": [
+      [
+        -46.0,
+        0.0,
+        -58.0
+      ],
+      [
+        46.0,
+        24.85,
+        58.0
+      ]
+    ],
+    "screens": [
+      1.0,
+      0.13500000536441803,
+      0.04800000041723251
+    ],
+    "probes": {
+      "center board": {
+        "expected": true,
+        "result": [
+          true,
+          true,
+          true
+        ],
+        "ok": true
+      },
+      "top of buoy": {
+        "expected": true,
+        "result": [
+          true,
+          true
+        ],
+        "ok": true
+      },
+      "recess in front of board": {
+        "expected": false,
+        "result": [
+          false,
+          false
+        ],
+        "ok": true
+      },
+      "free of station": {
+        "expected": false,
+        "result": [
+          false,
+          false,
+          false
+        ],
+        "ok": true
+      }
+    }
+  },
+  "FG39_WinterUmbels": {
+    "error_mm": 0.0004,
+    "lods": [
+      10068,
+      7376,
+      2896
+    ],
+    "boxes": 0,
+    "profile": "NoCollision",
+    "vertexColor": true,
+    "uv": 1,
+    "normals": true,
+    "fullUV": true,
+    "generateLightmap": true,
+    "lightmapIndex": 1,
+    "materials": [
+      "/Game/Survivor/WorkshopAssets/Polish03/Materials/MI_FG39_WinterUmbels",
+      "/Game/Survivor/WorkshopAssets/Polish02/Materials/M_WA_Foliage"
+    ],
+    "bounds": [
+      [
+        -47.0623,
+        -43.9051,
+        -2.6918
+      ],
+      [
+        49.5371,
+        37.393,
+        134.5775
+      ]
+    ],
+    "screens": [
+      1.0,
+      0.1550000011920929,
+      0.06499999761581421
+    ],
+    "probes": {
+      "stalks 12": {
+        "expected": false,
+        "result": [
+          false,
+          false,
+          false
+        ],
+        "ok": true
+      },
+      "stalks 38": {
+        "expected": false,
+        "result": [
+          false,
+          false,
+          false
+        ],
+        "ok": true
+      },
+      "stalks 75": {
+        "expected": false,
+        "result": [
+          false,
+          false,
+          false
+        ],
+        "ok": true
+      }
+    }
+  }
+}

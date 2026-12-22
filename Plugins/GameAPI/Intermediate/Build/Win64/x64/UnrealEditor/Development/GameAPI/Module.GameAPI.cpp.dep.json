@@ -1,0 +1,27 @@
+{
+    "Version": "1.2",
+    "Data": {
+        "Source": "d:\\unreal engine\\github\\survivordemo\\plugins\\gameapi\\intermediate\\build\\win64\\x64\\unrealeditor\\development\\gameapi\\module.gameapi.cpp",
+        "ProvidedModule": "",
+        "PCH": "d:\\unreal engine\\github\\survivordemo\\intermediate\\build\\win64\\x64\\unrealeditor\\development\\unrealed\\sharedpch.unrealed.project.valapi.valexpapi.cpp20.h.pch",
+        "Includes": [
+            "d:\\unreal engine\\github\\survivordemo\\plugins\\gameapi\\intermediate\\build\\win64\\x64\\unrealeditor\\development\\gameapi\\definitions.gameapi.h",
+            "d:\\unreal engine\\github\\survivordemo\\plugins\\gameapi\\intermediate\\build\\win64\\unrealeditor\\inc\\gameapi\\uht\\gameapi.init.gen.cpp",
+            "d:\\unreal engine\\github\\survivordemo\\plugins\\gameapi\\intermediate\\build\\win64\\unrealeditor\\inc\\gameapi\\uht\\gameapisubsystem.gen.cpp",
+            "d:\\unreal engine\\github\\survivordemo\\plugins\\gameapi\\source\\gameapi\\public\\gameapisubsystem.h",
+            "c:\\program files\\epic games\\ue_5.8\\engine\\source\\runtime\\online\\http\\public\\interfaces\\ihttprequest.h",
+            "c:\\program files\\epic games\\ue_5.8\\engine\\source\\runtime\\online\\http\\public\\interfaces\\ihttpbase.h",
+            "d:\\unreal engine\\github\\survivordemo\\plugins\\gameapi\\intermediate\\build\\win64\\unrealeditor\\inc\\gameapi\\uht\\gameapisubsystem.generated.h",
+            "d:\\unreal engine\\github\\survivordemo\\plugins\\gameapi\\intermediate\\build\\win64\\x64\\unrealeditor\\development\\gameapi\\permoduleinline.gen.cpp",
+            "c:\\program files\\epic games\\ue_5.8\\engine\\source\\runtime\\core\\public\\hal\\permoduleinline.inl",
+            "d:\\unreal engine\\github\\survivordemo\\plugins\\gameapi\\source\\gameapi\\private\\armorypanel.cpp",
+            "d:\\unreal engine\\github\\survivordemo\\plugins\\gameapi\\source\\gameapi\\private\\gameapisubsystem.cpp",
+            "c:\\program files\\epic games\\ue_5.8\\engine\\source\\runtime\\online\\http\\public\\httpmodule.h",
+            "c:\\program files\\epic games\\ue_5.8\\engine\\source\\runtime\\online\\http\\public\\interfaces\\ihttpresponse.h",
+            "c:\\program files\\epic games\\ue_5.8\\engine\\source\\runtime\\online\\http\\public\\interfaces\\ihttpresponsecodes.inl",
+            "c:\\program files\\epic games\\ue_5.8\\engine\\source\\runtime\\online\\http\\public\\interfaces\\ihttpresponsecodes.inl"
+        ],
+        "ImportedModules": [],
+        "ImportedHeaderUnits": []
+    }
+}

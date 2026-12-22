@@ -1,0 +1,12 @@
+{
+	"RemapUnityFiles": 
+	{
+		"Module.GameAPI.cpp.obj": [
+			"GameAPI.init.gen.cpp.obj",
+			"GameAPISubsystem.gen.cpp.obj",
+			"PerModuleInline.gen.cpp.obj",
+			"ArmoryPanel.cpp.obj",
+			"GameAPISubsystem.cpp.obj"
+		]
+	}
+}

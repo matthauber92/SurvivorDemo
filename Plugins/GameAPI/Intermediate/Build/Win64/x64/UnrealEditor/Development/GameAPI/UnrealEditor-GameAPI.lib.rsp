@@ -1,0 +1,12 @@
+/NOLOGO
+/errorReport:prompt
+/MACHINE:x64
+/SUBSYSTEM:WINDOWS
+/experimental:deterministic
+/DEF
+/NAME:"UnrealEditor-GameAPI.dll"
+/IGNORE:4221
+/NODEFAULTLIB
+"D:/Unreal Engine/GitHub/SurvivorDemo/Intermediate/Build/Win64/x64/UnrealEditor/Development/UnrealEd/SharedPCH.UnrealEd.Project.ValApi.ValExpApi.Cpp20.h.obj"
+"D:/Unreal Engine/GitHub/SurvivorDemo/Plugins/GameAPI/Intermediate/Build/Win64/x64/UnrealEditor/Development/GameAPI/Module.GameAPI.cpp.obj"
+/OUT:"D:/Unreal Engine/GitHub/SurvivorDemo/Plugins/GameAPI/Intermediate/Build/Win64/x64/UnrealEditor/Development/GameAPI/UnrealEditor-GameAPI.lib"

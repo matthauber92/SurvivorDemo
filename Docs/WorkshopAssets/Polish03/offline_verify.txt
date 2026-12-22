@@ -1,0 +1,20 @@
+Opposed normals 0 []
+QS38_RescueRing BaseColor max delta 0
+QS38_RescueRing NormalGL max delta 0
+QS38_RescueRing ORM max delta 0
+QS38_RescueRing OK 7116
+Opposed normals 0 []
+FG39_WinterUmbels BaseColor max delta 0
+FG39_WinterUmbels NormalGL max delta 0
+FG39_WinterUmbels ORM max delta 0
+FG39_WinterUmbels OK 10068
+Opposed normals 0 []
+FG39_WinterUmbels BaseColor max delta 0
+FG39_WinterUmbels NormalGL max delta 0
+FG39_WinterUmbels ORM max delta 0
+FG39_WinterUmbels_LOD1 OK 7376
+Opposed normals 0 []
+FG39_WinterUmbels BaseColor max delta 0
+FG39_WinterUmbels NormalGL max delta 0
+FG39_WinterUmbels ORM max delta 0
+FG39_WinterUmbels_LOD2 OK 2896

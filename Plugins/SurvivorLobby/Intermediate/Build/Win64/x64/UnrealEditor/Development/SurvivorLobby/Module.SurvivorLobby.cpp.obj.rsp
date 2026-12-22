@@ -1,0 +1,14 @@
+"D:/Unreal Engine/GitHub/SurvivorDemo/Plugins/SurvivorLobby/Intermediate/Build/Win64/x64/UnrealEditor/Development/SurvivorLobby/Module.SurvivorLobby.cpp"
+@"D:/Unreal Engine/GitHub/SurvivorDemo/Plugins/SurvivorLobby/Intermediate/Build/Win64/x64/UnrealEditor/Development/SurvivorLobby/SurvivorLobby.Shared.rsp"
+/FI"D:/Unreal Engine/GitHub/SurvivorDemo/Intermediate/Build/Win64/x64/UnrealEditor/Development/UnrealEd/SharedPCH.UnrealEd.Project.ValApi.ValExpApi.Cpp20.h"
+/FI"D:/Unreal Engine/GitHub/SurvivorDemo/Plugins/SurvivorLobby/Intermediate/Build/Win64/x64/UnrealEditor/Development/SurvivorLobby/Definitions.SurvivorLobby.h"
+/Yu"D:/Unreal Engine/GitHub/SurvivorDemo/Intermediate/Build/Win64/x64/UnrealEditor/Development/UnrealEd/SharedPCH.UnrealEd.Project.ValApi.ValExpApi.Cpp20.h"
+/Fp"D:/Unreal Engine/GitHub/SurvivorDemo/Intermediate/Build/Win64/x64/UnrealEditor/Development/UnrealEd/SharedPCH.UnrealEd.Project.ValApi.ValExpApi.Cpp20.h.pch"
+/Fo"D:/Unreal Engine/GitHub/SurvivorDemo/Plugins/SurvivorLobby/Intermediate/Build/Win64/x64/UnrealEditor/Development/SurvivorLobby/Module.SurvivorLobby.cpp.obj"
+/experimental:log "D:/Unreal Engine/GitHub/SurvivorDemo/Plugins/SurvivorLobby/Intermediate/Build/Win64/x64/UnrealEditor/Development/SurvivorLobby/Module.SurvivorLobby.cpp.sarif"
+/sourceDependencies "D:/Unreal Engine/GitHub/SurvivorDemo/Plugins/SurvivorLobby/Intermediate/Build/Win64/x64/UnrealEditor/Development/SurvivorLobby/Module.SurvivorLobby.cpp.dep.json"
+/nologo
+/TP
+/GR-
+/std:c++20
+/wd5054

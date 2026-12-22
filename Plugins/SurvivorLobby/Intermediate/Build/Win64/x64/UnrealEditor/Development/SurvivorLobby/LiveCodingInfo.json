@@ -1,0 +1,13 @@
+{
+	"RemapUnityFiles": 
+	{
+		"Module.SurvivorLobby.cpp.obj": [
+			"SquadVoice.gen.cpp.obj",
+			"SurvivorLobby.gen.cpp.obj",
+			"SurvivorLobby.init.gen.cpp.obj",
+			"PerModuleInline.gen.cpp.obj",
+			"SquadVoice.cpp.obj",
+			"SurvivorLobby.cpp.obj"
+		]
+	}
+}

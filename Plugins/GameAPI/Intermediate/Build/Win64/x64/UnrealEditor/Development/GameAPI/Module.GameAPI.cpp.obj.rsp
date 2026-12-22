@@ -1,0 +1,14 @@
+"D:/Unreal Engine/GitHub/SurvivorDemo/Plugins/GameAPI/Intermediate/Build/Win64/x64/UnrealEditor/Development/GameAPI/Module.GameAPI.cpp"
+@"D:/Unreal Engine/GitHub/SurvivorDemo/Plugins/GameAPI/Intermediate/Build/Win64/x64/UnrealEditor/Development/GameAPI/GameAPI.Shared.rsp"
+/FI"D:/Unreal Engine/GitHub/SurvivorDemo/Intermediate/Build/Win64/x64/UnrealEditor/Development/UnrealEd/SharedPCH.UnrealEd.Project.ValApi.ValExpApi.Cpp20.h"
+/FI"D:/Unreal Engine/GitHub/SurvivorDemo/Plugins/GameAPI/Intermediate/Build/Win64/x64/UnrealEditor/Development/GameAPI/Definitions.GameAPI.h"
+/Yu"D:/Unreal Engine/GitHub/SurvivorDemo/Intermediate/Build/Win64/x64/UnrealEditor/Development/UnrealEd/SharedPCH.UnrealEd.Project.ValApi.ValExpApi.Cpp20.h"
+/Fp"D:/Unreal Engine/GitHub/SurvivorDemo/Intermediate/Build/Win64/x64/UnrealEditor/Development/UnrealEd/SharedPCH.UnrealEd.Project.ValApi.ValExpApi.Cpp20.h.pch"
+/Fo"D:/Unreal Engine/GitHub/SurvivorDemo/Plugins/GameAPI/Intermediate/Build/Win64/x64/UnrealEditor/Development/GameAPI/Module.GameAPI.cpp.obj"
+/experimental:log "D:/Unreal Engine/GitHub/SurvivorDemo/Plugins/GameAPI/Intermediate/Build/Win64/x64/UnrealEditor/Development/GameAPI/Module.GameAPI.cpp.sarif"
+/sourceDependencies "D:/Unreal Engine/GitHub/SurvivorDemo/Plugins/GameAPI/Intermediate/Build/Win64/x64/UnrealEditor/Development/GameAPI/Module.GameAPI.cpp.dep.json"
+/nologo
+/TP
+/GR-
+/std:c++20
+/wd5054
