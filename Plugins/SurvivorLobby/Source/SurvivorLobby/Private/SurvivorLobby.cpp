@@ -592,22 +592,8 @@ void ASquadStandIn::BeginPlay()
     auto* Idle = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Characters/UEFN_Mannequin/Animations/Idle/M_Neutral_Stand_Idle_Loop.M_Neutral_Stand_Idle_Loop"));
     auto* Body=CastChecked<USkeletalMeshComponent>(RootComponent);
     Body->PlayAnimation(Idle,true);
-    // Keep the same authoritative pawn and idle skeleton. Dress it locally for staging.
-    if (GetNetMode()!=NM_DedicatedServer)
-    {
-        if (auto* Suit=LoadObject<USkeletalMesh>(nullptr,TEXT("/Game/Fab/KINEMATION/TacticalShooterPack/Character/Operator/UE5/SKM_Operator_Mono.SKM_Operator_Mono")))
-        {
-            auto* Garment=NewObject<USkeletalMeshComponent>(this);
-            Garment->SetSkeletalMesh(Suit);
-            Garment->SetupAttachment(Body);
-            Garment->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-            Garment->RegisterComponent();
-            Garment->SetLeaderPoseComponent(Body);
-            Body->VisibilityBasedAnimTickOption=EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
-            Body->SetVisibility(false,false);
-            Body->SetCastShadow(false);
-        }
-    }
+    // Display the same base mesh and material as BP_InteriorSurvivor.
+    // Equipment belongs to the mission pawn, not this idle stand-in.
 }
 
 void ASquadStandIn::CalcCamera(float, FMinimalViewInfo& View)
