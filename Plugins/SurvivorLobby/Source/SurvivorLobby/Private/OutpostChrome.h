@@ -64,8 +64,9 @@ namespace Outpost
                     for(int J:{I,I+1,I+3,I+1,I+4,I+3}) Indices.Add(J);
             };
             const float Glow=Lit?(IsPressed()?.45f:Hot?1.35f:1.f):Hot?.23f:0.f;
-            const C Base(.004f,.004f,.005f,.97f);
-            const C Red(.36f*Glow,.009f*Glow,.006f*Glow,0);
+            const bool Menu=Face==EFace::Menu;
+            const C Base=Menu?(Lit?C(.06f,.001f,.002f,.96f):C(.002f,.002f,.003f,.77f)):C(.004f,.004f,.005f,.97f);
+            const C Red=Menu?C(.46f*Glow,.003f*Glow,.007f*Glow,0):C(.36f*Glow,.009f*Glow,.006f*Glow,0);
             Row(0,Base,Base+Red*.01f);
             Row(Cut,Base+Red*.045f,Base+Red*.09f);
             Row(FMath::Min(H-Cut,H-2.1f),Base+Red*.12f,Base+Red*.39f);
@@ -76,10 +77,10 @@ namespace Outpost
             if(Face!=EFace::Tab || Focus || Hot)
             {
                 const C Edge=Focus && Face==EFace::Menu?C(1,.026f,.013f):Focus?C(1,.73f,.45f):Hot?C(.73f,.13f,.06f):Lit?C(.45f,.013f,.009f):
-                    Enabled?C(.16f,.14f,.13f):C(.048f,.044f,.043f);
+                    Menu?C(.135f,.14f,.15f):Enabled?C(.16f,.14f,.13f):C(.048f,.044f,.043f);
                 TArray<V> Line={{Cut,0},{W-Cut,0},{W, Cut},{W,H-Cut},{W-Cut,H},{Cut,H},{0,H-Cut},{0,Cut},{Cut,0}};
                 if(Face==EFace::Launch) Line={{Cut,0},{W-Cut,0},{W,H*.5f},{W-Cut,H},{Cut,H},{0,H*.5f},{Cut,0}};
-                FSlateDrawElement::MakeLines(List,Z+1,G.ToPaintGeometry(),MoveTemp(Line),Fx,Edge,true,Focus?2:1);
+                FSlateDrawElement::MakeLines(List,Z+1,G.ToPaintGeometry(),MoveTemp(Line),Fx,Edge,true,Focus?(Menu?1.6f:2.f):1.f);
             }
             return SButton::OnPaint(Args,G,Clip,List,Z+2,InStyle,Parent);
         }

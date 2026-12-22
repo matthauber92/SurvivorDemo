@@ -1,9 +1,11 @@
+#include "Widgets/Layout/SBackgroundBlur.h"
+#include "Brushes/SlateRoundedBoxBrush.h"
 #include "GameFramework/GameStateBase.h"
 #include "ImageUtils.h"
 
 namespace Outpost
 {
-    enum class EMark { Resume, Settings, Objectives, Squad, Leave };
+    enum class EMark { Resume, Settings, Objectives, Squad, Leave, Signal, Clock, Shield, Pin };
 
     class SMenuMark : public SLeafWidget
     {
@@ -56,6 +58,24 @@ namespace Outpost
                 }
                 Circle(16,9,2.5f,5);
                 Stroke({{10,27},{10,22},{16,19},{22,22},{22,27}},5);
+                break;
+            case EMark::Signal:
+                for(int I=0;I<4;++I)
+                    Stroke({{5.f+I*7,27},{5.f+I*7,21.f-I*6}},4);
+                break;
+            case EMark::Clock:
+                Circle(16,16,13,3);
+                Stroke({{16,7},{16,16},{23,20}},3);
+                break;
+            case EMark::Shield:
+                Stroke({{16,3},{28,7},{26,20},{22,26},{16,30},{10,26},{6,20},{4,7},{16,3}},3);
+                Stroke({{16,5},{16,28}},3);
+                Stroke({{17,14},{26,14}},3);
+                break;
+            case EMark::Pin:
+                Circle(16,12,8,6);
+                Stroke({{8,17},{16,28},{24,17},{8,17}},4);
+                Stroke({{16,19},{16,26}},6);
                 break;
             case EMark::Leave:
                 Stroke({{19,10},{19,4},{5,4},{5,28},{19,28},{19,22}});
@@ -131,7 +151,7 @@ void FOutpostAudio::ShowPause(bool Confirm)
             [Text(Caption,18,Paper)];
     };
     const bool Host=Local->GetNetMode()==NM_ListenServer;
-    const float X=Confirm?310.f:56.f, Span=Confirm?660.f:1168.f;
+    const float X=Confirm?310.f:67.f, Span=Confirm?660.f:1168.f;
     if(Confirm)
     {
         At(274,104,732,512,Block(C(.18f,.115f,.092f)));
@@ -151,60 +171,65 @@ void FOutpostAudio::ShowPause(bool Confirm)
             At(Left,Top+4,5,20,Block(Red));
             At(Left+16,Top,270,32,Text(Title,17,Paper));
         };
-        const C Line(.105f,.097f,.094f), PanelInk(.006f,.008f,.011f,.86f);
-        At(X+5,77,56,66,Text(TEXT("//"),38,Red));
-        At(X+50,77,320,66,Text(TEXT("P A U S E D"),38,Paper));
-
-        At(394,110,828,476,Block(C(.18f,.16f,.15f,.45f)));
-        At(395,111,826,474,Block(PanelInk));
-        MissionSection(428,138,TEXT("CURRENT MISSION"));
-        At(428,173,430,62,Text(App->MissionLabel(),31,Paper));
-        At(428,225,440,40,Text(TEXT("The mission is still running."),15,Muted,false));
-        At(861,130,334,119,SNew(SMissionArt,Local->GetWorld()->GetOutermost()->GetName()));
-        At(428,265,766,1,Block(Line));
-        MissionSection(428,285,TEXT("SQUAD"));
-        MissionSection(897,285,TEXT("SESSION"));
-        At(872,286,1,163,Block(Line));
-
-        auto Squad=[this]()
+        const C Line(.18f,.18f,.19f,.8f);
+        At(X+9,80,56,66,Text(TEXT("//"),35,Red));
+        At(X+50,80,320,66,Text(TEXT("P A U S E D"),33,Paper));
+        auto Frame=[&](float L,float T,float W,float H,const FSlateBrush* Style)
         {
-            TArray<APlayerState*,TInlineAllocator<3>> Members;
-            if(Local.IsValid())
-                if(const auto* State=Local->GetWorld()->GetGameState())
-                    for(APlayerState* PS:State->PlayerArray)
-                        if(IsValid(PS) && !PS->IsOnlyASpectator() && !PS->IsABot()) Members.Add(PS);
-            return Members;
+            At(L,T,W,H,SNew(SBorder).BorderImage(Style).Padding(0));
         };
-        for(int I=0;I<3;++I)
+        static const FSlateRoundedBoxBrush Shell(C(.003f,.005f,.008f,.72f),6.f,C(.24f,.25f,.26f,.85f),1.2f);
+        static const FSlateRoundedBoxBrush Tile(C(.002f,.003f,.004f,.52f),4.f,C(.17f,.18f,.19f,.84f),1.2f);
+        Frame(390,109,836,478,&Shell);
+        MissionSection(422,133,TEXT("CURRENT MISSION"));
+        At(428,156,430,54,Text(App->MissionLabel(),30,Paper));
+        At(428,205,425,45,Text(TEXT("The mission continues while this menu is open."),14,Muted,false));
+        At(867,130,334,119,SNew(SMissionArt,Local->GetWorld()->GetOutermost()->GetName()));
+        At(429,263,772,1,Block(Line));
+        MissionSection(429,279,TEXT("OBJECTIVE"));
+        MissionSection(960,279,TEXT("SESSION"));
+        At(931,283,1,165,Block(Line));
+        At(429,312,470,35,Block(C(.32f,.33f,.35f,.2f)));
+        At(444,318,23,23,SNew(SScaleBox)[SNew(SMenuMark,EMark::Objectives)]);
+        At(481,317,395,30,Text(TEXT("Objective tracking unavailable"),16,Muted));
+
+        auto Count=[this](){
+            if(!Local.IsValid()) return FText::GetEmpty();
+            const auto* State=Local->GetWorld()->GetGameState();
+            if(!State) return FText::GetEmpty();
+            int32 N=0;
+            for(APlayerState* PS:State->PlayerArray)
+                if(IsValid(PS) && !PS->IsOnlyASpectator() && !PS->IsABot()) ++N;
+            return FText::FromString(FString::Printf(TEXT("%d / 3"),N));
+        };
+        auto Detail=[&](int I,EMark Icon,const TCHAR* Label)
         {
-            const float Y=322+44*I;
-            At(428,Y,414,41,Block(C(.002f,.003f,.004f,.46f)));
-            At(442,Y+8,45,29,Text(FString::Printf(TEXT("0%d"),I+1),15,Muted));
-            At(484,Y+7,334,32,SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Regular",15))
-                .OverflowPolicy(ETextOverflowPolicy::Ellipsis).Clipping(EWidgetClipping::ClipToBounds)
-                .ColorAndOpacity_Lambda([Squad,I,Paper]()->FSlateColor{
-                    return Squad().IsValidIndex(I)?Paper:C(.31f,.305f,.30f);
-                })
-                .Text_Lambda([Squad,I](){
-                    auto Members=Squad();
-                    return FText::FromString(Members.IsValidIndex(I)?Members[I]->GetPlayerName():FString(TEXT("Unoccupied")));
-                }));
-        }
+            At(966,315+35*I,24,24,SNew(SScaleBox)[SNew(SMenuMark,Icon)]);
+            At(1008,316+35*I,115,30,Text(Label,14,Muted,false));
+        };
         const bool Loopback=FParse::Param(FCommandLine::Get(),TEXT("SquadLoopback"));
-        At(897,330,135,30,Text(TEXT("Access"),14,Muted,false));
-        At(897,372,135,30,Text(TEXT("Role"),14,Muted,false));
-        At(897,414,135,30,Text(TEXT("Elapsed"),14,Muted,false));
-        At(1034,329,165,30,Text(Loopback?TEXT("LOCAL TEST"):TEXT("PRIVATE"),16,Paper));
-        At(1034,371,165,30,Text(Host?TEXT("HOST"):TEXT("GUEST"),16,Paper));
-        At(428,471,766,1,Block(Line));
-        At(428,496,766,64,Block(C(.002f,.002f,.003f,.7f)));
-        At(449,512,40,36,SNew(SMenuMark,EMark::Squad));
-        At(504,515,248,36,SNew(STextBlock).Font(Heading(17)).ColorAndOpacity(Paper)
-            .Text_Lambda([Squad](){return FText::FromString(FString::Printf(TEXT("%d / 3   PLAYERS"),Squad().Num()));}));
-        At(783,508,1,40,Block(Line));
-        At(810,515,365,40,Text(TEXT("MISSION IN PROGRESS"),17,Paper));
+        Detail(0,EMark::Squad,TEXT("Squad"));
+        Detail(1,EMark::Signal,TEXT("Role"));
+        Detail(2,EMark::Shield,TEXT("Session"));
+        Detail(3,EMark::Clock,TEXT("Elapsed"));
+        At(1103,315,100,31,SNew(STextBlock).Font(Heading(15)).ColorAndOpacity(Paper).Text_Lambda(Count));
+        At(1103,350,100,31,Text(Host?TEXT("Host"):TEXT("Guest"),15,Paper));
+        At(1103,385,100,31,Text(Loopback?TEXT("Local test"):TEXT("Private"),15,Paper));
+        At(429,470,772,1,Block(Line));
+
+        auto Summary=[&](int I,EMark Icon,const TCHAR* Label,TSharedRef<SWidget> Value)
+        {
+            const float L=420+267*I;
+            Frame(L,494,252,65,&Tile);
+            At(L+21,510,32,32,SNew(SMenuMark,Icon));
+            At(L+75,503,175,29,Value);
+            At(L+75,530,174,24,Text(Label,13,Muted,false));
+        };
+        Summary(0,EMark::Pin,TEXT("Location"),Text(App->MissionLabel(),16,Paper));
+        Summary(1,EMark::Squad,TEXT("Squad members"),SNew(STextBlock).Font(Heading(17)).ColorAndOpacity(Paper).Text_Lambda(Count));
+        Summary(2,EMark::Shield,TEXT("Mission status"),Text(TEXT("In progress"),17,Paper));
     }
-    At(Confirm?X+Span-190:1034,Confirm?259:413,Confirm?190:162,32,SNew(STextBlock)
+    At(Confirm?X+Span-190:1103,Confirm?259:420,Confirm?190:110,32,SNew(STextBlock)
         .Justification(Confirm?ETextJustify::Right:ETextJustify::Left)
         .Font(Heading(16)).ColorAndOpacity(Confirm?Amber:Paper).Text_Lambda([this,Confirm](){
             if(!Local.IsValid()) return FText::GetEmpty();
@@ -235,16 +260,16 @@ void FOutpostAudio::ShowPause(bool Confirm)
             auto Button=SNew(SEmber,false,EFace::Menu)
                 .ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder"))
                 .IsEnabled(Enabled).IsFocusable(Enabled)
-                .HAlign(HAlign_Left).VAlign(VAlign_Center).ContentPadding(FMargin(24,0))
+                .HAlign(HAlign_Left).VAlign(VAlign_Center).ContentPadding(FMargin(27,0))
                 .OnClicked_Lambda([Click=MoveTemp(Click)](){
                     if(Click) Click();
                     return FReply::Handled();
                 })
                 [SNew(SHorizontalBox)
                     +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SMenuMark,Icon)]
-                    +SHorizontalBox::Slot().AutoWidth().Padding(25,0).VAlign(VAlign_Center)
-                        [Text(Label,21,Enabled?Paper:Muted)]];
-            At(X,168+65*Index,300,57,Button);
+                    +SHorizontalBox::Slot().AutoWidth().Padding(28,0).VAlign(VAlign_Center)
+                        [Text(Label,20,Enabled?Paper:Muted)]];
+            At(X,168+65*Index,297,57,Button);
             if(Index==0) Safe=Button;
         };
         Row(0,EMark::Resume,TEXT("RESUME"),[this](){Close();});
@@ -258,15 +283,29 @@ void FOutpostAudio::ShowPause(bool Confirm)
         Row(4,EMark::Leave,TEXT("LEAVE GAME"),[this](){ShowPause(true);});
     }
     const float Footer=Confirm?562.f:655.f;
-    if(!Confirm) At(X-18,Footer-14,358,62,Block(C(.003f,.003f,.005f,.96f)));
-    At(X,Footer,60,34,SNew(SKeycap,FString(TEXT("Esc"))));
-    At(X+72,Footer+5,150,30,Text(Confirm?TEXT("Return to menu"):TEXT("Back"),14,Paper,false));
-    if(Confirm) At(X+Span-119,Footer-4,36,41,SNew(SKeycap,FString(TEXT("LMB"))));
-    else At(X+146,Footer,76,34,SNew(SBorder).Padding(7,3)[Text(TEXT("ENTER"),13,Paper)]);
-    At(Confirm?X+Span-72:X+239,Footer+5,72,30,Text(TEXT("Select"),14,Paper,false));
+    if(Confirm)
+    {
+        At(X,Footer,60,34,SNew(SKeycap,FString(TEXT("Esc"))));
+        At(X+72,Footer+5,150,30,Text(TEXT("Return to menu"),14,Paper,false));
+        At(X+Span-119,Footer-4,36,41,SNew(SKeycap,FString(TEXT("LMB"))));
+        At(X+Span-72,Footer+5,72,30,Text(TEXT("Select"),14,Paper,false));
+    }
+    else
+    {
+        static const FSlateRoundedBoxBrush Key(C(.001f,.001f,.001f,.67f),3.f,C(.48f,.48f,.48f),1.f);
+        auto Hint=[&](float L,float Width,const TCHAR* Code,const TCHAR* Label)
+        {
+            At(L,Footer,Width,28,SNew(SBorder).BorderImage(&Key).Padding(0)
+                .HAlign(HAlign_Center).VAlign(VAlign_Center)[Text(Code,13,Paper)]);
+            At(L+Width+12,Footer+3,96,31,Text(Label,14,Paper));
+        };
+        Hint(54,44,TEXT("ESC"),TEXT("Back"));
+        Hint(173,60,TEXT("ENTER"),TEXT("Select"));
+    }
 
     auto Screen=SNew(SOverlay);
-    Screen->AddSlot()[Block(C(.002f,.003f,.005f,Confirm?.73f:.63f))];
+    Screen->AddSlot()[SNew(SBackgroundBlur).BlurStrength(5.f)];
+    Screen->AddSlot()[Block(C(.002f,.003f,.005f,Confirm?.73f:.56f))];
 
     Screen->AddSlot()[SNew(SScaleBox).Stretch(EStretch::ScaleToFit)
         [SNew(SBox).WidthOverride(1280).HeightOverride(720)[Canvas]]];
