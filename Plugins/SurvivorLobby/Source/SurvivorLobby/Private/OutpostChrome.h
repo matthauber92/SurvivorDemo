@@ -40,10 +40,10 @@ namespace Outpost
             const float W=Size.X,H=Size.Y;
             if(W<2 || H<2) return Z;
             const bool Enabled=ShouldBeEnabled(Parent);
-            const bool Lit=Enabled && (Face==EFace::Menu?HasKeyboardFocus():Selected.Get(false));
+            const bool Lit=Enabled && Selected.Get(false);
             const bool Hot=Enabled && IsHovered();
             const bool Focus=Enabled && HasKeyboardFocus();
-            const float Cut=Face==EFace::Launch?H*.44f:(Face==EFace::Action || Face==EFace::Menu)?5.f:1.f;
+            const float Cut=Face==EFace::Launch?H*.44f:Face==EFace::Action?5.f:1.f;
             const auto Fx=ESlateDrawEffect::None;
             const auto Brush=FCoreStyle::Get().GetBrush("WhiteBrush");
             const auto Resource=FSlateApplication::Get().GetRenderer()->GetResourceHandle(*Brush);
@@ -54,6 +54,20 @@ namespace Outpost
                 P.Add(FSlateVertex::Make<ESlateVertexRounding::Disabled>(
                     G.GetAccumulatedRenderTransform(),V(X,Y),V(.5f,.5f),Color.ToFColorSRGB()));
             };
+            if(Face==EFace::Menu)
+            {
+                if(Focus || Hot)
+                {
+                    const C Wash(.085f,.089f,.096f,IsPressed()?.50f:.29f);
+                    const C Clear(.085f,.089f,.096f,0);
+                    Vertex(0,0,Wash); Vertex(0,H,Wash); Vertex(W,0,Clear); Vertex(W,H,Clear);
+                    Indices={0,1,2,2,1,3};
+                    FSlateDrawElement::MakeCustomVerts(List,Z,Resource,P,Indices,nullptr,0,0);
+                    FSlateDrawElement::MakeLines(List,Z+1,G.ToPaintGeometry(),TArray<V>{{2,0},{2,H}},
+                        Fx,Focus?C(.54f,.041f,.027f):C(.24f,.056f,.04f),false,3.5f);
+                }
+                return SButton::OnPaint(Args,G,Clip,List,Z+2,InStyle,Parent);
+            }
             // Short horizontal strips taper into the corners and the bloom fades out at both ends.
             auto Row=[&](float Y,C Edge,C Center)
             {
@@ -64,9 +78,8 @@ namespace Outpost
                     for(int J:{I,I+1,I+3,I+1,I+4,I+3}) Indices.Add(J);
             };
             const float Glow=Lit?(IsPressed()?.45f:Hot?1.35f:1.f):Hot?.23f:0.f;
-            const bool Menu=Face==EFace::Menu;
-            const C Base=Menu?(Lit?C(.06f,.001f,.002f,.96f):C(.002f,.002f,.003f,.77f)):C(.004f,.004f,.005f,.97f);
-            const C Red=Menu?C(.46f*Glow,.003f*Glow,.007f*Glow,0):C(.36f*Glow,.009f*Glow,.006f*Glow,0);
+            const C Base(.004f,.004f,.005f,.97f);
+            const C Red(.36f*Glow,.009f*Glow,.006f*Glow,0);
             Row(0,Base,Base+Red*.01f);
             Row(Cut,Base+Red*.045f,Base+Red*.09f);
             Row(FMath::Min(H-Cut,H-2.1f),Base+Red*.12f,Base+Red*.39f);
@@ -76,11 +89,11 @@ namespace Outpost
             FSlateDrawElement::MakeCustomVerts(List,Z,Resource,P,Indices,nullptr,0,0);
             if(Face!=EFace::Tab || Focus || Hot)
             {
-                const C Edge=Focus && Face==EFace::Menu?C(1,.026f,.013f):Focus?C(1,.73f,.45f):Hot?C(.73f,.13f,.06f):Lit?C(.45f,.013f,.009f):
-                    Menu?C(.135f,.14f,.15f):Enabled?C(.16f,.14f,.13f):C(.048f,.044f,.043f);
+                const C Edge=Focus?C(1,.73f,.45f):Hot?C(.73f,.13f,.06f):Lit?C(.45f,.013f,.009f):
+                    Enabled?C(.16f,.14f,.13f):C(.048f,.044f,.043f);
                 TArray<V> Line={{Cut,0},{W-Cut,0},{W, Cut},{W,H-Cut},{W-Cut,H},{Cut,H},{0,H-Cut},{0,Cut},{Cut,0}};
                 if(Face==EFace::Launch) Line={{Cut,0},{W-Cut,0},{W,H*.5f},{W-Cut,H},{Cut,H},{0,H*.5f},{Cut,0}};
-                FSlateDrawElement::MakeLines(List,Z+1,G.ToPaintGeometry(),MoveTemp(Line),Fx,Edge,true,Focus?(Menu?1.6f:2.f):1.f);
+                FSlateDrawElement::MakeLines(List,Z+1,G.ToPaintGeometry(),MoveTemp(Line),Fx,Edge,true,Focus?2:1);
             }
             return SButton::OnPaint(Args,G,Clip,List,Z+2,InStyle,Parent);
         }
