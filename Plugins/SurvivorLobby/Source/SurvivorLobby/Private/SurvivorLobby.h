@@ -13,6 +13,17 @@ inline constexpr int32 OutpostSeatY(int32 Seat) { return Seat==0 ? 0 : Seat==1 ?
 
 class FPrivateRoom;
 
+struct FOutpostNote
+{
+    int32 Key=0;
+    FString Title;
+    FString Detail;
+    double Created=0;
+    bool Read=false;
+    uint64 Lobby=0, Sender=0;
+    bool Pending() const { return Lobby!=0; }
+};
+
 UCLASS()
 class USurvivorLobby : public UGameInstanceSubsystem
 {
@@ -35,7 +46,21 @@ public:
     void LockSquad();
     FString MissionLabel() const;
     void LeaveMission(APlayerController* PC);
+    void OpenInbox();
+    void Notify(FString Title,FString Detail,uint64 Lobby=0,uint64 Sender=0);
+    void UpdateInbox(APlayerController* PC);
+    bool InboxVisible() const;
+    void AcceptInvite(int32 Key,bool ConfirmHost=false);
+    bool AcceptAllowed() const;
+    int32 Unread() const;
+    TArray<FOutpostNote> Notes;
+    int32 Revision=0;
     bool Locked = false;
+private:
+    int32 NextNote=1;
+    TWeakObjectPtr<UWorld> Observed;
+    int32 LastCount=0;
+public:
     bool Admits(const FUniqueNetIdRepl& Id) const;
     FString Message;
 private:

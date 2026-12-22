@@ -110,9 +110,10 @@ public:
     TWeakObjectPtr<USurvivorLobby> App;
     TWeakObjectPtr<APlayerController> Local;
     TWeakObjectPtr<ASquadVoice> Link;
-    TSharedPtr<SWidget> Panel, Indicator, Signals;
+    TSharedPtr<SWidget> Panel, Indicator, Signals, Toast;
+    int32 InboxRevision=0;
     TWeakPtr<SBox> EmbeddedBody;
-    enum class EPage { Pause, Settings, Confirm };
+    enum class EPage { Pause, Settings, Confirm, Inbox };
     EPage MenuPage=EPage::Pause;
     TMap<TWeakObjectPtr<APlayerState>,FStream> Streams;
     EMic Mode = EMic::Hold;
@@ -199,9 +200,11 @@ public:
         RemovePanel(View);
         if (View)
         {
+            if (Toast) View->RemoveViewportWidgetContent(Toast.ToSharedRef());
             if (Signals) View->RemoveViewportWidgetContent(Signals.ToSharedRef());
             if (Indicator) View->RemoveViewportWidgetContent(Indicator.ToSharedRef());
         }
+        Toast.Reset();
         Signals.Reset();
         Indicator.Reset();
         Link.Reset();
@@ -331,6 +334,11 @@ public:
         const double Now=FPlatformTime::Seconds();
         if (!Local.IsValid() && Indicator) Detach();
         Capture(Now);
+        if(Local.IsValid() && App.IsValid())
+        {
+            App->UpdateInbox(Local.Get());
+            if(Panel && MenuPage==EPage::Inbox && InboxRevision!=App->Revision) ShowInbox();
+        }
         for (auto It=Streams.CreateIterator();It;++It)
         {
             auto& S=It.Value();
@@ -371,13 +379,29 @@ public:
             if (!PC || !PC->GetWorld()->GetGameViewport()) return;
             Local=PC;
             ApplyMaster();
+            Toast=SNew(SScaleBox).Stretch(EStretch::ScaleToFit).Visibility(EVisibility::HitTestInvisible)
+                [SNew(SBox).WidthOverride(1280).HeightOverride(720).HAlign(HAlign_Center).VAlign(VAlign_Bottom)
+                    .Padding(FMargin(0,0,0,104))
+                    [SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush"))
+                        .BorderBackgroundColor(FLinearColor(.007f,.008f,.01f,.94f)).Padding(FMargin(18,10))
+                        .Visibility_Lambda([this](){
+                            if(Panel || !App.IsValid() || App->Notes.IsEmpty())return EVisibility::Collapsed;
+                            const auto& N=App->Notes[0];
+                            return !N.Read && FPlatformTime::Seconds()-N.Created<5?EVisibility::HitTestInvisible:EVisibility::Collapsed;
+                        })
+                        [SNew(STextBlock).Font(Outpost::Heading(14)).Text_Lambda([this](){
+                            if(!App.IsValid() || App->Notes.IsEmpty()) return FText::GetEmpty();
+                            const auto& N=App->Notes[0];
+                            return FText::FromString(N.Title+TEXT("   /   ")+(N.Pending()?TEXT("View notifications"):N.Detail));
+                        })]]];
+            PC->GetWorld()->GetGameViewport()->AddViewportWidgetContent(Toast.ToSharedRef(),204);
             Signals=SNew(SScaleBox).Stretch(EStretch::ScaleToFit).Visibility(EVisibility::HitTestInvisible)
                 [ SNew(SOutpostSignals,PC) ];
             PC->GetWorld()->GetGameViewport()->AddViewportWidgetContent(Signals.ToSharedRef(),202);
             Indicator=SNew(SScaleBox).Stretch(EStretch::ScaleToFit).Visibility(EVisibility::HitTestInvisible)
                 [ SNew(SBox).WidthOverride(1280).HeightOverride(720).Visibility(EVisibility::HitTestInvisible).HAlign(HAlign_Center)
                 .VAlign(Lobby()?VAlign_Bottom:VAlign_Top)
-                .Padding(Lobby()?FMargin(0,0,220,38):FMargin(0,12,0,0))
+                .Padding(Lobby()?FMargin(0,0,0,80):FMargin(0,12,0,0))
                 [
                     SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush"))
                     .BorderBackgroundColor(FLinearColor(.012f,.009f,.009f,.8f)).Padding(FMargin(9,4))
@@ -422,6 +446,7 @@ public:
         else Local->SetInputMode(FInputModeGameOnly().SetConsumeCaptureMouseDown(false));
         FSlateApplication::Get().SetAllUserFocusToGameViewport();
     }
+    void ShowInbox(int32 ConfirmKey=0);
     void ShowPause(bool Confirm=false);
     void Back()
     {
@@ -433,6 +458,7 @@ public:
 
 #include "OutpostSettings.inl"
 #include "OutpostPause.inl"
+#include "OutpostInbox.inl"
 
 void ASquadVoice::HearFrame_Implementation(APlayerState* Speaker,const TArray<uint8>& Bytes,float Gain)
 {

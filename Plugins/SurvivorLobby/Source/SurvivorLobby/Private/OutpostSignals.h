@@ -32,8 +32,8 @@ public:
         if (!App || !State || App->SettingsVisible()) return Layer;
         using V=FVector2f;
         using C=FLinearColor;
-        const C Ink(.003f,.004f,.006f,.94f), White(.96f,.92f,.85f), Red(.87f,.025f,.015f);
-        const C Line(.32f,.30f,.27f,.68f), Gold(1,.62f,.26f), Green(.48f,1,.36f);
+        const C Ink(.003f,.004f,.006f,.94f), White(.96f,.92f,.85f);
+        const C Line(.32f,.30f,.27f,.68f), Green(.48f,1,.36f);
         const auto& Renderer=FSlateApplication::Get().GetRenderer();
         const auto Measure=Renderer->GetFontMeasureService();
         const auto Resource=Renderer->GetResourceHandle(*FCoreStyle::Get().GetBrush("WhiteBrush"));
@@ -55,25 +55,20 @@ public:
             }
             FSlateDrawElement::MakeCustomVerts(List,Layer,Resource,Vertices,Indices,nullptr,0,0);
         };
-        auto Frame=[&](float X,float Y,float W,float H,C Color,float Cut)
-        {
-            Stroke({{X+Cut,Y},{X+W-Cut,Y},{X+W,Y+Cut},{X+W,Y+H-Cut},{X+W-Cut,Y+H},
-                {X+Cut,Y+H},{X,Y+H-Cut},{X,Y+Cut},{X+Cut,Y}},Color,1.35f);
-        };
         auto Write=[&](FString Name,float X,float Y,float Width,int Size,C Color)
         {
             const auto Font=FCoreStyle::GetDefaultFontStyle("Bold",Size);
             Name=Name.Replace(TEXT("\n"),TEXT(" ")).Replace(TEXT("\r"),TEXT(" ")).Left(36);
             const FString Full=Name;
             while(Name.Len()>1 && Measure->Measure(Name,Font).X>Width-14) Name.LeftChopInline(1);
-            if(Full!=Name) Name+=TEXT("…");
+            if(Full!=Name) Name+=TEXT(".");
             const auto Extent=Measure->Measure(Name,Font);
             FSlateDrawElement::MakeText(List,Layer+3,G.ToPaintGeometry(V(Extent),FSlateLayoutTransform(
                 V(X-Extent.X*.5f,Y-Extent.Y*.5f))),Name,Font,FX,Color);
         };
         auto Speaker=[&](float X,float Y)
         {
-            const C Sound(.65f,1,.47f);
+            const C Sound=White;
             Stroke({{X-9,Y-2},{X-5,Y-2},{X-1,Y-6},{X-1,Y+6},{X-5,Y+2},{X-9,Y+2},{X-9,Y-2}},Sound,2);
             for(float R:{5.f,9.f})
             {
@@ -101,27 +96,15 @@ public:
             return Layer+3;
         }
 
-        Stroke({{264,0},{232,60}},Red,3);
-        Frame(18,161,258,369,Line,9);
-        Stroke({{42,178},{49,185},{42,192},{35,185},{42,178}},Red,2);
-        if (auto* HUD=Cast<ASquadHUD>(PC->GetHUD()); HUD && HUD->IsBrowsing())
-        {
-            Frame(1004,123,258,442,Line,9);
-            Stroke({{1017,170},{1249,170}},Red,1.5f);
-        }
-        Frame(24,643,290,54,Line,7);
-        const bool Start=App->CanDeploy(PC.Get());
-        const auto Edge=Start?Red:Line;
         for(float D:{-1.f,1.f,0.f})
         {
-            const float X=54+12*D,Y=668+FMath::Abs(D)*4;
+            const float X=43+12*D,Y=682+FMath::Abs(D)*4;
             const C Tone=D==0?White:Line;
             Strip({{X-3,Y-10},{X+3,Y-10},{X-5,Y-7},{X+5,Y-7},{X-4,Y-2},{X+4,Y-2},{X-2,Y},{X+2,Y}},Tone);
             Strip({{X-4,Y+2},{X+4,Y+2},{X-9,Y+6},{X+9,Y+6},{X-10,Y+11},{X+10,Y+11}},Tone);
         }
         if(auto* Me=PC->GetPlayerState<ASquadPlayer>(); Me && State->PlayerArray.Num()>1 && Me->Ready)
-            Stroke({{847,670},{853,676},{865,663}},White,3);
-        for(float X:{1203.f,1213.f}) Stroke({{X,662},{X+6,670},{X,678}},Edge,3);
+            Stroke({{1026,683},{1032,689},{1044,676}},White,2);
         int W=0,H=0;
         PC->GetViewportSize(W,H);
         if (!W || !H) return Layer+3;
@@ -167,22 +150,19 @@ public:
                         {D*16,262},{D*30,262},{D*13,274},{D*38,274},{D*14,279},{D*38,279}});
                     Stroke({{X+D*30,Top+86},{X+D*29,Top+128},{X+D*34,Top+147}},Outline);
                 }
-                Frame(X-13,Top+77,26,26,Outline,7);
+
                 Stroke({{X-7,Top+90},{X+7,Top+90}},White,2);
                 Stroke({{X,Top+83},{X,Top+97}},White,2);
-                Write(TEXT("OPEN SEAT"),X,Top+119,98,10,White);
+                bool Eligible=false;
+                App->StatusLine(Eligible);
+                Write(Eligible && PC->GetNetMode()==NM_ListenServer?TEXT("Invite"):TEXT("Open seat"),X,Top+118,102,12,White);
                 continue;
             }
             const bool Active=App->Speaking(Member);
-            const C Accent=Member->Ready?Green:Gold;
-            Strip({{X-76,Y},{X+84,Y},{X-84,Y+9},{X+84,Y+9},{X-84,Y+30},{X+84,Y+30}},Ink);
-            Strip({{X-76,Y+30},{X+76,Y+30},{X-69,Y+52},{X+69,Y+52}},
-                Member->Ready?C(.032f,.14f,.025f,.96f):C(.17f,.032f,.013f,.96f));
-            Stroke({{X-76,Y},{X-84,Y+9},{X-84,Y+30}},I==0?Red:Line,2);
             Write(App->DisplayName(Member),X+(Active?10:0),Y+15,Active?137:156,14,White);
             if(Active) Speaker(X-69,Y+15);
-            const FString Role=I==0?TEXT("HOST / "):TEXT("");
-            Write(Role+(Member->Ready?TEXT("READY"):TEXT("NOT READY")),X,Y+41,145,10,Accent);
+            const FString Role=I==0?TEXT("Host / "):TEXT("");
+            Write(Role+(Member->Ready?TEXT("Ready"):TEXT("Not ready")),X,Y+41,152,12,White);
         }
         return Layer+3;
     }
