@@ -1,3 +1,33 @@
+// The same drawer is used over the outpost and the live mission.
+class SInboxGlyph final : public SLeafWidget
+{
+public:
+    SLATE_BEGIN_ARGS(SInboxGlyph) {} SLATE_END_ARGS()
+    void Construct(const FArguments&,bool Envelope) { Mail=Envelope; }
+    FVector2D ComputeDesiredSize(float) const override { return FVector2D(24,24); }
+    int32 OnPaint(const FPaintArgs&,const FGeometry& G,const FSlateRect&,FSlateWindowElementList& List,
+        int32 Z,const FWidgetStyle&,bool) const override
+    {
+        auto Line=[&](TArray<FVector2f> Points){
+            FSlateDrawElement::MakeLines(List,Z,G.ToPaintGeometry(),MoveTemp(Points),ESlateDrawEffect::None,FLinearColor::White,true,1.8f);
+        };
+        if(Mail)
+        {
+            Line({{2,5},{22,5},{22,19},{2,19},{2,5}});
+            Line({{2,6},{12,13},{22,6}});
+        }
+        else
+        {
+            Line({{3,18},{6,13},{6,8},{8,5},{12,4},{16,5},{18,8},{18,13},{21,18},{3,18}});
+            Line({{10,20},{12,22},{14,20}});
+            Line({{12,2},{12,4}});
+        }
+        return Z;
+    }
+private:
+    bool Mail=false;
+};
+
 // Shared lobby and mission inbox. Only the explicit modal takes input.
 bool USurvivorLobby::InboxVisible() const
 {
@@ -26,19 +56,39 @@ void FOutpostAudio::ShowInbox(int32 ConfirmKey)
         return SNew(STextBlock).Font(Outpost::Heading(Size)).Text(FText::FromString(S))
             .ColorAndOpacity(Color).AutoWrapText(true);
     };
+    auto* White=FCoreStyle::Get().GetBrush("WhiteBrush");
+    auto Style=[White](C Base,C Hover)
+    {
+        auto Brush=[White](C Tint){FSlateBrush B=*White; B.TintColor=Tint; return B;};
+        FButtonStyle Result;
+        Result.SetNormal(Brush(Base)).SetHovered(Brush(Hover)).SetPressed(Brush(Hover*.72f))
+            .SetNormalPadding(FMargin(0)).SetPressedPadding(FMargin(0));
+        return Result;
+    };
+    static const auto Matte=Style(C(.04f,.044f,.048f,.76f),C(.11f,.12f,.13f));
+    static const auto Primary=Style(C(.49f,.032f,.015f),C(.68f,.056f,.029f));
     auto Button=[&](const FString& Label,bool Lit,TFunction<void()> Action)
     {
-        return SNew(Outpost::SEmber,Lit,Outpost::EFace::Action)
-            .ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder"))
-            .ContentPadding(FMargin(15,10)).HAlign(HAlign_Center).VAlign(VAlign_Center)
+        return SNew(SButton).ButtonStyle(Lit?&Primary:&Matte)
+            .ContentPadding(FMargin(15,8)).HAlign(HAlign_Center).VAlign(VAlign_Center)
             .OnClicked_Lambda([Action=MoveTemp(Action)](){Action();return FReply::Handled();})
-            [SNew(STextBlock).Font(Outpost::Heading(14)).ColorAndOpacity(Paper).Text(FText::FromString(Label))];
+            [SNew(STextBlock).Font(Outpost::Heading(13)).ColorAndOpacity(Paper).Text(FText::FromString(Label))];
     };
-    auto* White=FCoreStyle::Get().GetBrush("WhiteBrush");
     auto Rows=SNew(SScrollBox);
     TSharedPtr<SWidget> Safe;
     auto List=SNew(SVerticalBox);
-    List->AddSlot().AutoHeight().Padding(0,0,0,12)[Text(ConfirmKey?TEXT("JOIN SQUAD?"):TEXT("NOTIFICATIONS"),27,Paper)];
+    auto Rule=[White](){
+        return SNew(SBox).HeightOverride(1)[SNew(SBorder).Padding(0).BorderImage(White)
+            .BorderBackgroundColor(C(1,1,1,.17f))];
+    };
+    const int32 Count=App->Unread();
+    List->AddSlot().AutoHeight()[SNew(SHorizontalBox)
+        +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SInboxGlyph,ConfirmKey!=0)]
+        +SHorizontalBox::Slot().Padding(12,0).VAlign(VAlign_Center)
+            [Text(ConfirmKey?TEXT("JOIN SQUAD?"):TEXT("NOTIFICATIONS"),21,Paper)]
+        +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+            [Text(ConfirmKey?FString():FString::Printf(TEXT("%d UNREAD"),Count),12,Muted)]];
+    List->AddSlot().AutoHeight().Padding(0,13)[Rule()];
     if(ConfirmKey)
     {
         Safe=Button(TEXT("Cancel"),false,[this](){ShowInbox();});
@@ -54,21 +104,20 @@ void FOutpostAudio::ShowInbox(int32 ConfirmKey)
     else
     {
         Safe=Button(TEXT("Back"),false,[this](){Back();});
-        const FString Hint=!App->SteamAvailable()?TEXT("Steam unavailable. Invitations require a Steam session."):
-            !Lobby()?TEXT("Return to the lobby to accept an invitation."):
-            Local->GetNetMode()==NM_Client?TEXT("Already in a squad. Invitations remain here for five minutes."):
-            TEXT("Steam invitations expire here after five minutes.");
-        List->AddSlot().AutoHeight().Padding(0,0,0,14)[Text(Hint,14,Muted)];
-        if(App->Notes.IsEmpty()) Rows->AddSlot().Padding(0,32)[Text(TEXT("No notifications yet."),17,Muted)];
+        if(App->Notes.IsEmpty())
+            List->AddSlot().FillHeight(1).VAlign(VAlign_Center).HAlign(HAlign_Center)
+                [Text(TEXT("No notifications yet"),17,Muted)];
         for(const FOutpostNote& N:App->Notes)
         {
             const int32 Key=N.Key;
             auto Item=SNew(SHorizontalBox);
-            Item->AddSlot().FillWidth(1).VAlign(VAlign_Center).Padding(0,0,10,0)[SNew(SVerticalBox)
-                +SVerticalBox::Slot().AutoHeight()[Text(N.Title,17,Paper)]
-                +SVerticalBox::Slot().AutoHeight().Padding(0,4,0,0)[Text(N.Detail,14,Muted)]];
+            Item->AddSlot().AutoWidth().VAlign(VAlign_Top).Padding(0,2,12,0)[SNew(SInboxGlyph,N.Pending())];
+            Item->AddSlot().FillWidth(1)[SNew(SVerticalBox)
+                +SVerticalBox::Slot().AutoHeight()[Text(N.Pending()?FString(TEXT("GAME INVITE")):N.Title,16,Paper)]
+                +SVerticalBox::Slot().AutoHeight().Padding(0,3,0,0)[Text(N.Detail,14,Muted)]];
+            auto Actions=SNew(SHorizontalBox);
             if(!N.Read)
-                Item->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(4,0)[Button(TEXT("Mark read"),false,[this,Key](){
+                Actions->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(4,0)[Button(TEXT("Mark read"),false,[this,Key](){
                     if(App.IsValid()) for(auto& Entry:App->Notes) if(Entry.Key==Key) Entry.Read=true;
                     ShowInbox();
                 })];
@@ -80,29 +129,44 @@ void FOutpostAudio::ShowInbox(int32 ConfirmKey)
                     else { App->AcceptInvite(Key); ShowInbox(); }
                 });
                 Accept->SetEnabled(TAttribute<bool>::CreateLambda([this](){return App.IsValid() && App->AcceptAllowed();}));
-                Item->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(4,0)[Accept];
+                Actions->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(4,0)[Accept];
             }
-            Item->AddSlot().AutoWidth().VAlign(VAlign_Center)[Button(TEXT("Dismiss"),false,[this,Key](){
+            Actions->AddSlot().AutoWidth().VAlign(VAlign_Center)[Button(TEXT("Dismiss"),false,[this,Key](){
                 if(App.IsValid()) App->Notes.RemoveAll([Key](const FOutpostNote& Entry){return Entry.Key==Key;});
                 ShowInbox();
             })];
-            Rows->AddSlot().Padding(0,3)[SNew(SBorder).BorderImage(White)
-                .BorderBackgroundColor(N.Read?C(.012f,.013f,.015f):C(.077f,.018f,.014f)).Padding(14)[Item]];
+            Rows->AddSlot().Padding(0,0,0,7)[SNew(SHorizontalBox)
+                +SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(3)
+                    [SNew(SBorder).Padding(0).BorderImage(White)
+                        .BorderBackgroundColor(N.Read?C::Transparent:C(.59f,.045f,.02f))]]
+                +SHorizontalBox::Slot()[SNew(SBorder).BorderImage(White)
+                    .BorderBackgroundColor(N.Read?C(.04f,.045f,.05f,.28f):C(.065f,.07f,.075f,.46f)).Padding(14)
+                    [SNew(SVerticalBox)
+                        +SVerticalBox::Slot().AutoHeight()[Item]
+                        +SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(0,12,0,0)[Actions]]]];
         }
-        List->AddSlot().FillHeight(1)[Rows];
-        List->AddSlot().AutoHeight().Padding(0,14,0,0)[SNew(SHorizontalBox)
-            +SHorizontalBox::Slot().AutoWidth()[Safe.ToSharedRef()]
-            +SHorizontalBox::Slot().AutoWidth().Padding(10,0,0,0)
-                [Button(TEXT("Mark all read"),false,[this](){
-                    if(App.IsValid()) for(auto& Entry:App->Notes) Entry.Read=true;
-                    ShowInbox();
-                })]];
+        if(!App->Notes.IsEmpty()) List->AddSlot().FillHeight(1)[Rows];
+        const FString Hint=!App->SteamAvailable()?TEXT("Steam offline  /  Invites unavailable"):
+            !Lobby()?TEXT("Return to the lobby to accept invites."):
+            Local->GetNetMode()==NM_Client?TEXT("Leave your current squad to accept an invite."):
+            TEXT("Steam invites expire after 5 minutes.");
+        List->AddSlot().AutoHeight().Padding(0,12)[Text(Hint,13,Muted)];
+        List->AddSlot().AutoHeight().Padding(0,0,0,14)[Rule()];
+        auto Footer=SNew(SHorizontalBox);
+        Footer->AddSlot().HAlign(HAlign_Left)[Safe.ToSharedRef()];
+        if(Count) Footer->AddSlot().AutoWidth()[Button(TEXT("Mark all read"),false,[this](){
+            if(App.IsValid()) for(auto& Entry:App->Notes) Entry.Read=true;
+            ShowInbox();
+        })];
+        List->AddSlot().AutoHeight()[Footer];
     }
-    Panel=SNew(SBorder).BorderImage(White).BorderBackgroundColor(C(0,0,0,.69f))
+    Panel=SNew(SBorder).Padding(0).BorderImage(White).BorderBackgroundColor(C(0,0,0,Lobby() ? .30f : .48f))
         [SNew(SScaleBox).Stretch(EStretch::ScaleToFit)
-            [SNew(SBox).WidthOverride(1280).HeightOverride(720).HAlign(HAlign_Center).VAlign(VAlign_Center)
-                [SNew(SBox).WidthOverride(750).HeightOverride(ConfirmKey?228:514)
-                    [SNew(SBorder).BorderImage(White).BorderBackgroundColor(C(.005f,.006f,.008f,.99f)).Padding(25)[List]]]]];
+            [SNew(SBox).WidthOverride(1280).HeightOverride(720).HAlign(HAlign_Right).VAlign(VAlign_Center)
+                .Padding(FMargin(0,0,20,0))
+                [SNew(SBox).WidthOverride(474).HeightOverride(ConfirmKey?234:564)
+                    [SNew(SBackgroundBlur).BlurStrength(9.f).Padding(0)
+                        [SNew(SBorder).BorderImage(White).BorderBackgroundColor(C(.002f,.003f,.004f,.83f)).Padding(22)[List]]]]]];
     if(Indicator) Indicator->SetVisibility(EVisibility::Collapsed);
     View->AddViewportWidgetContent(Panel.ToSharedRef(),500);
     Local->SetShowMouseCursor(true);
