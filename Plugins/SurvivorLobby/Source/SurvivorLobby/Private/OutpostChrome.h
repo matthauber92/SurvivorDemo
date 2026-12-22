@@ -15,7 +15,7 @@ namespace Outpost
         return FSlateFontInfo(Font,Size,FName("BoldCondensed"));
     }
 
-    enum class EFace { Tab, Action, Launch };
+    enum class EFace { Tab, Action, Launch, Menu };
 
     // The regular Slate button owns focus, accessibility, activation and input capture.
     class SEmber : public SButton
@@ -40,10 +40,10 @@ namespace Outpost
             const float W=Size.X,H=Size.Y;
             if(W<2 || H<2) return Z;
             const bool Enabled=ShouldBeEnabled(Parent);
-            const bool Lit=Enabled && Selected.Get(false);
+            const bool Lit=Enabled && (Face==EFace::Menu?HasKeyboardFocus():Selected.Get(false));
             const bool Hot=Enabled && IsHovered();
             const bool Focus=Enabled && HasKeyboardFocus();
-            const float Cut=Face==EFace::Launch?H*.44f:Face==EFace::Action?5.f:1.f;
+            const float Cut=Face==EFace::Launch?H*.44f:(Face==EFace::Action || Face==EFace::Menu)?5.f:1.f;
             const auto Fx=ESlateDrawEffect::None;
             const auto Brush=FCoreStyle::Get().GetBrush("WhiteBrush");
             const auto Resource=FSlateApplication::Get().GetRenderer()->GetResourceHandle(*Brush);
@@ -75,7 +75,7 @@ namespace Outpost
             FSlateDrawElement::MakeCustomVerts(List,Z,Resource,P,Indices,nullptr,0,0);
             if(Face!=EFace::Tab || Focus || Hot)
             {
-                const C Edge=Focus?C(1,.73f,.45f):Hot?C(.73f,.13f,.06f):Lit?C(.45f,.013f,.009f):
+                const C Edge=Focus && Face==EFace::Menu?C(1,.026f,.013f):Focus?C(1,.73f,.45f):Hot?C(.73f,.13f,.06f):Lit?C(.45f,.013f,.009f):
                     Enabled?C(.16f,.14f,.13f):C(.048f,.044f,.043f);
                 TArray<V> Line={{Cut,0},{W-Cut,0},{W, Cut},{W,H-Cut},{W-Cut,H},{Cut,H},{0,H-Cut},{0,Cut},{Cut,0}};
                 if(Face==EFace::Launch) Line={{Cut,0},{W-Cut,0},{W,H*.5f},{W-Cut,H},{Cut,H},{0,H*.5f},{Cut,0}};
