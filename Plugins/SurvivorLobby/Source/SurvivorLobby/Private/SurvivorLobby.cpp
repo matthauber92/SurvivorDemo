@@ -360,7 +360,7 @@ ASquadMode::ASquadMode()
 void ASquadMode::InitGame(const FString& Map, const FString& Options, FString& Error)
 {
     Super::InitGame(Map, Options, Error);
-    for (int32 Y : {0, -144, 144})
+    for (int32 Y : {OutpostSeatY(0), OutpostSeatY(1), OutpostSeatY(2)})
         Starts.Add(GetWorld()->SpawnActor<APlayerStart>(FVector(0,Y,0), FRotator(0,90,0)));
 }
 
@@ -423,6 +423,27 @@ static bool CanStart(const AGameStateBase* State)
         if (!Member || Member->Seat == INDEX_NONE || (State->PlayerArray.Num() > 1 && !Member->Ready)) return false;
     }
     return true;
+}
+
+bool USurvivorLobby::CanDeploy(APlayerController* PC) const
+{
+    return PC && IsHost() && PC->GetNetMode()==NM_ListenServer && PC->HasAuthority() &&
+        !Locked && CanStart(PC->GetWorld()->GetGameState());
+}
+
+FString USurvivorLobby::DisplayName(APlayerState* Player) const
+{
+    if (!Player) return {};
+    if (Room && SteamFriends() && Player->GetUniqueId().IsValid() && Player->GetUniqueId().GetType()==FName("STEAM"))
+    {
+        const CSteamID Id(FCString::Strtoui64(*Player->GetUniqueId().ToString(),nullptr,10));
+        if (Id.IsValid())
+        {
+            const char* Name=SteamFriends()->GetFriendPersonaName(Id);
+            if (Name && *Name && FCStringAnsi::Strcmp(Name,"[unknown]")!=0) return UTF8_TO_TCHAR(Name);
+        }
+    }
+    return Player->GetPlayerName();
 }
 
 void ASquadMode::TryStart(APlayerController* PC)
@@ -529,14 +550,33 @@ void ASquadStandIn::BeginPlay()
 {
     Super::BeginPlay();
     auto* Idle = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Characters/UEFN_Mannequin/Animations/Idle/M_Neutral_Stand_Idle_Loop.M_Neutral_Stand_Idle_Loop"));
-    CastChecked<USkeletalMeshComponent>(RootComponent)->PlayAnimation(Idle, true);
+    auto* Body=CastChecked<USkeletalMeshComponent>(RootComponent);
+    Body->PlayAnimation(Idle,true);
+    // Keep the same authoritative pawn and idle skeleton. Dress it locally for staging.
+    if (GetNetMode()!=NM_DedicatedServer)
+    {
+        if (auto* Suit=LoadObject<USkeletalMesh>(nullptr,TEXT("/Game/Fab/KINEMATION/TacticalShooterPack/Character/Operator/UE5/SKM_Operator_Mono.SKM_Operator_Mono")))
+        {
+            auto* Garment=NewObject<USkeletalMeshComponent>(this);
+            Garment->SetSkeletalMesh(Suit);
+            Garment->SetupAttachment(Body);
+            Garment->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Garment->RegisterComponent();
+            Garment->SetLeaderPoseComponent(Body);
+            Body->VisibilityBasedAnimTickOption=EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+            Body->SetVisibility(false,false);
+            Body->SetCastShadow(false);
+        }
+    }
 }
 
 void ASquadStandIn::CalcCamera(float, FMinimalViewInfo& View)
 {
-    View.Location = FVector(-430,0,125);
+    View.Location = FVector(-413,0,125);
     View.Rotation = FRotator(-4,0,0);
     View.FOV = 65;
+    View.AspectRatio=16.f/9.f;
+    View.bConstrainAspectRatio=true;
     View.PostProcessBlendWeight = 1.f;
     auto& Post = View.PostProcessSettings;
     Post.bOverride_AutoExposureBias = true;
@@ -546,10 +586,6 @@ void ASquadStandIn::CalcCamera(float, FMinimalViewInfo& View)
 }
 
 // Only immediate friends from the running Steam client. IDs never leave memory.
-
-
-
-
 class SSquadFriends final : public SCompoundWidget
 {
 public:
@@ -562,7 +598,7 @@ public:
         PC = Owner;
         const bool Host = IsHost() && Owner->HasAuthority() && Owner->GetNetMode() == NM_ListenServer;
         const auto White = FCoreStyle::Get().GetBrush("WhiteBrush");
-        const FLinearColor Ink(.006f,.006f,.008f,.94f), Ivory(.94f,.87f,.77f), Muted(.54f,.51f,.47f);
+        const FLinearColor Ink(.002f,.002f,.003f,.91f), Ivory(.94f,.87f,.77f), Muted(.54f,.51f,.47f);
         auto Root = SNew(SConstraintCanvas);
         auto Place = [&Root](float X,float Y,float Width,float Height,TSharedRef<SWidget> Item)
         {
@@ -577,14 +613,15 @@ public:
             return SNew(STextBlock).Text(FText::FromString(Name)).ColorAndOpacity(Color)
                 .Font(FCoreStyle::GetDefaultFontStyle("Bold",Size));
         };
-        Place(0,0,1280,91,Bar(Ink));
-        Place(0,90,1280,1,Bar(Rule));
-        Place(24,13,4,58,Bar(Red));
-        Place(42,7,257,47,Label(TEXT("L A Z A R U S"),26,Ivory));
-        Place(44,53,270,25,Label(TEXT("P A R I S H   O U T P O S T"),10,Gold));
-        Place(324,11,112,39,SNew(SBorder).BorderImage(White).BorderBackgroundColor(FLinearColor(.13f,.023f,.019f))
+        Place(0,0,1280,63,Bar(Ink));
+        Place(0,62,1280,1,Bar(Rule));
+        Place(164,66,952,34,Bar(Ink));
+
+        Place(37,1,222,42,Label(TEXT("L A Z A R U S"),24,Ivory));
+        Place(39,41,221,20,Label(TEXT("P A R I S H    O U T P O S T"),9,Muted));
+        Place(330,7,122,47,SNew(SBorder).BorderImage(White).BorderBackgroundColor(FLinearColor(.13f,.023f,.019f))
             .HAlign(HAlign_Center).VAlign(VAlign_Center)[Label(TEXT("LOBBY"),13,Ivory)]);
-        Place(324,48,112,3,Bar(Red));
+        Place(330,52,122,2,Bar(Red));
         int X = 456;
         for (const TCHAR* Name : { TEXT("LOADOUT"), TEXT("CHARACTER") })
         {
@@ -597,7 +634,7 @@ public:
             .ButtonColorAndOpacity(FLinearColor(.11f,.062f,.043f))
             .OnClicked_Lambda([this](){if(App.IsValid()) App->OpenSettings(); return FReply::Handled();})
             [Label(TEXT("SETTINGS"),12,Gold)]);
-        Place(324,60,910,24,SNew(STextBlock).ColorAndOpacity(Muted).OverflowPolicy(ETextOverflowPolicy::Ellipsis)
+        Place(184,72,912,24,SNew(STextBlock).Justification(ETextJustify::Center).ColorAndOpacity(Muted).OverflowPolicy(ETextOverflowPolicy::Ellipsis)
             .Font(FCoreStyle::GetDefaultFontStyle("Regular",11))
             .Text_Lambda([this](){
                 bool CanInvite = false;
@@ -613,9 +650,9 @@ public:
                 return FText::FromString(LocalTest() && Member ? Member->GetPlayerName().Left(18) : FString());
             }));
 
-        Place(20,121,249,458,Bar(Ink));
-        Place(35,138,228,26,Label(Host ? TEXT("SELECT MAP") : TEXT("HOST'S MAP"),14,Ivory));
-        Place(35,169,219,1,Bar(Rule));
+        Place(18,161,258,369,Bar(Ink));
+        Place(61,172,208,26,Label(Host ? TEXT("SELECT MAP") : TEXT("HOST'S MAP"),14,Ivory));
+        Place(32,201,230,1,Bar(Rule));
         for (uint8 I = 0; I < UE_ARRAY_COUNT(Routes); ++I)
         {
             const FString Path = FPaths::ProjectPluginsDir()/TEXT("SurvivorLobby/Resources") /
@@ -628,8 +665,8 @@ public:
                 Art[I].ImageSize = FVector2D(512,288);
             }
             auto Selected = [this,I](){ auto* S=State(); return S && uint8(S->Ballot)==I; };
-            Place(33,182+I*130,223,118,
-                SNew(SButton).ContentPadding(0).IsFocusable(false)
+            Place(31,211+I*104,232,95,
+                SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).ContentPadding(0).IsFocusable(false)
                 .HAlign(HAlign_Fill).VAlign(VAlign_Fill)
                 .Visibility(Host ? EVisibility::Visible : EVisibility::HitTestInvisible)
                 .ButtonColorAndOpacity_Lambda([Selected,this](){return Selected() ? Red : Rule;})
@@ -643,9 +680,9 @@ public:
                     [
                         SNew(SOverlay)
                         + SOverlay::Slot()[ SNew(SImage).Image(&Art[I]).ColorAndOpacity_Lambda([Selected](){
-                            return Selected() ? FLinearColor::White : FLinearColor(.46f,.46f,.46f); }) ]
+                            return Selected() ? FLinearColor(.66f,.59f,.52f) : FLinearColor(.25f,.28f,.33f); }) ]
                         + SOverlay::Slot().VAlign(VAlign_Bottom)
-                        [ SNew(SBorder).BorderImage(White).BorderBackgroundColor(Ink).Padding(10,8)
+                        [ SNew(SBorder).BorderImage(White).BorderBackgroundColor(FLinearColor(0,0,0,.74f)).Padding(9,5)
                             [ Label(Routes[I].Label,12,Ivory) ] ]
                         + SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top)
                         [
@@ -657,15 +694,15 @@ public:
                 ]);
         }
 
-        Place(0,616,1280,104,Bar(Ink));
-        Place(0,616,1280,1,Bar(Rule));
-        Place(30,638,313,30,SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold",15)).ColorAndOpacity(Ivory)
+        Place(0,624,1280,96,Bar(Ink));
+        Place(0,624,1280,1,Bar(Rule));
+        Place(43,648,309,26,SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold",15)).ColorAndOpacity(Ivory)
             .Text_Lambda([this](){
                 auto* S=State();
                 const TCHAR* Kind=LocalTest()?TEXT("LOCAL SQUAD"):TEXT("PRIVATE SQUAD");
                 return FText::FromString(FString::Printf(TEXT("%s    %d / 3"), Kind, S ? S->PlayerArray.Num() : 0));
             }));
-        Place(30,672,530,25,SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Regular",12)).ColorAndOpacity(Gold)
+        Place(44,674,310,21,SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Regular",12)).ColorAndOpacity(Gold)
             .Text_Lambda([this,Host](){
                 auto* S=State();
                 if (App.IsValid() && App->Locked) return FText::FromString(TEXT("Deploying..."));
@@ -674,9 +711,9 @@ public:
                 if (!CanStart(S)) return FText::FromString(TEXT("Every player must be ready"));
                 return FText::FromString(Host ? TEXT("Everyone is ready") : TEXT("Waiting for host to start"));
             }));
-        Place(660,640,233,55,SNew(SButton).IsFocusable(false).HAlign(HAlign_Center).VAlign(VAlign_Center)
+        Place(615,643,280,54,SNew(SButton).IsFocusable(false).HAlign(HAlign_Center).VAlign(VAlign_Center)
             .Visibility_Lambda([this](){ return State() && State()->PlayerArray.Num()>1 ? EVisibility::Visible : EVisibility::Collapsed; })
-            .ButtonColorAndOpacity(FLinearColor(.11f,.085f,.063f))
+            .ButtonColorAndOpacity(FLinearColor(.49f,.022f,.014f))
             .IsEnabled_Lambda([this](){return Self() && State() && PC->GetNetMode()!=NM_Standalone && App.IsValid() && !App->Locked;})
             .OnClicked_Lambda([this](){
                 if (Self() && State()) PC->SetSquadReady(!Self()->Ready,State()->Ballot);
@@ -684,28 +721,28 @@ public:
             })
             [ SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold",14)).ColorAndOpacity(Ivory)
               .Text_Lambda([this](){return FText::FromString(Self() && Self()->Ready ? TEXT("[R]   UNREADY") : TEXT("[R]   READY"));}) ]);
-        Place(911,635,343,65,SNew(SButton).HAlign(HAlign_Center).VAlign(VAlign_Center).IsFocusable(false)
+        Place(938,643,318,54,SNew(SButton).HAlign(HAlign_Center).VAlign(VAlign_Center).IsFocusable(false)
             .ButtonColorAndOpacity(FLinearColor(.89f,.045f,.032f))
-            .IsEnabled_Lambda([this,Host](){return Host && App.IsValid() && !App->Locked && CanStart(State());})
+            .IsEnabled_Lambda([this,Host](){return App.IsValid() && App->CanDeploy(PC.Get());})
             .OnClicked_Lambda([this,Host](){
                 if (Host && PC.IsValid()) PC->StartSquad();
                 return FReply::Handled();
-            })[ Label(TEXT("START MISSION"),18,Ivory) ]);
+            })[ Label(TEXT("START MISSION"),17,Ivory) ]);
         auto GroupButton = [this](bool Offline)
         {
             return SNew(SButton).ContentPadding(FMargin(8,7)).HAlign(HAlign_Center)
-                .ButtonColorAndOpacity_Lambda([this,Offline](){ return OfflineTab == Offline ? FLinearColor(.31f,.035f,.026f) : FLinearColor(.049f,.043f,.042f); })
+                .ButtonColorAndOpacity_Lambda([this,Offline](){ return OfflineTab == Offline ? FLinearColor(.53f,.029f,.021f) : FLinearColor(.049f,.043f,.042f); })
                 .OnClicked_Lambda([this,Offline](){ OfflineTab = Offline; Refresh(); return FReply::Handled(); })
                 [ SNew(STextBlock).Text(FText::FromString(Offline ? TEXT("OFFLINE") : TEXT("ONLINE"))).ColorAndOpacity(FLinearColor::White) ];
         };
 
-        Place(1001,121,259,458,SNew(SBox)
+        Place(1004,123,258,442,SNew(SBox)
             .Visibility_Lambda([this](){return Open() ? EVisibility::Collapsed : EVisibility::Visible;})
             .VAlign(VAlign_Top)
             [ SNew(SButton).IsFocusable(false).ContentPadding(FMargin(16,12)).ButtonColorAndOpacity(Ink)
                 .OnClicked_Lambda([this](){Toggle();return FReply::Handled();})
                 [ Label(TEXT("STEAM FRIENDS    [F9]"),12,Gold) ] ]);
-        Place(1001,121,259,458,
+        Place(1004,123,258,442,
             SAssignNew(Panel,SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush"))
             .BorderBackgroundColor(Ink).Padding(12)
             .Visibility(EVisibility::Visible)
@@ -717,9 +754,9 @@ public:
                     [
                         SNew(SHorizontalBox)
                         + SHorizontalBox::Slot().VAlign(VAlign_Center)
-                        [ SNew(STextBlock).Text(FText::FromString(TEXT("FRIENDS"))).Font(FCoreStyle::GetDefaultFontStyle("Bold",12)).ColorAndOpacity(Tint) ]
+                        [ SNew(STextBlock).Text(FText::FromString(TEXT("STEAM FRIENDS"))).Font(FCoreStyle::GetDefaultFontStyle("Bold",10)).ColorAndOpacity(Tint) ]
                         + SHorizontalBox::Slot().AutoWidth()
-                        [ SNew(SButton).ContentPadding(FMargin(5,3)).IsFocusable(false).Text(FText::FromString(TEXT("Refresh")))
+                        [ SNew(SButton).ContentPadding(FMargin(1,4)).IsFocusable(false).Text(FText::FromString(TEXT("Refresh")))
                           .OnClicked_Lambda([this](){ Refresh(); return FReply::Handled(); }) ]
                         + SHorizontalBox::Slot().AutoWidth().Padding(6,0,0,0)
                         [ SNew(SButton).ContentPadding(FMargin(5,3)).IsFocusable(false).Text(FText::FromString(TEXT("X")))
@@ -808,7 +845,7 @@ private:
     TSharedPtr<SSearchBox> Search;
     TStrongObjectPtr<UTexture2D> Textures[3];
     FSlateBrush Art[3];
-    const FLinearColor Red{.68f,.036f,.022f}, Gold{.91f,.58f,.28f}, Rule{.18f,.125f,.088f}, Tint{.88f,.74f,.55f};
+    const FLinearColor Red{.76f,.023f,.013f}, Gold{.91f,.58f,.28f}, Rule{.18f,.125f,.088f}, Tint{.88f,.74f,.55f};
     ASquadState* State() const { return PC.IsValid() ? PC->GetWorld()->GetGameState<ASquadState>() : nullptr; }
     ASquadPlayer* Self() const { return PC.IsValid() ? PC->GetPlayerState<ASquadPlayer>() : nullptr; }
 
@@ -969,6 +1006,10 @@ void ASquadHUD::BeginPlay()
                 if (GetNameSafe(Mesh->GetMaterial(I)).Contains(TEXT("Grid"))) Mesh->SetMaterial(I, Slate);
         Mesh->SetWorldScale3D(FVector(Scale));
     };
+    for(int I=-9;I<=9;++I)
+        Block({515,I*10.,93},{.025,.025,1.85});
+    Block({515,0,162},{.04,1.88,.05});
+    Block({515,0,57},{.04,1.88,.05});
     FRandomStream Forest(318);
     for (int I=0; I<24; ++I)
         StreetProp(I%2 ? TEXT("SM_pine_beach_01_A") : TEXT("SM_pine_beach_03_A"),
@@ -988,7 +1029,9 @@ void ASquadHUD::BeginPlay()
         Light->SetIntensity(Intensity);
         return Light;
     };
-    Lamp({-175,-215,224},{.36f,.62f,.9f},1150);
+    Lamp({-175,-215,224},{.36f,.62f,.9f},4020);
+    Lamp({-132,95,205},{1,.75f,.56f},2780);
+    Lamp({98,0,189},{.35f,.63f,1},2700);
     Lamp({352,-125,140},{.43f,.64f,.78f},850);
     Practical = Lamp({149,164,225},{1,.39f,.125f},950);
     if (auto* Glow = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Survivor/Items/Throwables/Molotov/M_WickGlow.M_WickGlow")))
@@ -1005,36 +1048,4 @@ void ASquadHUD::DrawHUD()
         Practical->SetIntensity(950.f * (1.f - Pulse*(.42f+.22f*FMath::Sin(T*32.f))));
     }
     Super::DrawHUD();
-    const auto* App = GetGameInstance()->GetSubsystem<USurvivorLobby>();
-    auto* State = GetWorld()->GetGameState();
-    if (!Canvas || !App || !State) return;
-    const float W = Canvas->SizeX, H = Canvas->SizeY;
-    const float S = FMath::Min(W/1280.f, H/720.f);
-    const FLinearColor Base(.008f,.016f,.023f,.94f), Cyan(.25f,.87f,.81f), Muted(.62f,.69f,.72f);
-    auto Label = [&](const FString& Text, float X, float Y, float Scale, FLinearColor Color)
-    {
-        float Width, Height;
-        GetTextSize(Text, Width, Height, GEngine->GetMediumFont(), S * Scale);
-        DrawText(Text, Color, X - Width/2, Y - Height/2, GEngine->GetMediumFont(), S*Scale);
-    };
-    for (int32 Seat = 0; Seat < Capacity; ++Seat)
-    {
-        const ASquadPlayer* Occupant = nullptr;
-        for (APlayerState* PS : State->PlayerArray)
-            if (auto* Member = Cast<ASquadPlayer>(PS); Member && Member->Seat == Seat) Occupant = Member;
-        const float X = W * (Seat == 0 ? .5f : Seat == 1 ? .299f : .701f);
-        const float Y = FMath::Max(102*S, H*.5f - W*.102f - 72*S);
-        if (!Occupant)
-        {
-            Label(TEXT("+  OPEN SLOT"), X,Y+22*S,1.05f,Muted);
-            continue;
-        }
-        const bool Ready = Occupant->Ready;
-        const auto Accent = Ready ? Cyan : FLinearColor(1,.65f,.33f);
-        DrawRect(Base,X-87*S,Y,174*S,54*S);
-        DrawRect(Accent,X-87*S,Y,3*S,54*S);
-        const FString Name = Occupant->GetPlayerName().Left(13) + (Seat == 0 ? TEXT("  /  HOST") : TEXT(""));
-        Label(Name,X,Y+15*S,.94f,FLinearColor::White);
-        Label(Seat == 0 && State->PlayerArray.Num() == 1 ? TEXT("SOLO") : Ready ? TEXT("READY") : TEXT("NOT READY"),X,Y+38*S,1.04f,Accent);
-    }
 }

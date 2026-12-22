@@ -9,6 +9,8 @@
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "SurvivorLobby.generated.h"
 
+inline constexpr int32 OutpostSeatY(int32 Seat) { return Seat==0 ? 0 : Seat==1 ? -104 : 104; }
+
 class FPrivateRoom;
 
 UCLASS()
@@ -23,6 +25,9 @@ public:
     friend class ASquadVoice;
     bool SteamAvailable() const { return Room.IsValid(); }
     bool SquadConnected() const;
+    bool Speaking(APlayerState* Player) const;
+    FString DisplayName(APlayerState* Player) const;
+    bool CanDeploy(APlayerController* PC) const;
     bool SettingsVisible() const;
     void OpenSettings();
     FString StatusLine(bool& CanInvite) const;

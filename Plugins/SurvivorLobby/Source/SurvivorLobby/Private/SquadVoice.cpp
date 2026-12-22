@@ -1,5 +1,7 @@
 #include "SquadVoice.h"
 #include "SurvivorLobby.h"
+#include "Widgets/Layout/SScaleBox.h"
+#include "OutpostSignals.h"
 #include "Engine/World.h"
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
@@ -46,15 +48,30 @@ namespace
             PC->GetPawn()->GetController() == PC && PC->GetWorld()==Link->GetWorld() ? PC : nullptr;
     }
 
+    // A Steam frame can contain only silence. Measure signed 16-bit PCM
+    // after decode and allow a short gap between voiced syllables.
+    constexpr double SpeechTail = .23;
+    bool Audible(const TArray<uint8>& PCM,uint32 Bytes,float Level)
+    {
+        const uint32 Count = Bytes/sizeof(int16);
+        if (!Count || Level<=0 || Bytes>uint32(PCM.Num())) return false;
+        double Sum=0;
+        const int16* Data=reinterpret_cast<const int16*>(PCM.GetData());
+        for (uint32 I=0;I<Count;++I) Sum+=double(Data[I])*Data[I];
+        return Sum*Level*Level > 96.*96.*Count;
+    }
+
     struct FStream
     {
         TWeakObjectPtr<USoundWaveProcedural> Wave;
         TWeakObjectPtr<UAudioComponent> Player;
         double Last = 0;
+        double Voiced = -1;
         float Gain = 0;
         void Stop()
         {
             if (Player.IsValid()) Player->DestroyComponent();
+            Voiced=-1;
             Player.Reset();
             Wave.Reset();
         }
@@ -91,7 +108,7 @@ public:
     TWeakObjectPtr<USurvivorLobby> App;
     TWeakObjectPtr<APlayerController> Local;
     TWeakObjectPtr<ASquadVoice> Link;
-    TSharedPtr<SWidget> Panel, Indicator;
+    TSharedPtr<SWidget> Panel, Indicator, Signals;
     TMap<TWeakObjectPtr<APlayerState>,FStream> Streams;
     EMic Mode = EMic::Hold;
     bool Armed=false, Held=false, Recording=false, Draining=false, Fault=false;
@@ -99,6 +116,7 @@ public:
     float Master=1, Volume=.8f, InitialMaster=1, InitialFPS=0;
     int32 Cap=0;
     FString Section, Status;
+    double SpokeAt=-1;
     double PollAt=0, SentAt=-1;
     CCallbackManual<FOutpostAudio,GameOverlayActivated_t> OverlayEvent;
 
@@ -148,6 +166,7 @@ public:
         if (Recording && SteamUser()) { SteamUser()->StopVoiceRecording(); Draining=true; }
         Recording=false;
         SentAt=-1;
+        SpokeAt=-1;
     }
     void ClearStreams()
     {
@@ -161,9 +180,11 @@ public:
         if (auto* View=App.IsValid()?App->GetGameInstance()->GetGameViewportClient():nullptr)
         {
             if (Panel) View->RemoveViewportWidgetContent(Panel.ToSharedRef());
+            if (Signals) View->RemoveViewportWidgetContent(Signals.ToSharedRef());
             if (Indicator) View->RemoveViewportWidgetContent(Indicator.ToSharedRef());
         }
         Panel.Reset();
+        Signals.Reset();
         Indicator.Reset();
         Link.Reset();
         Local.Reset();
@@ -221,6 +242,14 @@ public:
         Data.SetNum(Used);
         Link->SendFrame(Data);
         SentAt=Now;
+        if (Lobby())
+        {
+            TArray<uint8> PCM;
+            PCM.SetNumUninitialized(32768);
+            uint32 Decoded=0;
+            if (SteamUser()->DecompressVoice(Data.GetData(),Used,PCM.GetData(),PCM.Num(),&Decoded,SampleRate)==k_EVoiceResultOK
+                && Audible(PCM,Decoded,1.f)) SpokeAt=Now;
+        }
     }
     void Receive(APlayerState* Speaker,const TArray<uint8>& Data,float Gain)
     {
@@ -232,6 +261,12 @@ public:
         PCM.SetNumUninitialized(32768);
         uint32 Size=0;
         if (SteamUser()->DecompressVoice(Data.GetData(),Data.Num(),PCM.GetData(),PCM.Num(),&Size,SampleRate)!=k_EVoiceResultOK || !Size) return;
+        PlayFrame(Speaker,PCM,Size,Gain);
+    }
+    void PlayFrame(APlayerState* Speaker,const TArray<uint8>& PCM,uint32 Size,float Gain)
+    {
+        auto* Pawn=Speaker->GetPawn();
+        if (!Pawn || Size>uint32(PCM.Num())) return;
         auto& S=Streams.FindOrAdd(Speaker);
         if (!S.Player.IsValid() || !S.Wave.IsValid() || S.Player->GetOwner()!=Pawn)
         {
@@ -258,6 +293,19 @@ public:
         S.Wave->QueueAudio(PCM.GetData(),Size);
         S.Player->SetVolumeMultiplier(Gain*Volume);
         if (!S.Player->IsPlaying()) S.Player->Play();
+        if (!Panel && !Overlay && Audible(PCM,Size,Gain*Volume*Master)) S.Voiced=S.Last;
+    }
+    bool Speaking(APlayerState* Speaker) const
+    {
+        if (!IsValid(Speaker) || !Local.IsValid() || Panel || Overlay || Mode==EMic::Off ||
+            !Link.IsValid() || !App.IsValid() || !App->SquadConnected() || !Steam() ||
+            Local->GetWorld()->IsInSeamlessTravel() || !Local->GetPawn() || !Speaker->GetPawn()) return false;
+        const double Now=FPlatformTime::Seconds();
+        if (Speaker==Local->PlayerState) return Lobby() && Recording && Now-SpokeAt<SpeechTail;
+        const auto* S=Streams.Find(Speaker);
+        return S && S->Player.IsValid() && S->Player->IsPlaying() && S->Player->GetOwner()==Speaker->GetPawn() &&
+            !Speaker->IsInactive() && S->Gain*Volume*Master>0 && Now-S->Voiced<SpeechTail &&
+            (Lobby() || VoiceGain(false,Local->GetPawn()->GetDistanceTo(Speaker->GetPawn()))>0);
     }
 
     void Tick(float, FSlateApplication&, TSharedRef<ICursor>) override
@@ -269,6 +317,8 @@ public:
         {
             auto& S=It.Value();
             auto* Speaker=It.Key().Get();
+            if (Panel || Overlay || Volume<=0 || Master<=0 || (!Lobby() && Local.IsValid() && Local->bShowMouseCursor))
+                S.Voiced=-1;
             if (!Speaker || !S.Player.IsValid() || Now-S.Last>.45 || !Local.IsValid() ||
                 !Local->GetPawn() || !Speaker->GetPawn() || !Link.IsValid() ||
                 (!Lobby() && Local->GetPawn()->GetDistanceTo(Speaker->GetPawn())>=2500))
@@ -296,9 +346,13 @@ public:
             Detach();
             if (!PC || !PC->GetWorld()->GetGameViewport()) return;
             Local=PC;
-            Indicator=SNew(SBox).Visibility(EVisibility::HitTestInvisible).HAlign(HAlign_Center)
+            Signals=SNew(SScaleBox).Stretch(EStretch::ScaleToFit).Visibility(EVisibility::HitTestInvisible)
+                [ SNew(SOutpostSignals,PC) ];
+            PC->GetWorld()->GetGameViewport()->AddViewportWidgetContent(Signals.ToSharedRef(),202);
+            Indicator=SNew(SScaleBox).Stretch(EStretch::ScaleToFit).Visibility(EVisibility::HitTestInvisible)
+                [ SNew(SBox).WidthOverride(1280).HeightOverride(720).Visibility(EVisibility::HitTestInvisible).HAlign(HAlign_Center)
                 .VAlign(Lobby()?VAlign_Bottom:VAlign_Top)
-                .Padding(Lobby()?FMargin(0,0,0,19):FMargin(0,12,0,0))
+                .Padding(Lobby()?FMargin(0,0,147,38):FMargin(0,12,0,0))
                 [
                     SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush"))
                     .BorderBackgroundColor(FLinearColor(.012f,.009f,.009f,.8f)).Padding(FMargin(9,4))
@@ -307,7 +361,7 @@ public:
                         .Text_Lambda([this](){ return FText::FromString(Status); })
                         .ColorAndOpacity_Lambda([this](){return FSlateColor(Recording ? FLinearColor(1,.34f,.12f) : FLinearColor(.86f,.75f,.57f));})
                     ]
-                ];
+                ] ];
             PC->GetWorld()->GetGameViewport()->AddViewportWidgetContent(Indicator.ToSharedRef(),201);
         }
         if (Link.Get()!=Endpoint) { Stop(); ClearStreams(); Link=Endpoint; }
@@ -446,6 +500,7 @@ void USurvivorLobby::DisconnectAudio()
 {
     if (Audio) { Audio->Armed=false; Audio->Detach(); }
 }
+bool USurvivorLobby::Speaking(APlayerState* Player) const { return Audio && Audio->Speaking(Player); }
 bool USurvivorLobby::SettingsVisible() const { return Audio && Audio->Panel.IsValid(); }
 void USurvivorLobby::OpenSettings() { if(Audio) Audio->Open(); }
 
