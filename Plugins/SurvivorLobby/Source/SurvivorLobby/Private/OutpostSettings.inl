@@ -1,7 +1,8 @@
 // Implementation of the shared local audio/input processor's full-screen menu.
-void FOutpostAudio::Open()
+void FOutpostAudio::Open(TSharedPtr<SBox> BodyHost)
 {
-    if(Panel || !Local.IsValid()) return;
+    if(Panel || !Local.IsValid() || Lobby()!=BodyHost.IsValid()) return;
+    const bool Embedded=BodyHost.IsValid();
     Stop();
     Local->FlushPressedKeys();
     Tab=0;
@@ -25,19 +26,20 @@ void FOutpostAudio::Open()
     {
         return SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Regular",12)).Text(FText::FromString(Text)).ColorAndOpacity(Muted);
     };
-    Place(0,0,1280,78,Fill(C(.002f,.002f,.003f)));
-    Place(0,77,1280,1,Fill(C(.19f,.045f,.029f)));
-    Place(47,16,479,48,Title(TEXT("L A Z A R U S    /    SETTINGS"),23));
+    const float NavigationHeight=Embedded?55.f:78.f;
+    Place(0,0,1280,NavigationHeight,Fill(C(.002f,.002f,.003f)));
+    Place(0,NavigationHeight-1,1280,1,Fill(C(.19f,.045f,.029f)));
+    if(!Embedded) Place(47,16,479,48,Title(TEXT("L A Z A R U S    /    SETTINGS"),23));
     const TCHAR* Tabs[]={TEXT("GRAPHICS"),TEXT("AUDIO"),TEXT("CONTROLS")};
     for(int I=0;I<3;++I)
     {
         auto Active=TAttribute<bool>::CreateLambda([this,I](){return Tab==I;});
-        Place(557+I*227,10,221,67,SNew(SEmber,Active,EFace::Tab)
+        Place((Embedded?48:557)+I*227,4,221,NavigationHeight-5,SNew(SEmber,Active,EFace::Tab)
             .ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).HAlign(HAlign_Center).VAlign(VAlign_Center)
             .OnClicked_Lambda([this,I](){Tab=I;return FReply::Handled();})[Title(Tabs[I],17)]);
     }
     auto Pages=SNew(SWidgetSwitcher).WidgetIndex_Lambda([this](){return Tab;});
-    Place(48,106,1184,515,Pages);
+    Place(48,Embedded?68:106,1184,Embedded?500:515,Pages);
     auto Page=[&](const TCHAR* HeadingText,const TCHAR* Description)
     {
         auto Body=SNew(SVerticalBox);
@@ -51,7 +53,7 @@ void FOutpostAudio::Open()
     auto Row=[&](TSharedRef<SVerticalBox> Body,const TCHAR* Text,const TCHAR* Hint,TSharedRef<SWidget> Control)
     {
         Body->AddSlot().AutoHeight().Padding(0,0,0,6)
-        [SNew(SBox).HeightOverride(68)[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(C(.012f,.011f,.012f)).Padding(0)
+        [SNew(SBox).HeightOverride(64)[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(C(.012f,.011f,.012f)).Padding(0)
             [SNew(SHorizontalBox)
                 +SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(3)[Fill(C(.35f,.032f,.019f))]]
                 +SHorizontalBox::Slot().AutoWidth().Padding(18,0,0,0).VAlign(VAlign_Center)
@@ -165,6 +167,7 @@ void FOutpostAudio::Open()
     Binding(Combat,TEXT("Primary"),{TEXT("1")});
     Binding(Combat,TEXT("Secondary"),{TEXT("2")});
     Binding(Combat,TEXT("Sidearm"),{TEXT("3")});
+    Binding(Combat,TEXT("Equip Melee"),{TEXT("4")});
     Binding(Combat,TEXT("Aim  /  RMB"),{TEXT("RMB")});
     Binding(Combat,TEXT("Fire  /  LMB"),{TEXT("LMB")});
     Binding(Combat,TEXT("Reload"),{TEXT("R")});
@@ -174,17 +177,29 @@ void FOutpostAudio::Open()
     Binding(Squad,TEXT("Toggle ready in squad"),{TEXT("R")});
     Binding(Squad,TEXT("Start  /  Enter  (host)"),{TEXT("Enter")});
     Binding(Squad,TEXT("Mission settings / back"),{TEXT("Esc")});
-    Place(0,639,1280,81,Fill(C(.002f,.002f,.003f)));
-    Place(0,639,1280,1,Fill(C(.21f,.055f,.03f)));
-    Place(48,656,256,48,SNew(SEmber,true,EFace::Action)
+    const float Footer=Embedded?576.f:639.f;
+    Place(0,Footer,1280,81,Fill(C(.002f,.002f,.003f)));
+    Place(0,Footer,1280,1,Fill(C(.21f,.055f,.03f)));
+    Place(48,Footer+17,256,48,SNew(SEmber,true,EFace::Action)
         .ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).HAlign(HAlign_Center).VAlign(VAlign_Center)
         .OnClicked_Lambda([this](){Close();return FReply::Handled();})
         [Title(Lobby()?TEXT("ESC    /    BACK TO LOBBY"):TEXT("ESC    /    RESUME"),15)]);
-    Place(344,670,800,24,Note(Lobby()?TEXT("Preferences save locally."):TEXT("The mission continues while settings are open.")));
-    Panel=SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(C(.005f,.005f,.006f)).Padding(0)
-        [SNew(SScaleBox).Stretch(EStretch::ScaleToFit)
-            [SNew(SBox).WidthOverride(1280).HeightOverride(720)[Root]]];
-    Local->GetWorld()->GetGameViewport()->AddViewportWidgetContent(Panel.ToSharedRef(),500);
+    Place(344,Footer+31,800,24,Note(Lobby()?TEXT("Preferences save locally."):TEXT("The mission continues while settings are open.")));
+    if(Embedded)
+    {
+        EmbeddedBody=BodyHost;
+        Panel=SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush"))
+            .BorderBackgroundColor(C(.005f,.005f,.006f)).Padding(0)[Root];
+        BodyHost->SetContent(Panel.ToSharedRef());
+    }
+    else
+    {
+        Panel=SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(C(.005f,.005f,.006f)).Padding(0)
+            [SNew(SScaleBox).Stretch(EStretch::ScaleToFit)
+                [SNew(SBox).WidthOverride(1280).HeightOverride(720)[Root]]];
+        Local->GetWorld()->GetGameViewport()->AddViewportWidgetContent(Panel.ToSharedRef(),500);
+    }
+    if(Indicator) Indicator->SetVisibility(EVisibility::Collapsed);
     Local->SetShowMouseCursor(true);
     Local->SetInputMode(FInputModeUIOnly());
 }

@@ -29,7 +29,7 @@ public:
         if (!PC.IsValid() || !PC->GetWorld()) return Layer;
         auto* App=PC->GetGameInstance()->GetSubsystem<USurvivorLobby>();
         auto* State=PC->GetWorld()->GetGameState();
-        if (!App || !State) return Layer;
+        if (!App || !State || App->SettingsVisible()) return Layer;
         using V=FVector2f;
         using C=FLinearColor;
         const C Ink(.003f,.004f,.006f,.94f), White(.96f,.92f,.85f), Red(.87f,.025f,.015f);
@@ -85,7 +85,7 @@ public:
 
         if (!PC->IsA<ASquadController>())
         {
-            if (PC->bShowMouseCursor || App->SettingsVisible()) return Layer;
+            if (PC->bShowMouseCursor) return Layer;
             TArray<APlayerState*,TInlineAllocator<2>> Talking;
             for (APlayerState* Player : State->PlayerArray)
                 if (Player && Player!=PC->PlayerState && App->Speaking(Player)) Talking.Add(Player);

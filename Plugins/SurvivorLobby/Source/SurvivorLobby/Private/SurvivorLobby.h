@@ -29,7 +29,8 @@ public:
     FString DisplayName(APlayerState* Player) const;
     bool CanDeploy(APlayerController* PC) const;
     bool SettingsVisible() const;
-    void OpenSettings();
+    void OpenSettings(TSharedRef<class SBox> Body);
+    void CloseSettings();
     FString StatusLine(bool& CanInvite) const;
     void LockSquad();
     bool Locked = false;

@@ -16,6 +16,7 @@
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SScaleBox.h"
 #include "Widgets/Layout/SConstraintCanvas.h"
+#include "Widgets/Layout/SWidgetSwitcher.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/Images/SImage.h"
 #include "ImageUtils.h"
@@ -602,9 +603,13 @@ public:
         const auto White = FCoreStyle::Get().GetBrush("WhiteBrush");
         const FLinearColor Ink(.002f,.002f,.003f,.91f), Ivory(.94f,.87f,.77f), Muted(.54f,.51f,.47f);
         auto Root = SNew(SConstraintCanvas);
-        auto Place = [&Root](float X,float Y,float Width,float Height,TSharedRef<SWidget> Item)
+        auto LobbyBody=SNew(SConstraintCanvas);
+        auto SettingsBody=SNew(SBox);
+        auto ViewingSettings=[this](){return App.IsValid() && App->SettingsVisible();};
+        auto Place = [&Root,&LobbyBody](float X,float Y,float Width,float Height,TSharedRef<SWidget> Item)
         {
-            Root->AddSlot().Offset(FMargin(X,Y,Width,Height)).Alignment(FVector2D::ZeroVector)[ Item ];
+            const bool Header=Y<63;
+            (Header?Root:LobbyBody)->AddSlot().Offset(FMargin(X,Header?Y:Y-63,Width,Height)).Alignment(FVector2D::ZeroVector)[ Item ];
         };
         auto Bar = [White](FLinearColor Color)
         {
@@ -621,7 +626,15 @@ public:
 
         Place(37,1,222,42,Label(TEXT("L A Z A R U S"),26,Ivory));
         Place(39,41,221,20,Label(TEXT("P A R I S H    O U T P O S T"),9,Muted));
-        Place(330,7,122,47,SNew(Outpost::SEmber, true, Outpost::EFace::Tab).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).HAlign(HAlign_Center).VAlign(VAlign_Center).IsFocusable(false).Visibility(EVisibility::HitTestInvisible)
+        auto LobbyActive=TAttribute<bool>::CreateLambda([ViewingSettings](){return !ViewingSettings();});
+        Place(330,7,122,47,SNew(Outpost::SEmber, LobbyActive, Outpost::EFace::Tab).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).HAlign(HAlign_Center).VAlign(VAlign_Center).OnClicked_Lambda([this](){
+                if(App.IsValid() && App->SettingsVisible())
+                {
+                    App->CloseSettings();
+                    if(Open()) Refresh();
+                }
+                return FReply::Handled();
+            })
             [Label(TEXT("LOBBY"),16,Ivory)]);
         int X = 456;
         for (const TCHAR* Name : { TEXT("LOADOUT"), TEXT("CHARACTER") })
@@ -631,9 +644,10 @@ public:
                 .HAlign(HAlign_Center).VAlign(VAlign_Center)[ Label(Name,14,Muted) ]);
             X += 142;
         }
-        Place(X,11,131,39,SNew(Outpost::SEmber, false, Outpost::EFace::Tab).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).HAlign(HAlign_Center).VAlign(VAlign_Center)
-            .OnClicked_Lambda([this](){if(App.IsValid()) App->OpenSettings(); return FReply::Handled();})
-            [Label(TEXT("SETTINGS"),14,Ivory)]);
+        auto SettingsActive=TAttribute<bool>::CreateLambda(ViewingSettings);
+        Place(X,7,131,47,SNew(Outpost::SEmber, SettingsActive, Outpost::EFace::Tab).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).HAlign(HAlign_Center).VAlign(VAlign_Center)
+            .OnClicked_Lambda([this,SettingsBody](){if(App.IsValid()) App->OpenSettings(SettingsBody); return FReply::Handled();})
+            [Label(TEXT("SETTINGS"),16,Ivory)]);
         Place(184,72,912,24,SNew(STextBlock).Justification(ETextJustify::Center).ColorAndOpacity(Muted).OverflowPolicy(ETextOverflowPolicy::Ellipsis)
             .Font(FCoreStyle::GetDefaultFontStyle("Regular",11))
             .Text_Lambda([this](){
@@ -794,6 +808,12 @@ public:
                 ]
             ]);
 
+        Root->AddSlot().Offset(FMargin(0,63,1280,657)).Alignment(FVector2D::ZeroVector)
+        [
+            SNew(SWidgetSwitcher).WidgetIndex_Lambda([ViewingSettings](){return ViewingSettings()?1:0;})
+            +SWidgetSwitcher::Slot()[LobbyBody]
+            +SWidgetSwitcher::Slot()[SettingsBody]
+        ];
         ChildSlot
         [
             SNew(SScaleBox).Stretch(EStretch::ScaleToFit)
@@ -803,7 +823,7 @@ public:
     }
 
     bool Editing() const { return Search && (Search->HasKeyboardFocus() || Search->HasFocusedDescendants()); }
-    bool Open() const { return Panel && Panel->GetVisibility() == EVisibility::Visible; }
+    bool Open() const { return App.IsValid() && !App->SettingsVisible() && Panel && Panel->GetVisibility() == EVisibility::Visible; }
 
     void Toggle()
     {

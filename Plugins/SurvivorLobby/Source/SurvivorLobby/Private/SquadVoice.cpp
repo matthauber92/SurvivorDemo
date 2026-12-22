@@ -111,6 +111,7 @@ public:
     TWeakObjectPtr<APlayerController> Local;
     TWeakObjectPtr<ASquadVoice> Link;
     TSharedPtr<SWidget> Panel, Indicator, Signals;
+    TWeakPtr<SBox> EmbeddedBody;
     TMap<TWeakObjectPtr<APlayerState>,FStream> Streams;
     EMic Mode = EMic::Hold;
     bool Armed=false, Held=false, Recording=false, Draining=false, Fault=false;
@@ -180,17 +181,25 @@ public:
         for (auto& Pair : Streams) Pair.Value.Stop();
         Streams.Empty();
     }
+    void RemovePanel(UGameViewportClient* View)
+    {
+        if(auto Body=EmbeddedBody.Pin()) Body->SetContent(SNullWidget::NullWidget);
+        else if(View && Panel) View->RemoveViewportWidgetContent(Panel.ToSharedRef());
+        EmbeddedBody.Reset();
+        Panel.Reset();
+        if(Indicator) Indicator->SetVisibility(EVisibility::HitTestInvisible);
+    }
     void Detach()
     {
         Stop();
         ClearStreams();
-        if (auto* View=App.IsValid()?App->GetGameInstance()->GetGameViewportClient():nullptr)
+        auto* View=App.IsValid()?App->GetGameInstance()->GetGameViewportClient():nullptr;
+        RemovePanel(View);
+        if (View)
         {
-            if (Panel) View->RemoveViewportWidgetContent(Panel.ToSharedRef());
             if (Signals) View->RemoveViewportWidgetContent(Signals.ToSharedRef());
             if (Indicator) View->RemoveViewportWidgetContent(Indicator.ToSharedRef());
         }
-        Panel.Reset();
         Signals.Reset();
         Indicator.Reset();
         Link.Reset();
@@ -405,14 +414,13 @@ public:
     {
         if (!Panel || !Local.IsValid()) return;
         Save();
-        Local->GetWorld()->GetGameViewport()->RemoveViewportWidgetContent(Panel.ToSharedRef());
-        Panel.Reset();
+        RemovePanel(Local->GetWorld()->GetGameViewport());
         Local->SetShowMouseCursor(Lobby());
         if (Lobby()) Local->SetInputMode(FInputModeGameAndUI().SetHideCursorDuringCapture(false));
         else Local->SetInputMode(FInputModeGameOnly().SetConsumeCaptureMouseDown(false));
         FSlateApplication::Get().SetAllUserFocusToGameViewport();
     }
-    void Open();
+    void Open(TSharedPtr<SBox> BodyHost=nullptr);
 };
 
 #include "OutpostSettings.inl"
@@ -440,7 +448,8 @@ void USurvivorLobby::DisconnectAudio()
 }
 bool USurvivorLobby::Speaking(APlayerState* Player) const { return Audio && Audio->Speaking(Player); }
 bool USurvivorLobby::SettingsVisible() const { return Audio && Audio->Panel.IsValid(); }
-void USurvivorLobby::OpenSettings() { if(Audio) Audio->Open(); }
+void USurvivorLobby::OpenSettings(TSharedRef<SBox> Body) { if(Audio) Audio->Open(Body); }
+void USurvivorLobby::CloseSettings() { if(Audio) Audio->Close(); }
 
 void USurvivorLobby::VoiceTick(UWorld* W,ELevelTick,float)
 {
